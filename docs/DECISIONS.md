@@ -146,6 +146,14 @@ Record accepted decisions here. Add new decisions with date, context, decision, 
 - Decision: The official WhatsApp number, store contact details, and the shipping, returns, privacy, and terms texts are entered by the owner through admin store settings (localized AR/FR) before launch. The codebase ships with clearly marked placeholders and never invents legal wording or delivery promises.
 - Consequences: StoreSetting holds contact and WhatsApp values; a Policy/Page model holds localized policy content. The Phase 7 launch checklist blocks until all placeholders are replaced.
 
+## D-022 — Storefront localization and URL structure
+
+- Date: 2026-11-15
+- Status: Accepted
+- Context: Phase 3 needs a concrete localization strategy for Arabic (RTL) and French (LTR) and SEO-friendly URLs.
+- Decision: Every public URL is prefixed with the locale (`/fr/...`, `/ar/...`); path segments themselves are not translated (`/shop`, `/shop/:categorySlug`, `/product/:slug`, `/pages/:key`). `/` redirects to the last used locale or, failing that, the browser language (Arabic → `ar`, otherwise `fr`). UI strings live in typed dictionaries in `client/src/lib/i18n/` (a test enforces key parity); catalog content uses the API's `*Ar`/`*Fr` fields. `lang` and `dir` are set on `<html>` by the locale provider; components use logical CSS properties. Prices are formatted with `Intl.NumberFormat` (`fr-DZ`, `ar-DZ` with Latin digits) and suffixed `DA` / `د.ج`.
+- Consequences: Adding a language means adding a dictionary and extending `LOCALES`. Directional icons are mirrored only where their meaning is directional. Translated copy still requires owner review before launch.
+
 ## Decision template
 
 ### D-XXX — Short title

@@ -3,11 +3,16 @@
 /* OROLOGIO design tokens — see docs/DESIGN.md */
 @theme {
   --color-forest: #0d2d1e;
+  --color-forest-deep: #081d13;
   --color-champagne: #d4a382;
+  --color-champagne-soft: #ead3c1;
   --color-ivory: #f5f1ea;
   --color-charcoal: #22251f;
   --color-muted: #77766f;
   --color-line: #e4ded4;
+  --color-success: #2f6b45;
+  --color-warning: #9a6b2a;
+  --color-danger: #9b3b2f;
 
   --font-display: 'Cormorant Garamond', Georgia, serif;
   --font-body: 'Inter', system-ui, sans-serif;
@@ -18,10 +23,27 @@ html {
   background-color: var(--color-ivory);
   color: var(--color-charcoal);
   font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
 }
 
-html[lang='ar'] {
+/* Arabic: a dedicated sans typeface for both headings and body. */
+html[lang='ar'],
+html[lang='ar'] .font-display {
   font-family: var(--font-arabic);
+}
+
+html[lang='ar'] .font-display {
+  letter-spacing: 0;
+  font-weight: 500;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-forest);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {

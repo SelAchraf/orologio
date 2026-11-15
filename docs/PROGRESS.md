@@ -3,8 +3,8 @@
 ## Current status
 
 - Project stage: Requirements confirmed; setup in progress.
-- Implementation status: Backend foundation, admin authentication, and full catalog API (categories, brands, products, variants, inventory, images) implemented and tested. No frontend yet.
-- Current phase: Phase 2 complete; Phase 3 — Public storefront is next.
+- Implementation status: Backend catalog API complete; public storefront (localized layout, home, catalog, product detail, info pages) implemented. Cart/checkout not started.
+- Current phase: Phase 3 implemented (browser verification pending); Phase 4 — Cart, checkout, and WhatsApp is next.
 - Last updated: 2026-11-15.
 
 ## Confirmed
@@ -42,6 +42,8 @@
 ## Outstanding inputs (owner supplies before launch, not blocking development)
 
 0. Cloudinary account credentials (needed before product images can be uploaded).
+   0b. OROLOGIO logo file (SVG/PNG) — a text wordmark is used until supplied.
+   0c. Review of homepage copy and all FR/AR interface strings.
 1. Real category list and product data (names, brands, variants, prices, images).
 2. Delivery fee amounts per wilaya for home and stop-desk delivery.
 3. Official WhatsApp number and public contact details.
@@ -135,6 +137,15 @@
 - Tests: 12 files, 42 tests. `pnpm check` passes. Phase 2 complete.
 - Owner input now needed: Cloudinary account credentials (add to `server/.env`).
 
+### 2026-11-15 — Phase 3: public storefront
+
+- Server: public `GET /settings` (single-row store settings, upserted on first read) and `GET /pages/:key` (published informational pages only). 15 test files, 44 tests.
+- Client structure: `lib/i18n` (dictionaries, provider, hooks), `lib/format.ts`, `lib/paths.ts`, `services/` (axios wrapper with error envelope mapping), `types/catalog.ts`, `components/{ui,layout,product}`, `features/catalog`, `pages/`, `app/router.tsx` (React Router data loaders handle loading/error states; `errorElement` renders 404 vs generic error).
+- Design tokens from DESIGN.md in `styles/index.css` (`@theme`); Cormorant Garamond / Inter / IBM Plex Sans Arabic via Google Fonts.
+- Client tests: dictionary parity, interpolation, price formatting, locale path switching (7 tests). `pnpm check` and `pnpm build` pass.
+- Smoke test: server + Vite dev server started; SPA shell served, `/api` proxy answers categories, products, settings, and the 404 envelope.
+- Not done / caveats: no visual verification in a browser this session; logo file not supplied, so a text wordmark is used; homepage editorial copy and all translations need owner review; price sorting applies within a page (API limitation noted in Phase 2).
+
 ## Next action
 
-Phase 3: localization and RTL/LTR foundations in the client (Arabic/French dictionaries, direction at the layout level, fonts), then shared layout, header, and footer.
+Phase 4: cart (client state with server revalidation), delivery-rate configuration and lookup, Algerian checkout validation, server-side totals and transactional COD order creation, confirmation page, product WhatsApp ordering. Before that, open the storefront in a browser (`pnpm dev`, http://localhost:5173) to review Phase 3 visually.

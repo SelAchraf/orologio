@@ -39,13 +39,13 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 
 ## Phase 3 — Public storefront
 
-- [ ] Implement localization and RTL/LTR foundations.
-- [ ] Implement shared layout, header, and footer.
-- [ ] Implement homepage.
-- [ ] Implement catalog and category pages.
-- [ ] Implement search, filters, and sorting.
-- [ ] Implement product detail and gallery.
-- [ ] Implement responsive states and accessibility checks.
+- [x] Implement localization and RTL/LTR foundations. `DONE` 2026-11-15 — locale-prefixed routes, typed FR/AR dictionaries with parity test, `lang`/`dir` on `<html>`, Arabic typeface, logical CSS, DZD formatting (D-022).
+- [x] Implement shared layout, header, and footer. `DONE` 2026-11-15 — skip link, sticky header with category navigation, accessible mobile drawer (dialog, Escape, focus trap), language switcher, footer fed by public store settings, loading bar on navigation.
+- [x] Implement homepage. `DONE` 2026-11-15 — hero, trust strip (COD, WhatsApp, delivery), featured selection, collections, new arrivals, editorial section. Hero/story copy is placeholder for owner review.
+- [x] Implement catalog and category pages. `DONE` 2026-11-15 — `/shop` and `/shop/:categorySlug` with category chips, grid, empty state, pagination; unknown category → 404.
+- [x] Implement search, filters, and sorting. `DONE` 2026-11-15 — URL-driven search, brand, gender, price range, in-stock, sort; collapsible filters on mobile.
+- [x] Implement product detail and gallery. `DONE` 2026-11-15 — gallery with thumbnails, variant selector (radio semantics, per-variant price), stock badge, description, categories, related products. Quantity/add-to-cart/WhatsApp actions arrive in Phase 4.
+- [ ] Implement responsive states and accessibility checks. `IN_PROGRESS` — code-level: semantic landmarks, labels, focus-visible, aria-live result count, reduced motion, keyboard-accessible drawer; responsive grids at 2/3/4 columns. Not yet verified in real browsers/devices (no browser available in this session) — do with Phase 7 QA.
 
 ## Phase 4 — Cart, checkout, and WhatsApp
 
@@ -93,4 +93,4 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 
 ## Current focus
 
-Phase 2 complete. Next: Phase 3 — public storefront (localization and RTL/LTR foundations, layout, homepage, catalog pages, product detail). Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).
+Phase 3 implemented; browser/device verification pending. Next: Phase 4 — cart, delivery rates, checkout, order creation, WhatsApp ordering. Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).

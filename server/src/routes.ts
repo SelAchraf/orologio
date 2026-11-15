@@ -8,6 +8,8 @@ import {
 import { adminBrandsRouter, publicBrandsRouter } from './modules/brands/brands.router.js';
 import { adminProductsRouter, publicProductsRouter } from './modules/products/products.router.js';
 import { adminInventoryRouter } from './modules/inventory/inventory.router.js';
+import { publicSettingsRouter } from './modules/settings/settings.router.js';
+import { publicPagesRouter } from './modules/pages/pages.router.js';
 import { requireAuth, requireRole } from './middleware/auth.js';
 
 /** All API routes, mounted under /api/v1. */
@@ -18,6 +20,8 @@ apiRouter.use('/health', healthRouter);
 apiRouter.use('/categories', publicCategoriesRouter);
 apiRouter.use('/brands', publicBrandsRouter);
 apiRouter.use('/products', publicProductsRouter);
+apiRouter.use('/settings', publicSettingsRouter);
+apiRouter.use('/pages', publicPagesRouter);
 
 // Admin: authentication endpoints are public; everything else under /admin requires ADMIN.
 export const adminRouter = Router();
