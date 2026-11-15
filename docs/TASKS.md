@@ -19,13 +19,13 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 
 ## Phase 1 — Database and backend foundation
 
-- [ ] Finalize ERD and Prisma schema.
-- [ ] Configure PostgreSQL connection.
-- [ ] Create and verify initial migration.
-- [ ] Add centralized configuration and error handling.
-- [ ] Add request validation conventions.
-- [ ] Add health endpoint.
-- [ ] Add automated test setup.
+- [x] Finalize ERD and Prisma schema. `DONE` 2026-11-15 — `server/prisma/schema.prisma`, summarized in ARCHITECTURE.md §4.0.
+- [x] Configure PostgreSQL connection. `DONE` 2026-11-15 — Prisma 7 + `@prisma/adapter-pg`, `DATABASE_URL` validated in `src/config/env.ts`, client in `src/lib/prisma.ts`.
+- [x] Create and verify initial migration. `DONE` 2026-11-15 — `20261115130430_init` applied to the local `orologio` database; 14 tables verified.
+- [x] Add centralized configuration and error handling. `DONE` 2026-11-15 — `AppError` + `errorHandler`/`notFoundHandler`; stable `{ error: { code, message, details? } }` envelope; Zod, Prisma P2002/P2025, and body-parse errors mapped; 500s logged, never leaked.
+- [x] Add request validation conventions. `DONE` 2026-11-15 — `validate({ body, query, params })` middleware storing typed input in `res.locals.input`, read with `getInput(res)`.
+- [x] Add health endpoint. `DONE` 2026-11-15 — `GET /api/v1/health` (liveness) and `GET /api/v1/health/ready` (database check, 503 when down).
+- [x] Add automated test setup. `DONE` 2026-11-15 — Vitest + Supertest; 9 tests covering app headers, error envelope, validation, and health (readiness runs against the real database from `server/.env`).
 
 ## Phase 2 — Admin authentication and catalog
 
@@ -93,4 +93,4 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 
 ## Current focus
 
-Phase 0 complete except owner-supplied content. Next: Phase 1 — finalize the ERD and Prisma schema reflecting D-015 to D-021, configure the PostgreSQL connection, initial migration, health endpoint. Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).
+Phase 1 complete. Next: Phase 2 — admin authentication (cookie session, Argon2id, rate limiting), then role-based authorization and catalog management. Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).

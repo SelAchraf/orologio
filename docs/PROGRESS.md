@@ -3,8 +3,8 @@
 ## Current status
 
 - Project stage: Requirements confirmed; setup in progress.
-- Implementation status: Client and server workspaces scaffolded and verified (lint, typecheck, build, test). No business features yet.
-- Current phase: Phase 0 complete; Phase 1 — Database and backend foundation is next.
+- Implementation status: Backend foundation in place (schema, migration, error handling, validation, health, tests). No business features yet.
+- Current phase: Phase 1 complete; Phase 2 — Admin authentication and catalog is next.
 - Last updated: 2026-11-15.
 
 ## Confirmed
@@ -24,6 +24,7 @@
 - Languages planned: Arabic and French.
 - Visual direction: Luxury Typography adapted to OROLOGIO brand identity.
 - Toolchain: Node.js 20.20.x, pnpm 12, TypeScript in client and server, pnpm workspace (D-014).
+- ORM: Prisma 7 with the pg driver adapter (D-004 now implemented).
 
 - Checkout: guest only at launch, accounts possible later (D-015).
 - Products: variants with own SKU, price, and stock; many-to-many categories; brand and gender attributes (D-016, D-017).
@@ -34,8 +35,7 @@
 
 ## Proposed, not yet confirmed
 
-- Prisma ORM.
-- Cloudinary image storage.
+- Cloudinary image storage (schema already stores `publicId`).
 - Secure cookie-based admin authentication.
 - Cart-level WhatsApp ordering.
 
@@ -89,6 +89,17 @@
 - Whole repository formatted once; Markdown docs only gained blank lines after headings.
 - Verified: `pnpm check` passes (format, lint, typecheck, tests).
 
+### 2026-11-15 — Phase 1: database and backend foundation
+
+- Local development database: PostgreSQL 18, database `orologio`, role `orologio` (dev-only credentials live in the git-ignored `server/.env`; see `server/.env.example`).
+- Prisma 7.10.1 + `@prisma/adapter-pg` + `pg`; `prisma.config.ts` reads `DATABASE_URL`. Generated client in `server/src/generated/prisma` (git-ignored). Scripts: `db:generate`, `db:migrate`, `db:deploy`, `db:status`, `db:studio`; `build` runs `prisma generate` first.
+- Schema implements D-015 to D-021 (14 tables). Variants are labelled rather than option/value tables; see ARCHITECTURE.md §4.0. Initial migration `20261115130430_init` applied and verified.
+- Error handling: `AppError` with factories, central `errorHandler` and `notFoundHandler`, stable error envelope, Zod/Prisma/body-parse mapping, unexpected errors logged with request id and returned as generic 500.
+- Validation: `validate({ body, query, params })` + `getInput(res)`; typed via Zod output types.
+- Health: `/api/v1/health` and `/api/v1/health/ready`. Router composition in `src/routes.ts` under `/api/v1`.
+- Tests: 4 files, 9 tests. `pnpm check` and `pnpm build` pass; compiled server probed with curl.
+- Note for CI: tests and `prisma generate` need `DATABASE_URL`; readiness test needs a reachable PostgreSQL.
+
 ## Next action
 
-Phase 1: finalize the ERD and Prisma schema reflecting D-015 to D-021, then configure the PostgreSQL connection and initial migration.
+Phase 2: implement admin authentication (secure HTTP-only cookie session, Argon2id password hashing, login rate limit, CSRF strategy per D-013), then role-based authorization middleware and category/product management.

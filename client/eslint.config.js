@@ -17,6 +17,12 @@ export default defineConfig([
       reactRefresh.configs.vite,
       prettier,
     ],
+    rules: {
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' },
+      ],
+    },
     languageOptions: {
       ecmaVersion: 2022,
       globals: globals.browser,
