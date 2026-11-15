@@ -3,8 +3,8 @@
 ## Current status
 
 - Project stage: Requirements confirmed; setup in progress.
-- Implementation status: Backend catalog API complete; public storefront (localized layout, home, catalog, product detail, info pages) implemented. Cart/checkout not started.
-- Current phase: Phase 3 implemented (browser verification pending); Phase 4 — Cart, checkout, and WhatsApp is next.
+- Implementation status: Backend catalog API, public storefront, cart, delivery rates, COD checkout, order creation, and product-level WhatsApp ordering implemented. Admin order operations not started.
+- Current phase: Phase 4 implemented (browser verification pending); Phase 5 — Order operations is next.
 - Last updated: 2026-11-15.
 
 ## Confirmed
@@ -146,6 +146,15 @@
 - Smoke test: server + Vite dev server started; SPA shell served, `/api` proxy answers categories, products, settings, and the 404 envelope.
 - Not done / caveats: no visual verification in a browser this session; logo file not supplied, so a text wordmark is used; homepage editorial copy and all translations need owner review; price sorting applies within a page (API limitation noted in Phase 2).
 
+### 2026-11-15 — Phase 4: cart, delivery rates, checkout, orders, WhatsApp
+
+- Migration `20261115160000_order_client_request_id`: nullable unique `clientRequestId` on `orders` for idempotent website checkout.
+- Server: `src/lib/wilayas.ts` (58 wilayas, FR/AR), `src/lib/phone.ts` (Algerian phone normalization), `src/modules/delivery/*` (admin upsert by wilaya code, public active list, `resolveFee`), `src/modules/orders/*` (`POST /orders/quote`, `POST /orders`), order and quote rate limits. Prices, delivery fee, and totals are computed from the database with Prisma Decimal; items are `{ variantId, quantity }` only and any extra key (e.g. a price) is a 400. Creation is one transaction (order, items, status history); stock is checked but not decremented (D-018). Duplicate `clientRequestId` returns the first order (200), including under concurrent submission (unique-violation fallback). Order numbers: `ORO-` + 8 unambiguous characters.
+- Client: `features/cart` (reducer, localStorage persistence, provider/hook), `components/cart` (line, quantity stepper), `components/product/ProductActions` (quantity, add to cart, WhatsApp link), `pages/CartPage`, `pages/CheckoutPage` (Zod client validation mirrored from the server, wilaya select fed by `GET /delivery-rates`, HOME/STOP_DESK radio with fees, server quote for the summary, COD notice, idempotency key per attempt in sessionStorage), `pages/OrderConfirmationPage`, `lib/whatsapp.ts`, `services/orders.ts`, `types/order.ts`; routes `/cart`, `/checkout`, `/order/:orderNumber`; header cart badge. New FR/AR sections: cart, checkout, order, whatsapp.
+- Tests: server 17 files / 58 tests (delivery rates, quote, creation, tampering, invalid addresses, stock, duplicates, rate limit, phone); client 4 files / 12 tests (cart reducer, quote application, WhatsApp helpers, phone). `pnpm check` and `pnpm build` pass.
+- Smoke test through the Vite proxy: admin configured wilaya 16 (home 600 / stop desk 400), created and published a demo product, quote returned `90000 + 400 = 90400`, order created (201), replay returned the same order (200), a payload with `unitPrice` was rejected (400). The smoke order was deleted; the dev database keeps the Alger rate and the published "Montre démo" product (SKU `DEMO-SMOKE-1`, stock 3) so the flow can be reviewed in a browser — remove them before any real catalog entry.
+- Not done / caveats: no browser verification this session (cart, checkout, confirmation pages unverified visually, including RTL); cart-level WhatsApp still awaiting approval; the WhatsApp button is hidden until the owner enters the number in settings; no public order lookup endpoint (confirmation details live in the customer's sessionStorage only); confirmation/stock decrement and admin order views are Phase 5.
+
 ## Next action
 
-Phase 4: cart (client state with server revalidation), delivery-rate configuration and lookup, Algerian checkout validation, server-side totals and transactional COD order creation, confirmation page, product WhatsApp ordering. Before that, open the storefront in a browser (`pnpm dev`, http://localhost:5173) to review Phase 3 visually.
+Phase 5: admin order list/filters, order detail, validated status transitions with stock decrement on confirmation and restoration on cancellation (D-018), manual WhatsApp order recording (D-020), audit history, lifecycle tests. Before that, review Phases 3–4 in a browser (`pnpm dev`, http://localhost:5173; the demo product and Alger rate are in the dev database).

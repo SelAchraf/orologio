@@ -49,15 +49,15 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 
 ## Phase 4 — Cart, checkout, and WhatsApp
 
-- [ ] Implement cart behavior.
-- [ ] Implement delivery-rate configuration and lookup.
-- [ ] Implement Algerian checkout validation.
-- [ ] Implement server-side order total calculation.
-- [ ] Implement transactional website COD order creation.
-- [ ] Implement order confirmation/reference.
-- [ ] Implement product WhatsApp ordering.
+- [x] Implement cart behavior. `DONE` 2026-11-15 — localStorage guest cart (`features/cart`), header badge, quantity stepper, cart page with server revalidation of prices/availability via `POST /orders/quote` (price-changed, insufficient-stock, unavailable states).
+- [x] Implement delivery-rate configuration and lookup. `DONE` 2026-11-15 — 58-wilaya reference list, admin `GET/PUT/DELETE /admin/delivery-rates/:wilayaCode` (fees only; names from the reference), public `GET /delivery-rates` (active only). Fee amounts still to be entered by the owner.
+- [x] Implement Algerian checkout validation. `DONE` 2026-11-15 — server + client validation: Algerian phone normalization (mobile/landline, +213/00213), wilaya 1–58 with an active rate, stop-desk only where a fee exists, commune/address lengths, strict schemas.
+- [x] Implement server-side order total calculation. `DONE` 2026-11-15 — `POST /orders/quote` re-prices from the database (Decimal), adds the delivery fee, returns subtotal/fee/total; the browser never computes authoritative totals.
+- [x] Implement transactional website COD order creation. `DONE` 2026-11-15 — `POST /orders`: sellable check, stock check (no decrement, D-018), snapshots, status history, idempotent `clientRequestId`, rate-limited (D-023).
+- [x] Implement order confirmation/reference. `DONE` 2026-11-15 — `ORO-XXXXXXXX` reference; confirmation page `/order/:orderNumber` reads the just-created order from sessionStorage (no public lookup endpoint, per ARCHITECTURE §7).
+- [x] Implement product WhatsApp ordering. `DONE` 2026-11-15 — `wa.me` link with a localized prefilled message (product, version, quantity, price, URL); shown only when the store WhatsApp number is configured; customer is told they must send the message.
 - [ ] Implement cart WhatsApp ordering if approved. `TODO` — not yet approved; product-level only until confirmed.
-- [ ] Test price tampering, stock races, invalid addresses, and duplicate submissions.
+- [x] Test price tampering, stock races, invalid addresses, and duplicate submissions. `DONE` 2026-11-15 — 14 server tests (delivery + orders): client prices rejected (strict schema), unpublished/short-stock refused with structured 409s, invalid phone/wilaya/stop-desk/address rejected, sequential and concurrent duplicate `clientRequestId` yield one order, order rate limit. Stock _decrement_ races belong to confirmation (Phase 5).
 
 ## Phase 5 — Order operations
 
@@ -93,4 +93,4 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 
 ## Current focus
 
-Phase 3 implemented; browser/device verification pending. Next: Phase 4 — cart, delivery rates, checkout, order creation, WhatsApp ordering. Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).
+Phase 4 implemented (cart-level WhatsApp still awaiting approval); browser/device verification of Phases 3–4 pending. Next: Phase 5 — admin order list/detail, validated status transitions with stock decrement/restoration (D-018), manual WhatsApp order recording (D-020). Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).

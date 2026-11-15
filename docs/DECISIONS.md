@@ -154,6 +154,22 @@ Record accepted decisions here. Add new decisions with date, context, decision, 
 - Decision: Every public URL is prefixed with the locale (`/fr/...`, `/ar/...`); path segments themselves are not translated (`/shop`, `/shop/:categorySlug`, `/product/:slug`, `/pages/:key`). `/` redirects to the last used locale or, failing that, the browser language (Arabic → `ar`, otherwise `fr`). UI strings live in typed dictionaries in `client/src/lib/i18n/` (a test enforces key parity); catalog content uses the API's `*Ar`/`*Fr` fields. `lang` and `dir` are set on `<html>` by the locale provider; components use logical CSS properties. Prices are formatted with `Intl.NumberFormat` (`fr-DZ`, `ar-DZ` with Latin digits) and suffixed `DA` / `د.ج`.
 - Consequences: Adding a language means adding a dictionary and extending `LOCALES`. Directional icons are mirrored only where their meaning is directional. Translated copy still requires owner review before launch.
 
+## D-023 — Website checkout and order creation rules
+
+- Date: 2026-11-15
+- Status: Accepted
+- Context: Phase 4 needed concrete rules for the guest cart, order submission safety, and the confirmation page.
+- Decision:
+  - The cart is client-side (localStorage) and holds display snapshots only. `POST /orders/quote` re-prices it from the database; the cart and checkout pages apply the quote (updated prices, reduced quantities, unavailable lines).
+  - `POST /orders` accepts only `{ variantId, quantity }` per line plus customer and delivery fields; prices, fees, and totals are computed server-side with Decimal. Items must be active variants of published products with enough stock at submission time; stock is not decremented until confirmation (D-018).
+  - Each checkout attempt carries a client-generated UUID `clientRequestId` (unique on `orders`). A repeated submission returns the original order instead of creating another, including under concurrent requests.
+  - Phones are normalized to the Algerian local form (`0X…`), accepting `+213` / `00213`; mobile (05/06/07, 10 digits) and landline (02–04, 9 digits).
+  - Order references are `ORO-` followed by 8 characters from an unambiguous alphabet.
+  - Order submission is rate-limited to 10 per IP per hour; quotes to 120 per 15 minutes.
+  - No public order lookup endpoint: the confirmation page shows the order from the device's sessionStorage and otherwise only the reference.
+  - The product-level WhatsApp action is a `wa.me` link with a localized prefilled message; it is rendered only when the store WhatsApp number exists in settings.
+- Consequences: Overselling is prevented at confirmation (Phase 5), not at submission; staff may see pending orders exceeding stock if demand spikes. A customer who clears session storage loses the on-page order details but keeps the reference. Cart-level WhatsApp ordering remains unapproved.
+
 ## Decision template
 
 ### D-XXX — Short title

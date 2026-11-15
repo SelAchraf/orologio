@@ -10,6 +10,8 @@ import { adminProductsRouter, publicProductsRouter } from './modules/products/pr
 import { adminInventoryRouter } from './modules/inventory/inventory.router.js';
 import { publicSettingsRouter } from './modules/settings/settings.router.js';
 import { publicPagesRouter } from './modules/pages/pages.router.js';
+import { adminDeliveryRouter, publicDeliveryRouter } from './modules/delivery/delivery.router.js';
+import { publicOrdersRouter } from './modules/orders/orders.router.js';
 import { requireAuth, requireRole } from './middleware/auth.js';
 
 /** All API routes, mounted under /api/v1. */
@@ -22,6 +24,8 @@ apiRouter.use('/brands', publicBrandsRouter);
 apiRouter.use('/products', publicProductsRouter);
 apiRouter.use('/settings', publicSettingsRouter);
 apiRouter.use('/pages', publicPagesRouter);
+apiRouter.use('/delivery-rates', publicDeliveryRouter);
+apiRouter.use('/orders', publicOrdersRouter);
 
 // Admin: authentication endpoints are public; everything else under /admin requires ADMIN.
 export const adminRouter = Router();
@@ -31,5 +35,6 @@ adminRouter.use('/categories', adminCategoriesRouter);
 adminRouter.use('/brands', adminBrandsRouter);
 adminRouter.use('/products', adminProductsRouter);
 adminRouter.use('/inventory', adminInventoryRouter);
+adminRouter.use('/delivery-rates', adminDeliveryRouter);
 
 apiRouter.use('/admin', adminRouter);

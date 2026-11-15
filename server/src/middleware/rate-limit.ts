@@ -13,3 +13,9 @@ function limiter(windowMs: number, limit: number) {
 
 /** Login attempts per IP: 10 per 15 minutes. */
 export const loginRateLimit = limiter(15 * 60 * 1000, 10);
+
+/** Website order submissions per IP: 10 per hour (idempotent retries count too). */
+export const orderRateLimit = limiter(60 * 60 * 1000, 10);
+
+/** Cart/checkout quotes per IP: 120 per 15 minutes. */
+export const quoteRateLimit = limiter(15 * 60 * 1000, 120);

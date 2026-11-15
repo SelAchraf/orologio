@@ -15,6 +15,10 @@ import { CatalogPage, type CatalogData } from '@/pages/CatalogPage';
 import { ProductPage, type ProductData } from '@/pages/ProductPage';
 import { ErrorPage } from '@/pages/ErrorPage';
 import { InfoPage } from '@/pages/InfoPage';
+import { CartPage } from '@/pages/CartPage';
+import { CheckoutPage, type CheckoutData } from '@/pages/CheckoutPage';
+import { OrderConfirmationPage } from '@/pages/OrderConfirmationPage';
+import { fetchDeliveryRates } from '@/services/orders';
 import { queryFromSearchParams } from '@/features/catalog/query';
 
 function detectLocale(): Locale {
@@ -100,6 +104,15 @@ export const router = createBrowserRouter([
           { path: 'shop', element: <CatalogPage />, loader: catalogLoader },
           { path: 'shop/:categorySlug', element: <CatalogPage />, loader: catalogLoader },
           { path: 'product/:slug', element: <ProductPage />, loader: productLoader },
+          { path: 'cart', element: <CartPage /> },
+          {
+            path: 'checkout',
+            element: <CheckoutPage />,
+            loader: async ({ request }: LoaderFunctionArgs): Promise<CheckoutData> => ({
+              rates: await fetchDeliveryRates(request.signal),
+            }),
+          },
+          { path: 'order/:orderNumber', element: <OrderConfirmationPage /> },
           {
             path: 'pages/:key',
             element: <InfoPage />,

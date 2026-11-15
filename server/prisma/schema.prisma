@@ -265,11 +265,13 @@ model DeliveryRate {
 // ---------------------------------------------------------------------------
 
 model Order {
-  id            String        @id @default(cuid())
-  orderNumber   String        @unique
-  source        OrderSource
-  status        OrderStatus   @default(PENDING)
-  paymentMethod PaymentMethod @default(COD)
+  id              String        @id @default(cuid())
+  orderNumber     String        @unique
+  /// Client-generated key for website checkout so a retried submission never creates a second order.
+  clientRequestId String?       @unique
+  source          OrderSource
+  status          OrderStatus   @default(PENDING)
+  paymentMethod   PaymentMethod @default(COD)
 
   // Customer and delivery snapshots (guest checkout — D-015)
   customerId    String?

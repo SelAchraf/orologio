@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Menu } from 'lucide-react';
+import { Menu, ShoppingBag } from 'lucide-react';
 import { Link, NavLink } from 'react-router';
 import { pick, useLocale, useT } from '@/lib/i18n';
 import { paths } from '@/lib/paths';
+import { useCart } from '@/features/cart/useCart';
 import type { Category } from '@/types/catalog';
 import { Container } from '../ui/Container';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -12,6 +13,7 @@ export function Header({ categories }: { categories: Category[] }) {
   const { locale } = useLocale();
   const t = useT();
   const [open, setOpen] = useState(false);
+  const { count } = useCart();
 
   const items: NavItem[] = [
     { to: paths.home(locale), label: t('nav', 'home'), end: true },
@@ -49,6 +51,25 @@ export function Header({ categories }: { categories: Category[] }) {
 
         <div className="flex items-center gap-4">
           <LanguageSwitcher className="hidden lg:inline" />
+          <Link
+            to={paths.cart(locale)}
+            className="relative p-2 text-forest"
+            aria-label={`${t('cart', 'openCart')} (${t(
+              'cart',
+              count === 1 ? 'itemsCount' : 'itemsCountPlural',
+              { count },
+            )})`}
+          >
+            <ShoppingBag className="size-6" aria-hidden="true" />
+            {count > 0 && (
+              <span
+                className="absolute -end-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full bg-forest text-[11px] font-medium text-ivory tabular-nums"
+                aria-hidden="true"
+              >
+                {count > 99 ? '99+' : count}
+              </span>
+            )}
+          </Link>
           <button
             type="button"
             className="p-2 text-forest lg:hidden"

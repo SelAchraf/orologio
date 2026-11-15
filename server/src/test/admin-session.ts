@@ -17,6 +17,7 @@ export async function adminSession(app: Express, email: string) {
     get: (url: string) => withAuth(request(app).get(url)),
     post: (url: string) => withAuth(request(app).post(url)),
     patch: (url: string) => withAuth(request(app).patch(url)),
+    put: (url: string) => withAuth(request(app).put(url)),
     delete: (url: string) => withAuth(request(app).delete(url)),
   };
 }

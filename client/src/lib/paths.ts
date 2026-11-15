@@ -7,6 +7,9 @@ export const paths = {
   category: (l: Locale, slug: string) => `/${l}/shop/${slug}`,
   product: (l: Locale, slug: string) => `/${l}/product/${slug}`,
   page: (l: Locale, key: string) => `/${l}/pages/${key}`,
+  cart: (l: Locale) => `/${l}/cart`,
+  checkout: (l: Locale) => `/${l}/checkout`,
+  order: (l: Locale, orderNumber: string) => `/${l}/order/${orderNumber}`,
 };
 
 /** Swaps the locale prefix of the current pathname, keeping the rest of the URL. */

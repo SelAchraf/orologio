@@ -12,6 +12,7 @@ import { ProductGrid } from '@/components/product/ProductGrid';
 import { PriceTag } from '@/components/product/PriceTag';
 import { StockBadge } from '@/components/product/StockBadge';
 import { VariantSelector } from '@/components/product/VariantSelector';
+import { ProductActions } from '@/components/product/ProductActions';
 
 export interface ProductData {
   product: Product;
@@ -65,6 +66,12 @@ export function ProductPage() {
               <p className="text-xs text-muted">
                 {t('product', 'reference')}: <span dir="ltr">{variant.sku}</span>
               </p>
+            </div>
+          )}
+
+          {variant && (
+            <div className="mt-6">
+              <ProductActions key={variant.id} product={product} variant={variant} />
             </div>
           )}
 

@@ -1,0 +1,80 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import request from 'supertest';
+import { createApp } from '../../app.js';
+import { prisma } from '../../lib/prisma.js';
+import { adminSession } from '../../test/admin-session.js';
+import { deleteTestUsers } from '../../test/users.js';
+
+const ADMIN = 'delivery-admin@test.local';
+const app = createApp();
+let admin: Awaited<ReturnType<typeof adminSession>>;
+
+// Test wilayas (high codes unlikely to collide with real configuration): 57 and 58.
+beforeAll(async () => {
+  await prisma.deliveryRate.deleteMany({ where: { wilayaCode: { in: [57, 58] } } });
+  admin = await adminSession(app, ADMIN);
+});
+
+afterAll(async () => {
+  await prisma.deliveryRate.deleteMany({ where: { wilayaCode: { in: [57, 58] } } });
+  await deleteTestUsers(ADMIN);
+});
+
+describe('delivery rates', () => {
+  it('requires admin for configuration', async () => {
+    const res = await request(app).put('/api/v1/admin/delivery-rates/57').send({ homeFee: 800 });
+    expect(res.status).toBe(401);
+  });
+
+  it('upserts rates by wilaya code with reference names, and lists all 58 wilayas for admins', async () => {
+    const created = await admin
+      .put('/api/v1/admin/delivery-rates/57')
+      .send({ homeFee: 800, stopDeskFee: 500 });
+    expect(created.status).toBe(200);
+    expect(created.body.rate).toMatchObject({
+      wilayaCode: 57,
+      nameFr: "El M'Ghair",
+      homeFee: '800',
+      stopDeskFee: '500',
+      isActive: true,
+    });
+
+    const updated = await admin
+      .put('/api/v1/admin/delivery-rates/57')
+      .send({ homeFee: '900.50', stopDeskFee: null });
+    expect(updated.body.rate).toMatchObject({ homeFee: '900.5', stopDeskFee: null });
+
+    const bad = await admin.put('/api/v1/admin/delivery-rates/59').send({ homeFee: 1 });
+    expect(bad.status).toBe(400);
+    const renamed = await admin
+      .put('/api/v1/admin/delivery-rates/57')
+      .send({ homeFee: 1, nameFr: 'Hack' });
+    expect(renamed.status).toBe(400);
+
+    const list = await admin.get('/api/v1/admin/delivery-rates');
+    expect(list.body.wilayas).toHaveLength(58);
+    const w57 = list.body.wilayas.find((w: { code: number }) => w.code === 57);
+    expect(w57.rate.homeFee).toBe('900.5');
+  });
+
+  it('exposes only active rates publicly', async () => {
+    await admin.put('/api/v1/admin/delivery-rates/58').send({ homeFee: 1000, isActive: false });
+    const res = await request(app).get('/api/v1/delivery-rates');
+    expect(res.status).toBe(200);
+    const codes = res.body.rates.map((r: { wilayaCode: number }) => r.wilayaCode);
+    expect(codes).toContain(57);
+    expect(codes).not.toContain(58);
+    expect(res.body.rates.find((r: { wilayaCode: number }) => r.wilayaCode === 57)).toEqual({
+      wilayaCode: 57,
+      nameAr: 'المغير',
+      nameFr: "El M'Ghair",
+      homeFee: '900.5',
+      stopDeskFee: null,
+    });
+  });
+
+  it('deletes a configured rate', async () => {
+    expect((await admin.delete('/api/v1/admin/delivery-rates/58')).status).toBe(204);
+    expect((await admin.delete('/api/v1/admin/delivery-rates/58')).status).toBe(404);
+  });
+});

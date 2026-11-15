@@ -99,6 +99,7 @@ The authoritative schema is `server/prisma/schema.prisma`; migrations live in `s
 - `StockMovement` is a signed ledger with `@@unique([orderId, variantId, type])`, which makes confirmation decrements and cancellation restores idempotent.
 - `Order` snapshots customer, delivery (`wilayaCode`, `wilayaName`, `commune`, `address`, `deliveryType`), and money (`subtotal`, `deliveryFee`, `total`). `OrderItem` snapshots product and variant names, SKU, and unit price.
 - `DeliveryRate` has one row per wilaya with `homeFee` and nullable `stopDeskFee`.
+- `Order.clientRequestId` (nullable, unique) makes website checkout idempotent (D-023).
 - Prisma 7 runs with the `@prisma/adapter-pg` driver adapter; the connection string comes from `DATABASE_URL` via `prisma.config.ts` and `src/config/env.ts`. The generated client is written to `server/src/generated/prisma` (git-ignored; run `pnpm db:generate` after install).
 
 ### 4.1 Original logical model (planning reference)
@@ -262,6 +263,8 @@ Potential admin endpoints:
 - CRUD/configuration endpoints for delivery rates and store settings
 
 These are proposed contracts. Define request/response schemas, authorization, pagination, filtering, and error formats before implementation.
+
+Implemented so far (2026-11-15): public `GET /categories`, `GET /brands`, `GET /products`, `GET /products/:slug`, `GET /settings`, `GET /pages/:key`, `GET /delivery-rates`, `POST /orders/quote`, `POST /orders`; admin `/admin/auth/*`, `/admin/categories`, `/admin/brands`, `/admin/products` (+ variants, images), `/admin/inventory`, `/admin/delivery-rates`. Errors use `{ error: { code, message, details? } }`; money is serialized as decimal strings.
 
 ## 8. WhatsApp integration boundary
 
