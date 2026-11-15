@@ -1,12 +1,14 @@
 # OROLOGIO — Development Progress
 
 ## Current status
+
 - Project stage: Requirements confirmed; setup in progress.
 - Implementation status: Client and server workspaces scaffolded and verified (lint, typecheck, build, test). No business features yet.
-- Current phase: Phase 0 — Requirements and setup.
+- Current phase: Phase 0 complete; Phase 1 — Database and backend foundation is next.
 - Last updated: 2026-11-15.
 
 ## Confirmed
+
 - Store name: OROLOGIO.
 - Business: Premium watch store.
 - Market: Algeria only.
@@ -31,12 +33,14 @@
 - WhatsApp number, contact details, and policy texts are entered via admin settings before launch (D-021).
 
 ## Proposed, not yet confirmed
+
 - Prisma ORM.
 - Cloudinary image storage.
 - Secure cookie-based admin authentication.
 - Cart-level WhatsApp ordering.
 
 ## Outstanding inputs (owner supplies before launch, not blocking development)
+
 1. Real category list and product data (names, brands, variants, prices, images).
 2. Delivery fee amounts per wilaya for home and stop-desk delivery.
 3. Official WhatsApp number and public contact details.
@@ -45,7 +49,9 @@
 6. Whether cart-level WhatsApp ordering is wanted.
 
 ## Work log
+
 ### 2026-11-15 — Initial planning
+
 - Established business scope and sales channels.
 - Selected PostgreSQL.
 - Confirmed COD as the only payment method.
@@ -53,6 +59,7 @@
 - Created initial documentation and AI coding-agent guidance.
 
 ### 2026-11-15 — Repository bootstrap
+
 - Pinned toolchain: Node.js 20.20.x via `.nvmrc`, pnpm 12.18.0 via `packageManager`, exact dependency versions via `.npmrc` (D-014).
 - Added pnpm workspace root (`package.json`, `pnpm-workspace.yaml`) with `client` and `server` packages declared; root scripts `dev`, `build`, `lint`, `typecheck`, `test`, `format`, `check` delegate to workspaces.
 - Added `.gitignore` (env files, build output, node_modules), `.gitattributes`, `.editorconfig`, and `README.md`.
@@ -61,10 +68,12 @@
 - Marked the six business-confirmation tasks in Phase 0 as `BLOCKED` pending store owner input.
 
 ### 2026-11-15 — Phase 0 business inputs confirmed
+
 - Owner answered the six Phase 0 confirmation questions; recorded as D-015 to D-021 in `DECISIONS.md`.
 - Remaining owner inputs are content and figures that will be entered through admin settings, so they no longer block implementation.
 
 ### 2026-11-15 — Client and server applications created
+
 - `client/`: Vite 8.3.8 + React 19.3.1 + TypeScript 5.9.3, Tailwind CSS 4.3.5 via `@tailwindcss/vite`, React Router 7.18.5, Framer Motion 14.14.0, Lucide React 1.73.0, Zod 4.6.7, Axios 1.21.1. Brand color and font tokens from `DESIGN.md` declared in `src/styles/index.css` with a global reduced-motion rule. Dev server proxies `/api` to the backend on port 4000.
 - `server/`: Express 5.3.0 + TypeScript 5.9.3 (NodeNext ESM), Zod-validated environment config (`src/config/env.ts`), Helmet, CORS allowlist from `CLIENT_ORIGIN`, Pino structured logging with cookie/authorization redaction, `tsx` for dev, Vitest 4.1.12 + Supertest for tests. One scaffold test asserts security headers.
 - Prisma intentionally not installed yet; it is added in Phase 1 with the schema and PostgreSQL connection (Prisma 7 requires a driver adapter and `prisma.config.ts`, to be set up and verified together).
@@ -72,5 +81,14 @@
 - Verified: `pnpm check` (lint + typecheck + test) and `pnpm build` pass for both workspaces; the server boots and answers with Helmet headers and no `X-Powered-By`.
 - Risk noted: Node.js 20 reached end-of-life in April 2026 and Vitest 5 already requires Node 22. Recommend moving to Node 22 LTS before production (would supersede D-014).
 
+### 2026-11-15 — Formatting, linting, and environment examples
+
+- Root Prettier 3.10.1 with `prettier-plugin-tailwindcss` (`.prettierrc.json`, `.prettierignore`); `pnpm format` and `pnpm format:check` added, and `pnpm check` now starts with the format check.
+- `eslint-config-prettier` added to both workspace ESLint configs so lint and format rules do not conflict.
+- `client/.env.example` (`VITE_API_BASE_URL`) and `server/.env.example` (`NODE_ENV`, `PORT`, `CLIENT_ORIGIN`, commented `DATABASE_URL` for Phase 1). Real `.env` files stay ignored by Git.
+- Whole repository formatted once; Markdown docs only gained blank lines after headings.
+- Verified: `pnpm check` passes (format, lint, typecheck, tests).
+
 ## Next action
-Add Prettier and `.env.example` files to finish Phase 0. Then finalize the ERD and Prisma schema (Phase 1) reflecting D-015 to D-021.
+
+Phase 1: finalize the ERD and Prisma schema reflecting D-015 to D-021, then configure the PostgreSQL connection and initial migration.

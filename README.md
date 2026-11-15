@@ -3,16 +3,19 @@
 Premium watch-store e-commerce website for Algeria. DZD pricing, Arabic (RTL) and French (LTR), Cash on Delivery checkout and WhatsApp ordering.
 
 ## Toolchain
+
 - Node.js 20.20.x (see `.nvmrc`)
 - pnpm 12 (pinned in `package.json` `packageManager`)
 - TypeScript on both client and server
 
 ## Layout
+
 - `client/` — React + Vite storefront and admin UI. Dev server on http://localhost:5173, proxies `/api` to the server.
 - `server/` — Express API (Prisma + PostgreSQL added in Phase 1). Listens on port 4000 by default.
 - `docs/` — product, architecture, design, decisions, tasks, and progress.
 
 ## Root scripts
+
 ```sh
 pnpm install       # install all workspaces
 pnpm dev           # run client and server in parallel

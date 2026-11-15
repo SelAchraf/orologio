@@ -1,18 +1,22 @@
 # OROLOGIO — Design System
 
 ## 1. Design direction
+
 Primary style: **Luxury Typography**, adapted to OROLOGIO's own logo and brand colors.
 
 The site should feel like a refined watch boutique: editorial, confident, calm, and premium. It must remain a usable commerce interface, not merely a fashion editorial.
 
 ## 2. Brand identity
+
 Use the supplied OROLOGIO logo as the source of truth. Do not redraw, distort, recolor, crop, or add effects to the logo without approval.
 
 Initial palette sampled/approximated from the supplied logo:
+
 - Forest green: `#0D2D1E`
 - Champagne/peach: `#D4A382`
 
 Supporting proposed UI colors:
+
 - Warm ivory: `#F5F1EA`
 - Charcoal: `#22251F`
 - Muted text: `#77766F`
@@ -22,13 +26,16 @@ Supporting proposed UI colors:
 Treat supporting colors as design proposals; validate contrast and adjust accessible states during implementation.
 
 ## 3. Typography
+
 Suggested Latin typography:
+
 - Display/headings: Cormorant Garamond.
 - Body/UI: Inter.
 
 Arabic typography must use a high-quality Arabic typeface with good readability and compatible weights; evaluate a font such as IBM Plex Sans Arabic or Noto Sans Arabic. Do not force Latin serif typography onto Arabic text.
 
 Rules:
+
 - Strong typographic hierarchy.
 - Elegant large headlines with restrained line lengths.
 - Readable body sizes and form labels.
@@ -36,6 +43,7 @@ Rules:
 - Avoid tiny text for important product information.
 
 ## 4. Layout and composition
+
 - Generous but purposeful whitespace.
 - Strong alignment and consistent spacing.
 - Editorial image-led sections.
@@ -46,7 +54,9 @@ Rules:
 - Avoid excessive cards, heavy shadows, glass effects, gradients, and ornamental decoration.
 
 ## 5. Components
+
 Define reusable tokens and components for:
+
 - Header/navigation and mobile navigation.
 - Announcement strip (only for real, current information).
 - Buttons and links.
@@ -64,6 +74,7 @@ Define reusable tokens and components for:
 Components must have accessible focus, hover, disabled, loading, and error states as appropriate.
 
 ## 6. Buttons and actions
+
 - Primary action: forest-green surface with accessible contrasting text.
 - Secondary action: restrained outline or neutral surface.
 - Champagne accent is for emphasis, not every button.
@@ -71,6 +82,7 @@ Components must have accessible focus, hover, disabled, loading, and error state
 - Do not use ambiguous labels such as "Continue" when a more specific action is possible.
 
 ## 7. Photography and imagery
+
 - Prefer genuine, high-resolution product images supplied or approved by the store.
 - Maintain consistent lighting, cropping, and backgrounds across product images.
 - Use macro/detail images where they communicate craftsmanship.
@@ -79,6 +91,7 @@ Components must have accessible focus, hover, disabled, loading, and error state
 - Provide meaningful alt text.
 
 ## 8. Motion
+
 - Use subtle transitions for menus, drawers, product interactions, and page transitions.
 - Motion must support hierarchy and feedback, not distract.
 - Respect `prefers-reduced-motion`.
@@ -86,13 +99,16 @@ Components must have accessible focus, hover, disabled, loading, and error state
 - Keep interaction responsive on lower-powered mobile devices.
 
 ## 9. Responsive behavior
+
 Design and verify at mobile, tablet, and desktop widths.
+
 - Mobile: compact navigation, usable product cards, simple checkout, reachable actions.
 - Tablet: balanced grids and spacing.
 - Desktop: editorial composition, generous image presentation, clear product discovery.
-Do not simply shrink desktop layouts.
+  Do not simply shrink desktop layouts.
 
 ## 10. Localization and direction
+
 - French uses LTR.
 - Arabic uses RTL.
 - Direction must be applied at the page/layout level and supported by components.
@@ -102,6 +118,7 @@ Do not simply shrink desktop layouts.
 - Avoid mixing language strings directly into components; use a localization strategy.
 
 ## 11. Accessibility
+
 - Maintain WCAG-conscious contrast.
 - Provide visible keyboard focus.
 - Label all form controls.
@@ -110,6 +127,7 @@ Do not simply shrink desktop layouts.
 - Do not communicate status through color alone.
 
 ## 12. Design acceptance checklist
+
 - Brand colors and logo are used consistently.
 - Typography is readable in both languages.
 - Arabic RTL and French LTR are verified.

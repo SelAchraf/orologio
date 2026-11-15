@@ -3,6 +3,7 @@
 Read and follow `AGENTS.md` for repository-wide instructions.
 
 Before starting a task, read the relevant files in `docs/`:
+
 - `PROJECT.md` for product requirements.
 - `ARCHITECTURE.md` for technical boundaries and data/API design.
 - `DESIGN.md` for visual and interaction rules.
@@ -12,6 +13,7 @@ Before starting a task, read the relevant files in `docs/`:
 Use `.claude/commands/` for the available project workflows. Do not implement undocumented features or change established decisions silently.
 
 When finishing work, report:
+
 1. What changed.
 2. Which files changed.
 3. Checks/tests executed and their results.

@@ -1,9 +1,11 @@
 # OROLOGIO — Product Requirements
 
 ## 1. Product summary
+
 OROLOGIO is a premium watch-store e-commerce website serving customers exclusively in Algeria. It combines an editorial luxury-brand experience with practical shopping and order-management functionality.
 
 ## 2. Business constraints
+
 - Market: Algeria only.
 - Currency: Algerian dinar (DZD).
 - Languages: Arabic and French.
@@ -14,6 +16,7 @@ OROLOGIO is a premium watch-store e-commerce website serving customers exclusive
 - Online payment gateways and card processing are out of scope.
 
 ## 3. Goals
+
 - Present the watch collection with premium photography and clear product information.
 - Make product discovery and ordering straightforward on mobile and desktop.
 - Offer both website checkout and WhatsApp ordering.
@@ -23,6 +26,7 @@ OROLOGIO is a premium watch-store e-commerce website serving customers exclusive
 ## 4. Customer-facing scope
 
 ### 4.1 Home
+
 - Brand-led hero section with a clear path to shop.
 - Featured collections, new arrivals, and selected products.
 - Editorial brand/story section.
@@ -31,6 +35,7 @@ OROLOGIO is a premium watch-store e-commerce website serving customers exclusive
 - Footer with contact, social links, policies, and language selection.
 
 ### 4.2 Catalog
+
 - Browse all published products.
 - Category navigation.
 - Search.
@@ -39,6 +44,7 @@ OROLOGIO is a premium watch-store e-commerce website serving customers exclusive
 - Responsive product grid.
 
 ### 4.3 Product detail
+
 - Product name, price in DZD, description, specifications, and images.
 - Variants only when a product actually has variants.
 - Stock/availability indication.
@@ -48,13 +54,16 @@ OROLOGIO is a premium watch-store e-commerce website serving customers exclusive
 - Related products where relevant.
 
 ### 4.4 Cart
+
 - Add, remove, and update quantities.
 - Display item subtotals and order subtotal.
 - Preserve cart state appropriately across visits.
 - Revalidate current prices and availability at checkout.
 
 ### 4.5 Website checkout
+
 Collect the minimum information needed to fulfill an order:
+
 - Customer full name.
 - Algerian phone number.
 - Wilaya.
@@ -65,6 +74,7 @@ Collect the minimum information needed to fulfill an order:
 Show a final summary with products, quantities, subtotal, delivery fee, and total. The only payment method is COD. The server must calculate the authoritative total and create the order. Show a confirmation page with an order reference after successful creation.
 
 ### 4.6 WhatsApp ordering
+
 - Product-level WhatsApp action.
 - Cart-level WhatsApp action if approved in implementation scope.
 - Prefill a message containing relevant product/order details and a link where available.
@@ -73,6 +83,7 @@ Show a final summary with products, quantities, subtotal, delivery fee, and tota
 - Do not imply that a WhatsApp message automatically creates a confirmed database order. If staff later records the order in the admin system, record its source as WhatsApp.
 
 ### 4.7 Informational pages
+
 - About.
 - Contact.
 - FAQ.
@@ -86,11 +97,13 @@ Policy wording and actual delivery promises must be supplied or approved by the 
 ## 5. Administration scope
 
 ### 5.1 Admin access
+
 - Protected admin sign-in.
 - Server-side role authorization.
 - No public admin registration.
 
 ### 5.2 Overview
+
 - Order counts by status.
 - Completed-order revenue, clearly defined.
 - Recent orders.
@@ -98,6 +111,7 @@ Policy wording and actual delivery promises must be supplied or approved by the 
 - Sales summaries only when supported by recorded data.
 
 ### 5.3 Catalog management
+
 - Create, edit, archive/unpublish, and manage products.
 - Manage categories.
 - Manage product images.
@@ -106,6 +120,7 @@ Policy wording and actual delivery promises must be supplied or approved by the 
 - Manage stock.
 
 ### 5.4 Order management
+
 - List and search orders.
 - View order details and customer delivery information.
 - Track order source: website or WhatsApp.
@@ -114,13 +129,16 @@ Policy wording and actual delivery promises must be supplied or approved by the 
 - Preserve order item and price snapshots.
 
 ### 5.5 Store settings
+
 - Store contact information.
 - WhatsApp number.
 - Delivery fees by wilaya or configured delivery area.
 - Homepage content and promotions where included in scope.
 
 ## 6. Initial order lifecycle
+
 Suggested statuses:
+
 - `PENDING`: website order received, awaiting review.
 - `CONFIRMED`: staff confirmed the order.
 - `PROCESSING`: order is being prepared.
@@ -131,6 +149,7 @@ Suggested statuses:
 The allowed transitions and stock effects must be defined in `ARCHITECTURE.md`. COD collection is operationally recorded; the site does not process payment.
 
 ## 7. Out of scope unless explicitly approved
+
 - Online payment gateways.
 - International sales or multi-currency checkout.
 - Customer loyalty points.
@@ -140,6 +159,7 @@ The allowed transitions and stock effects must be defined in `ARCHITECTURE.md`. 
 - Native mobile applications.
 
 ## 8. Quality requirements
+
 - Responsive, accessible, and usable on mobile.
 - Arabic RTL and French LTR.
 - Search-engine-friendly public pages.
@@ -149,7 +169,9 @@ The allowed transitions and stock effects must be defined in `ARCHITECTURE.md`. 
 - No fake reviews, fake stock claims, or fabricated product specifications.
 
 ## 9. Open business inputs
+
 Confirm with the store owner before production:
+
 - Official WhatsApp number.
 - Product categories and product data.
 - Delivery fee table and delivery coverage by wilaya/commune.

@@ -1,24 +1,28 @@
 # OROLOGIO — Repository Instructions
 
 ## Project identity
+
 OROLOGIO is a premium watch-store e-commerce platform operating exclusively in Algeria. The store uses DZD, supports Arabic (RTL) and French (LTR), accepts website orders with Cash on Delivery (COD), and offers WhatsApp ordering. There is no online payment gateway.
 
 ## Instruction precedence
+
 1. Follow the user's latest explicit request.
 2. Follow this file for repository-wide engineering rules.
 3. Follow the relevant files in `docs/` for product, architecture, design, decisions, tasks, and progress.
 4. Follow tool-specific instructions in `CLAUDE.md`, `GEMINI.md`, `.claude/`, and `.agent/` when using those tools.
-If instructions conflict, explain the conflict and ask before making a consequential architectural change.
+   If instructions conflict, explain the conflict and ask before making a consequential architectural change.
 
 ## Required reading
+
 - Before product or feature work: read `docs/PROJECT.md`.
 - Before frontend/UI work: read `docs/DESIGN.md`.
 - Before backend/database/API work: read `docs/ARCHITECTURE.md`.
 - Before changing an established decision: read `docs/DECISIONS.md`.
 - Before selecting work: read `docs/TASKS.md` and `docs/PROGRESS.md`.
-Do not assume undocumented business requirements.
+  Do not assume undocumented business requirements.
 
 ## Engineering principles
+
 - Prefer simple, explicit, maintainable solutions.
 - Keep modules cohesive and responsibilities separated.
 - Reuse established project patterns; do not introduce abstractions without a clear benefit.
@@ -27,6 +31,7 @@ Do not assume undocumented business requirements.
 - Keep frontend display logic separate from business rules and persistence logic.
 
 ## Frontend requirements
+
 - Use semantic HTML and accessible controls.
 - Support responsive layouts, Arabic RTL, and French LTR.
 - Follow `docs/DESIGN.md`; do not invent a second visual identity.
@@ -36,6 +41,7 @@ Do not assume undocumented business requirements.
 - Never calculate authoritative prices, delivery fees, discounts, or order totals only in the browser.
 
 ## Backend and data requirements
+
 - PostgreSQL is the source of truth.
 - Use Prisma for schema management, migrations, and database access.
 - Validate all external input at the API boundary.
@@ -47,6 +53,7 @@ Do not assume undocumented business requirements.
 - Do not store payment card data; the only payment method is COD.
 
 ## Security and privacy
+
 - Never commit secrets, credentials, access tokens, private keys, or real customer data.
 - Use environment variables and provide safe `.env.example` placeholders only.
 - Hash passwords using a modern password-hashing algorithm.
@@ -58,6 +65,7 @@ Do not assume undocumented business requirements.
 - Do not log passwords, tokens, or unnecessary personal information.
 
 ## Quality checks
+
 - Add or update tests for meaningful business logic and critical flows.
 - Run relevant lint, type-check, test, and build commands after changes when available.
 - Report checks that were not run and why.
@@ -65,6 +73,7 @@ Do not assume undocumented business requirements.
 - Update `docs/TASKS.md` and `docs/PROGRESS.md` when implementation status changes.
 
 ## Working protocol
+
 1. Inspect the repository and current git status before editing.
 2. Read the relevant documentation.
 3. State a concise plan for multi-file or high-impact work.
@@ -74,6 +83,7 @@ Do not assume undocumented business requirements.
 7. Summarize changed files, behavior, checks, and remaining risks.
 
 ## Product constraints
+
 - Market: Algeria only.
 - Currency: DZD.
 - Languages: Arabic and French.

@@ -5,6 +5,7 @@ Statuses: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 Do not mark a task DONE until its acceptance criteria have been verified.
 
 ## Phase 0 — Requirements and setup
+
 - [x] Confirm guest checkout vs customer accounts. `DONE` 2026-11-15 — guest checkout, accounts later (D-015).
 - [x] Confirm product categories, variants, and product data fields. `DONE` 2026-11-15 — variants with own price/stock, many-to-many categories, brand + gender (D-016, D-017). Actual category list and product data still to be supplied by the owner before catalog seeding.
 - [x] Confirm delivery fee table and delivery coverage. `DONE` 2026-11-15 — per wilaya, home vs stop-desk (D-019). Fee amounts are entered by the admin before launch.
@@ -14,9 +15,10 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [x] Confirm Node.js, package manager, TypeScript, and dependency versions. `DONE` 2026-11-15 — see D-014; app dependency versions pinned when each workspace is created.
 - [x] Initialize Git repository and root scripts. `DONE` 2026-11-15 — pnpm workspace root, root scripts, `.gitignore`, `.editorconfig`, `.nvmrc`.
 - [x] Create client and server applications. `DONE` 2026-11-15 — `client/` (Vite 8, React 19, TS 5.9, Tailwind 4, React Router 7, Framer Motion, Lucide, Zod, Axios) and `server/` (Express 5, TS 5.9, Zod, Helmet, CORS, Pino, Vitest, Supertest). Lint, typecheck, build, and test pass.
-- [ ] Configure formatting, linting, and environment examples. `IN_PROGRESS` — ESLint flat configs exist in both workspaces; Prettier and `.env.example` files still to add.
+- [x] Configure formatting, linting, and environment examples. `DONE` 2026-11-15 — root Prettier (+ Tailwind class sorting), ESLint flat configs with `eslint-config-prettier`, `client/.env.example`, `server/.env.example`. `pnpm check` runs format check, lint, typecheck, and tests.
 
 ## Phase 1 — Database and backend foundation
+
 - [ ] Finalize ERD and Prisma schema.
 - [ ] Configure PostgreSQL connection.
 - [ ] Create and verify initial migration.
@@ -26,6 +28,7 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [ ] Add automated test setup.
 
 ## Phase 2 — Admin authentication and catalog
+
 - [ ] Implement admin authentication.
 - [ ] Implement role-based authorization.
 - [ ] Implement category management.
@@ -35,6 +38,7 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [ ] Add catalog API tests.
 
 ## Phase 3 — Public storefront
+
 - [ ] Implement localization and RTL/LTR foundations.
 - [ ] Implement shared layout, header, and footer.
 - [ ] Implement homepage.
@@ -44,6 +48,7 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [ ] Implement responsive states and accessibility checks.
 
 ## Phase 4 — Cart, checkout, and WhatsApp
+
 - [ ] Implement cart behavior.
 - [ ] Implement delivery-rate configuration and lookup.
 - [ ] Implement Algerian checkout validation.
@@ -55,6 +60,7 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [ ] Test price tampering, stock races, invalid addresses, and duplicate submissions.
 
 ## Phase 5 — Order operations
+
 - [ ] Implement admin order list and filters.
 - [ ] Implement order detail.
 - [ ] Implement validated status transitions.
@@ -64,6 +70,7 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [ ] Test order lifecycle and inventory consistency.
 
 ## Phase 6 — Admin dashboard and content
+
 - [ ] Implement dashboard metrics with defined calculations.
 - [ ] Implement customer/order views.
 - [ ] Implement delivery fee settings.
@@ -71,6 +78,7 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [ ] Implement homepage content management if required.
 
 ## Phase 7 — Quality and launch
+
 - [ ] Run responsive QA on real target devices/browsers.
 - [ ] Verify Arabic and French content/direction.
 - [ ] Run accessibility review.
@@ -84,4 +92,5 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [ ] Prepare deployment and rollback instructions.
 
 ## Current focus
-Phase 0 — business inputs confirmed (D-015 to D-021); repository bootstrapped. Next: Prettier, `.env.example` files, then Phase 1 (Prisma schema, PostgreSQL connection, health endpoint). Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).
+
+Phase 0 complete except owner-supplied content. Next: Phase 1 — finalize the ERD and Prisma schema reflecting D-015 to D-021, configure the PostgreSQL connection, initial migration, health endpoint. Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).
