@@ -32,7 +32,7 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [x] Implement admin authentication. `DONE` 2026-11-15 — `POST /admin/auth/login`, `POST /admin/auth/logout`, `GET /admin/auth/me`; DB sessions, Argon2id, hardened cookie, Origin CSRF check, login rate limit, `pnpm db:seed` for the first admin (D-013).
 - [x] Implement role-based authorization. `DONE` 2026-11-15 — `requireAuth` + `requireRole('ADMIN')` applied to everything under `/api/v1/admin` except `/auth`.
 - [x] Implement category management. `DONE` 2026-11-15 — admin CRUD under `/admin/categories` (slug auto-derived from French name, delete refused when products exist), public `GET /categories` (active only). 7 tests.
-- [ ] Implement product management (including variants, brand, gender, many-to-many categories).
+- [x] Implement product management (including variants, brand, gender, many-to-many categories). `DONE` 2026-11-15 — admin CRUD under `/admin/products` with variant sub-routes and `/admin/brands`; public `GET /products` (filters: search, category, brand, gender, price range, inStock, featured; sort; pagination), `GET /products/:slug`, `GET /brands`. Publishing requires an active variant; deletes refused when orders reference the product. 10 tests.
 - [ ] Implement product image upload.
 - [ ] Implement inventory management.
 - [ ] Add catalog API tests.
@@ -93,4 +93,4 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 
 ## Current focus
 
-Phase 2 in progress — auth, authorization, and categories done. Next: product management (brands, variants, gender, categories), image upload, inventory, catalog tests. Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).
+Phase 2 in progress — auth, authorization, categories, brands, products done. Next: inventory management, product image upload, catalog test review. Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).

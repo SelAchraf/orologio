@@ -115,6 +115,13 @@
 - Response shapes: `{ categories: [...] }`, `{ category }`; admin rows include `_count.products`; public rows omit `isActive` and timestamps.
 - Tests: 8 files, 26 tests. `pnpm check` passes.
 
+### 2026-11-15 — Phase 2: brands and product management
+
+- `src/modules/brands/*`, `src/modules/products/*`, `src/lib/money.ts` (DZD amounts validated as numbers or numeric strings with at most 2 decimals; serialized as decimal strings such as `"39999.5"`).
+- Product create is transactional: slug derivation, brand/category existence, SKU uniqueness, variants, exactly one default variant. Variant stock is set only at creation; later changes go through inventory adjustments.
+- Public listing derives `priceFrom` and `inStock` from active variants. Price sorting applies within the returned page (documented limitation; revisit if the catalog grows large).
+- Tests: 10 files, 36 tests. `pnpm check` passes.
+
 ## Next action
 
-Phase 2 continued: product management (brands, products with variants, gender, categories; publish/unpublish), then image upload, inventory, and catalog tests.
+Phase 2 continued: inventory management (manual adjustments recorded as stock movements, stock overview, low-stock listing), then Cloudinary image upload.

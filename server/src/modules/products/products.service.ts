@@ -1,0 +1,462 @@
+import { Prisma } from '../../generated/prisma/client.js';
+import { prisma } from '../../lib/prisma.js';
+import { AppError } from '../../lib/errors.js';
+import { slugify } from '../../lib/slug.js';
+import { decimal } from '../../lib/money.js';
+import { paginate, pageMeta } from '../../lib/pagination.js';
+import type {
+  AdminListProductsQuery,
+  CreateProductInput,
+  PublicListProductsQuery,
+  UpdateProductInput,
+  UpdateVariantInput,
+  VariantInput,
+} from './products.schemas.js';
+
+type Tx = Prisma.TransactionClient;
+
+// ---------------------------------------------------------------------------
+// Selects
+// ---------------------------------------------------------------------------
+
+const variantSelect = {
+  id: true,
+  sku: true,
+  nameAr: true,
+  nameFr: true,
+  price: true,
+  stockQuantity: true,
+  isDefault: true,
+  isActive: true,
+  sortOrder: true,
+} as const;
+
+const imageSelect = { id: true, url: true, altAr: true, altFr: true, sortOrder: true } as const;
+const brandSelect = { id: true, slug: true, name: true } as const;
+const categorySelect = { id: true, slug: true, nameAr: true, nameFr: true } as const;
+
+const adminProductSelect = {
+  id: true,
+  slug: true,
+  nameAr: true,
+  nameFr: true,
+  descriptionAr: true,
+  descriptionFr: true,
+  gender: true,
+  isPublished: true,
+  isFeatured: true,
+  publishedAt: true,
+  createdAt: true,
+  updatedAt: true,
+  brand: { select: brandSelect },
+  categories: { select: { category: { select: categorySelect } } },
+  images: { select: imageSelect, orderBy: { sortOrder: 'asc' } },
+  variants: { select: variantSelect, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] },
+} satisfies Prisma.ProductSelect;
+
+const publicProductSelect = {
+  id: true,
+  slug: true,
+  nameAr: true,
+  nameFr: true,
+  descriptionAr: true,
+  descriptionFr: true,
+  gender: true,
+  isFeatured: true,
+  publishedAt: true,
+  brand: { select: brandSelect },
+  categories: { select: { category: { select: categorySelect } } },
+  images: { select: imageSelect, orderBy: { sortOrder: 'asc' } },
+  variants: {
+    where: { isActive: true },
+    select: variantSelect,
+    orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+  },
+} satisfies Prisma.ProductSelect;
+
+type AdminProductRow = Prisma.ProductGetPayload<{ select: typeof adminProductSelect }>;
+type PublicProductRow = Prisma.ProductGetPayload<{ select: typeof publicProductSelect }>;
+
+function flattenCategories<T extends { categories: { category: unknown }[] }>(row: T) {
+  const { categories, ...rest } = row;
+  return { ...rest, categories: categories.map((c) => c.category) };
+}
+
+function toAdminProduct(row: AdminProductRow) {
+  return flattenCategories(row);
+}
+
+/** Public shape adds derived `priceFrom` and `inStock` from active variants. */
+function toPublicProduct(row: PublicProductRow) {
+  const prices = row.variants.map((v) => v.price);
+  const priceFrom = prices.length ? prices.reduce((min, p) => (p.lessThan(min) ? p : min)) : null;
+  const inStock = row.variants.some((v) => v.stockQuantity > 0);
+  return { ...flattenCategories(row), priceFrom, inStock };
+}
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+async function resolveSlug(
+  tx: Tx,
+  preferred: string | undefined,
+  nameFr: string,
+  excludeId?: string,
+) {
+  const base = preferred ?? slugify(nameFr);
+  if (!base) throw AppError.badRequest('Could not derive a slug; provide one explicitly');
+  const taken = await tx.product.findFirst({
+    where: { slug: base, ...(excludeId ? { NOT: { id: excludeId } } : {}) },
+    select: { id: true },
+  });
+  if (!taken) return base;
+  if (preferred) throw AppError.conflict(`Slug "${preferred}" is already in use`);
+  for (let i = 2; i < 100; i++) {
+    const candidate = `${base}-${i}`;
+    const exists = await tx.product.findUnique({
+      where: { slug: candidate },
+      select: { id: true },
+    });
+    if (!exists) return candidate;
+  }
+  throw AppError.conflict('Could not find a free slug');
+}
+
+async function assertBrandExists(tx: Tx, brandId: string | null | undefined) {
+  if (!brandId) return;
+  const brand = await tx.brand.findUnique({ where: { id: brandId }, select: { id: true } });
+  if (!brand)
+    throw AppError.badRequest('Unknown brandId', [{ path: 'brandId', message: 'Brand not found' }]);
+}
+
+async function assertCategoriesExist(tx: Tx, categoryIds: string[]) {
+  const unique = [...new Set(categoryIds)];
+  if (unique.length === 0) return unique;
+  const found = await tx.category.findMany({ where: { id: { in: unique } }, select: { id: true } });
+  if (found.length !== unique.length) {
+    throw AppError.badRequest('Unknown categoryIds', [
+      { path: 'categoryIds', message: 'One or more categories not found' },
+    ]);
+  }
+  return unique;
+}
+
+async function assertSkusFree(tx: Tx, skus: string[], excludeVariantId?: string) {
+  const duplicatesInInput = skus.filter((s, i) => skus.indexOf(s) !== i);
+  if (duplicatesInInput.length) {
+    throw AppError.badRequest('Duplicate SKUs in request', [
+      { path: 'variants', message: `Duplicate SKU: ${duplicatesInInput[0]}` },
+    ]);
+  }
+  const clash = await tx.productVariant.findFirst({
+    where: { sku: { in: skus }, ...(excludeVariantId ? { NOT: { id: excludeVariantId } } : {}) },
+    select: { sku: true },
+  });
+  if (clash) throw AppError.conflict(`SKU "${clash.sku}" is already in use`);
+}
+
+/** Ensures exactly one default among the product's variants, preferring `preferredId` when given. */
+async function normalizeDefaultVariant(tx: Tx, productId: string, preferredId?: string) {
+  const variants = await tx.productVariant.findMany({
+    where: { productId },
+    select: { id: true, isDefault: true, isActive: true },
+    orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+  });
+  if (variants.length === 0) return;
+  const chosen =
+    (preferredId && variants.find((v) => v.id === preferredId)) ||
+    variants.find((v) => v.isDefault && v.isActive) ||
+    variants.find((v) => v.isActive) ||
+    variants[0]!;
+  await tx.productVariant.updateMany({
+    where: { productId, NOT: { id: chosen.id } },
+    data: { isDefault: false },
+  });
+  await tx.productVariant.update({ where: { id: chosen.id }, data: { isDefault: true } });
+}
+
+function variantData(input: VariantInput) {
+  return { ...input, price: decimal(input.price) };
+}
+
+// ---------------------------------------------------------------------------
+// Admin
+// ---------------------------------------------------------------------------
+
+export async function listAdmin(query: AdminListProductsQuery) {
+  const where: Prisma.ProductWhereInput = {
+    ...(query.isPublished !== undefined ? { isPublished: query.isPublished } : {}),
+    ...(query.brandId ? { brandId: query.brandId } : {}),
+    ...(query.categoryId ? { categories: { some: { categoryId: query.categoryId } } } : {}),
+    ...(query.search
+      ? {
+          OR: [
+            { nameFr: { contains: query.search, mode: 'insensitive' } },
+            { nameAr: { contains: query.search, mode: 'insensitive' } },
+            { variants: { some: { sku: { contains: query.search, mode: 'insensitive' } } } },
+          ],
+        }
+      : {}),
+  };
+  const [rows, total] = await prisma.$transaction([
+    prisma.product.findMany({
+      where,
+      select: adminProductSelect,
+      orderBy: { createdAt: 'desc' },
+      ...paginate(query),
+    }),
+    prisma.product.count({ where }),
+  ]);
+  return { products: rows.map(toAdminProduct), meta: pageMeta(query, total) };
+}
+
+export async function getAdmin(id: string) {
+  const row = await prisma.product.findUnique({ where: { id }, select: adminProductSelect });
+  if (!row) throw AppError.notFound('Product not found');
+  return toAdminProduct(row);
+}
+
+export async function create(input: CreateProductInput) {
+  return prisma.$transaction(async (tx) => {
+    const { variants, categoryIds, slug: preferredSlug, ...fields } = input;
+    const slug = await resolveSlug(tx, preferredSlug, fields.nameFr);
+    await assertBrandExists(tx, fields.brandId);
+    const categories = await assertCategoriesExist(tx, categoryIds);
+    await assertSkusFree(
+      tx,
+      variants.map((v) => v.sku),
+    );
+
+    const product = await tx.product.create({
+      data: {
+        ...fields,
+        slug,
+        categories: { create: categories.map((categoryId) => ({ categoryId })) },
+        variants: { create: variants.map(variantData) },
+      },
+      select: { id: true },
+    });
+    const preferredDefault = variants.findIndex((v) => v.isDefault);
+    const created = await tx.productVariant.findMany({
+      where: { productId: product.id },
+      select: { id: true, sku: true },
+    });
+    const preferredId =
+      preferredDefault >= 0
+        ? created.find((c) => c.sku === variants[preferredDefault]!.sku)?.id
+        : undefined;
+    await normalizeDefaultVariant(tx, product.id, preferredId);
+
+    const row = await tx.product.findUniqueOrThrow({
+      where: { id: product.id },
+      select: adminProductSelect,
+    });
+    return toAdminProduct(row);
+  });
+}
+
+export async function update(id: string, input: UpdateProductInput) {
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.product.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        nameFr: true,
+        isPublished: true,
+        _count: { select: { variants: { where: { isActive: true } } } },
+      },
+    });
+    if (!existing) throw AppError.notFound('Product not found');
+
+    const { categoryIds, slug: preferredSlug, isPublished, ...fields } = input;
+    const slug = preferredSlug
+      ? await resolveSlug(tx, preferredSlug, existing.nameFr, id)
+      : undefined;
+    await assertBrandExists(tx, fields.brandId);
+
+    if (isPublished === true && !existing.isPublished && existing._count.variants === 0) {
+      throw AppError.conflict('Cannot publish a product without an active variant');
+    }
+
+    if (categoryIds) {
+      const categories = await assertCategoriesExist(tx, categoryIds);
+      await tx.productCategory.deleteMany({ where: { productId: id } });
+      if (categories.length) {
+        await tx.productCategory.createMany({
+          data: categories.map((categoryId) => ({ productId: id, categoryId })),
+        });
+      }
+    }
+
+    const row = await tx.product.update({
+      where: { id },
+      data: {
+        ...fields,
+        ...(slug ? { slug } : {}),
+        ...(isPublished !== undefined
+          ? {
+              isPublished,
+              publishedAt: isPublished ? (existing.isPublished ? undefined : new Date()) : null,
+            }
+          : {}),
+      },
+      select: adminProductSelect,
+    });
+    return toAdminProduct(row);
+  });
+}
+
+/** Hard delete only when no order references the product; otherwise unpublish. */
+export async function remove(id: string) {
+  const existing = await prisma.product.findUnique({
+    where: { id },
+    select: {
+      _count: { select: { orderItems: true } },
+      variants: { select: { _count: { select: { orderItems: true } } } },
+    },
+  });
+  if (!existing) throw AppError.notFound('Product not found');
+  const referenced =
+    existing._count.orderItems > 0 || existing.variants.some((v) => v._count.orderItems > 0);
+  if (referenced)
+    throw AppError.conflict('Product appears in orders; unpublish it instead of deleting');
+  await prisma.product.delete({ where: { id } });
+}
+
+export async function addVariant(productId: string, input: VariantInput) {
+  return prisma.$transaction(async (tx) => {
+    const product = await tx.product.findUnique({ where: { id: productId }, select: { id: true } });
+    if (!product) throw AppError.notFound('Product not found');
+    await assertSkusFree(tx, [input.sku]);
+    const variant = await tx.productVariant.create({
+      data: { ...variantData(input), productId },
+      select: { id: true },
+    });
+    await normalizeDefaultVariant(tx, productId, input.isDefault ? variant.id : undefined);
+    const row = await tx.product.findUniqueOrThrow({
+      where: { id: productId },
+      select: adminProductSelect,
+    });
+    return toAdminProduct(row);
+  });
+}
+
+export async function updateVariant(
+  productId: string,
+  variantId: string,
+  input: UpdateVariantInput,
+) {
+  return prisma.$transaction(async (tx) => {
+    const variant = await tx.productVariant.findFirst({
+      where: { id: variantId, productId },
+      select: { id: true },
+    });
+    if (!variant) throw AppError.notFound('Variant not found');
+    if (input.sku) await assertSkusFree(tx, [input.sku], variantId);
+
+    const { isDefault, price, ...rest } = input;
+    await tx.productVariant.update({
+      where: { id: variantId },
+      data: { ...rest, ...(price !== undefined ? { price: decimal(price) } : {}) },
+    });
+    await normalizeDefaultVariant(tx, productId, isDefault ? variantId : undefined);
+
+    const row = await tx.product.findUniqueOrThrow({
+      where: { id: productId },
+      select: adminProductSelect,
+    });
+    return toAdminProduct(row);
+  });
+}
+
+/** Deletes a variant unless it is the last one or appears in an order (deactivate it instead). */
+export async function removeVariant(productId: string, variantId: string) {
+  return prisma.$transaction(async (tx) => {
+    const variant = await tx.productVariant.findFirst({
+      where: { id: variantId, productId },
+      select: { id: true, _count: { select: { orderItems: true } } },
+    });
+    if (!variant) throw AppError.notFound('Variant not found');
+    if (variant._count.orderItems > 0)
+      throw AppError.conflict('Variant appears in orders; deactivate it instead');
+    const total = await tx.productVariant.count({ where: { productId } });
+    if (total <= 1) throw AppError.conflict('A product must keep at least one variant');
+    await tx.productVariant.delete({ where: { id: variantId } });
+    await normalizeDefaultVariant(tx, productId);
+    const row = await tx.product.findUniqueOrThrow({
+      where: { id: productId },
+      select: adminProductSelect,
+    });
+    return toAdminProduct(row);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Public
+// ---------------------------------------------------------------------------
+
+export async function listPublic(query: PublicListProductsQuery) {
+  const priceFilter: Prisma.DecimalFilter | undefined =
+    query.minPrice !== undefined || query.maxPrice !== undefined
+      ? {
+          ...(query.minPrice !== undefined ? { gte: decimal(query.minPrice) } : {}),
+          ...(query.maxPrice !== undefined ? { lte: decimal(query.maxPrice) } : {}),
+        }
+      : undefined;
+
+  const where: Prisma.ProductWhereInput = {
+    isPublished: true,
+    ...(query.gender ? { gender: query.gender } : {}),
+    ...(query.featured !== undefined ? { isFeatured: query.featured } : {}),
+    ...(query.brand ? { brand: { slug: query.brand, isActive: true } } : {}),
+    ...(query.category
+      ? { categories: { some: { category: { slug: query.category, isActive: true } } } }
+      : {}),
+    ...(query.search
+      ? {
+          OR: [
+            { nameFr: { contains: query.search, mode: 'insensitive' } },
+            { nameAr: { contains: query.search, mode: 'insensitive' } },
+            { brand: { name: { contains: query.search, mode: 'insensitive' } } },
+          ],
+        }
+      : {}),
+    variants: {
+      some: {
+        isActive: true,
+        ...(priceFilter ? { price: priceFilter } : {}),
+        ...(query.inStock ? { stockQuantity: { gt: 0 } } : {}),
+      },
+    },
+  };
+
+  const orderBy: Prisma.ProductOrderByWithRelationInput[] =
+    query.sort === 'name_asc'
+      ? [{ nameFr: 'asc' }]
+      : [{ publishedAt: 'desc' }, { createdAt: 'desc' }];
+
+  const [rows, total] = await prisma.$transaction([
+    prisma.product.findMany({ where, select: publicProductSelect, orderBy, ...paginate(query) }),
+    prisma.product.count({ where }),
+  ]);
+
+  let products = rows.map(toPublicProduct);
+  // Price sorting uses the derived "from" price, so it is applied within the page.
+  if (query.sort === 'price_asc' || query.sort === 'price_desc') {
+    const dir = query.sort === 'price_asc' ? 1 : -1;
+    products = products.sort((a, b) =>
+      a.priceFrom && b.priceFrom ? a.priceFrom.comparedTo(b.priceFrom) * dir : 0,
+    );
+  }
+  return { products, meta: pageMeta(query, total) };
+}
+
+export async function getPublicBySlug(slug: string) {
+  const row = await prisma.product.findFirst({
+    where: { slug, isPublished: true },
+    select: publicProductSelect,
+  });
+  if (!row) throw AppError.notFound('Product not found');
+  return toPublicProduct(row);
+}
