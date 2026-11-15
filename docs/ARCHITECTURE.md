@@ -87,9 +87,23 @@ server/
 
 Keep modules aligned with actual complexity. Do not create empty folders or boilerplate without a use.
 
-## 4. Database design — initial logical model
+## 4. Database design
 
-The following is a starting logical model, not a command to create every table before confirming requirements.
+### 4.0 Implemented schema (2026-11-15)
+
+The authoritative schema is `server/prisma/schema.prisma`; migrations live in `server/prisma/migrations/`. Summary of what was implemented, applying D-015 to D-021:
+
+- Localized text uses explicit `nameAr`/`nameFr`, `descriptionAr`/`descriptionFr` columns.
+- `User` (admins now, `CUSTOMER` role reserved), `Brand`, `Category`, `Product`, `ProductCategory` (many-to-many), `ProductImage` (Cloudinary `publicId`), `ProductVariant`, `StockMovement`, `DeliveryRate`, `Order`, `OrderItem`, `OrderStatusHistory`, `StoreSetting` (single row), `Page` (about, FAQ, policies).
+- Every product has at least one variant. Price (`Decimal(12,2)`) and `stockQuantity` live on the variant only. Variants are labelled (`nameAr`/`nameFr`) rather than modelled as structured option/value tables; add option tables only if the catalog proves to need them.
+- `StockMovement` is a signed ledger with `@@unique([orderId, variantId, type])`, which makes confirmation decrements and cancellation restores idempotent.
+- `Order` snapshots customer, delivery (`wilayaCode`, `wilayaName`, `commune`, `address`, `deliveryType`), and money (`subtotal`, `deliveryFee`, `total`). `OrderItem` snapshots product and variant names, SKU, and unit price.
+- `DeliveryRate` has one row per wilaya with `homeFee` and nullable `stopDeskFee`.
+- Prisma 7 runs with the `@prisma/adapter-pg` driver adapter; the connection string comes from `DATABASE_URL` via `prisma.config.ts` and `src/config/env.ts`. The generated client is written to `server/src/generated/prisma` (git-ignored; run `pnpm db:generate` after install).
+
+### 4.1 Original logical model (planning reference)
+
+The following was the starting logical model used for planning.
 
 ### User
 
@@ -221,7 +235,7 @@ Recommended initial stock policy:
 - On confirmation, atomically verify and decrement stock.
 - If a confirmed order is cancelled, restore stock exactly once.
 - Make status changes and stock movements transactional and idempotent.
-  The store owner must approve this operational policy before implementation.
+  Approved by the store owner on 2026-11-15 (D-018). Cancellation is allowed from PENDING, CONFIRMED, PROCESSING, and SHIPPED; stock is restored only if a confirmation decrement was recorded.
 
 ## 7. API conventions
 
@@ -281,10 +295,6 @@ A click or prefilled message does not prove an order was placed. If staff enters
 
 ## 11. Decisions still requiring confirmation
 
-- Whether customers need accounts or guest checkout only.
-- Whether products have variants.
-- Whether a product can belong to multiple categories.
-- Exact wilaya/commune delivery-rate source and maintenance process.
-- Stock decrement timing approval.
-- Whether WhatsApp orders are manually entered by staff.
+- Exact delivery-fee amounts per wilaya (structure decided in D-019; amounts entered by admin).
 - Hosting provider and production topology.
+- Resolved on 2026-11-15: guest checkout (D-015), variants (D-016), multiple categories (D-017), stock timing (D-018), staff-entered WhatsApp orders (D-020).
