@@ -3,8 +3,8 @@
 ## Current status
 
 - Project stage: Requirements confirmed; setup in progress.
-- Implementation status: Backend foundation in place (schema, migration, error handling, validation, health, tests). No business features yet.
-- Current phase: Phase 1 complete; Phase 2 — Admin authentication and catalog is next.
+- Implementation status: Backend foundation and admin authentication in place. Catalog management next.
+- Current phase: Phase 2 — Admin authentication and catalog (auth done, catalog next).
 - Last updated: 2026-11-15.
 
 ## Confirmed
@@ -25,6 +25,7 @@
 - Visual direction: Luxury Typography adapted to OROLOGIO brand identity.
 - Toolchain: Node.js 20.20.x, pnpm 12, TypeScript in client and server, pnpm workspace (D-014).
 - ORM: Prisma 7 with the pg driver adapter (D-004 now implemented).
+- Admin auth: PostgreSQL-backed sessions, HTTP-only strict cookie, Argon2id, Origin CSRF check, login rate limit (D-013).
 
 - Checkout: guest only at launch, accounts possible later (D-015).
 - Products: variants with own SKU, price, and stock; many-to-many categories; brand and gender attributes (D-016, D-017).
@@ -36,7 +37,6 @@
 ## Proposed, not yet confirmed
 
 - Cloudinary image storage (schema already stores `publicId`).
-- Secure cookie-based admin authentication.
 - Cart-level WhatsApp ordering.
 
 ## Outstanding inputs (owner supplies before launch, not blocking development)
@@ -100,6 +100,15 @@
 - Tests: 4 files, 9 tests. `pnpm check` and `pnpm build` pass; compiled server probed with curl.
 - Note for CI: tests and `prisma generate` need `DATABASE_URL`; readiness test needs a reachable PostgreSQL.
 
+### 2026-11-15 — Phase 2: admin authentication and authorization
+
+- Migration `20261115130840_add_sessions` adds the `sessions` table.
+- `src/lib/password.ts` (Argon2id), `src/modules/auth/*` (schemas, service, router), `src/middleware/auth.ts` (`requireAuth`, `requireRole`, cookie options, Origin check), `src/middleware/rate-limit.ts`.
+- Unknown emails run a dummy Argon2 verification so timing does not reveal account existence; login errors are identical for wrong password, unknown email, and disabled account.
+- `prisma/seed.ts` + `pnpm db:seed` create the first admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_NAME`; idempotent and enforces a 12-character minimum. Verified: create, re-run no-op, weak password rejected.
+- Local dev admin seeded: `admin@orologio.local` (dev-only password shared in chat; change before any shared deployment).
+- Tests: 7 files, 19 tests (login, cookie flags, 401/403, CSRF Origin, logout, expiry, rate limit). `pnpm check` passes.
+
 ## Next action
 
-Phase 2: implement admin authentication (secure HTTP-only cookie session, Argon2id password hashing, login rate limit, CSRF strategy per D-013), then role-based authorization middleware and category/product management.
+Phase 2 continued: category management (admin CRUD + public list), then product management with variants, brand, gender, and categories.

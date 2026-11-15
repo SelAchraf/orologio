@@ -29,8 +29,8 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 
 ## Phase 2 — Admin authentication and catalog
 
-- [ ] Implement admin authentication.
-- [ ] Implement role-based authorization.
+- [x] Implement admin authentication. `DONE` 2026-11-15 — `POST /admin/auth/login`, `POST /admin/auth/logout`, `GET /admin/auth/me`; DB sessions, Argon2id, hardened cookie, Origin CSRF check, login rate limit, `pnpm db:seed` for the first admin (D-013).
+- [x] Implement role-based authorization. `DONE` 2026-11-15 — `requireAuth` + `requireRole('ADMIN')` applied to everything under `/api/v1/admin` except `/auth`.
 - [ ] Implement category management.
 - [ ] Implement product management (including variants, brand, gender, many-to-many categories).
 - [ ] Implement product image upload.
@@ -93,4 +93,4 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 
 ## Current focus
 
-Phase 1 complete. Next: Phase 2 — admin authentication (cookie session, Argon2id, rate limiting), then role-based authorization and catalog management. Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).
+Phase 2 in progress — authentication and authorization done. Next: category management, then product management (variants, brand, gender, categories), image upload, inventory, catalog tests. Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).

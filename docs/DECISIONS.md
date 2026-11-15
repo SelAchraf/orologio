@@ -76,9 +76,14 @@ Record accepted decisions here. Add new decisions with date, context, decision, 
 
 ## D-013 — Authentication approach
 
-- Status: Proposed
-- Decision: Use secure cookie-based authentication for admin access.
-- Consequences: Define CSRF, cookie, session/token lifecycle, and deployment settings in the architecture before implementation.
+- Date: 2026-11-15
+- Status: Accepted
+- Decision: Admin access uses server-side sessions stored in PostgreSQL (`sessions` table) referenced by an opaque random token in an HTTP-only cookie. Only the SHA-256 hash of the token is stored. Passwords are hashed with Argon2id (19 MiB, t=2, p=1).
+- Cookie: `orologio_admin_session`, `HttpOnly`, `SameSite=Strict`, `Secure` in production, `Path=/api/v1/admin`, absolute lifetime `SESSION_TTL_HOURS` (default 12). Logout deletes the session server-side.
+- CSRF: `SameSite=Strict` plus an `Origin` check on every cookie-authenticated state-changing request; the Origin must equal `CLIENT_ORIGIN`.
+- Rate limiting: login is limited to 10 attempts per IP per 15 minutes.
+- No public admin registration; the first admin is created with `pnpm db:seed` from `ADMIN_EMAIL` / `ADMIN_PASSWORD` (minimum 12 characters).
+- Consequences: Sessions can be revoked by deleting rows. The client and API must share a site in production (same registrable domain) for `SameSite=Strict` cookies to work; a cross-site deployment would require revisiting this decision.
 
 ## D-014 — Toolchain and package manager
 

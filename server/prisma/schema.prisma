@@ -79,12 +79,31 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
+  sessions         Session[]
   ordersAsCustomer Order[]              @relation("OrderCustomer")
   ordersCreated    Order[]              @relation("OrderCreatedBy")
   statusChanges    OrderStatusHistory[]
   stockMovements   StockMovement[]
 
   @@map("users")
+}
+
+/// Server-side login session (D-013). The cookie holds a random token; only its SHA-256 hash is stored.
+model Session {
+  id         String   @id @default(cuid())
+  tokenHash  String   @unique
+  userId     String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  ipAddress  String?
+  userAgent  String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
 }
 
 // ---------------------------------------------------------------------------
