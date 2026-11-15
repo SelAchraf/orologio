@@ -179,6 +179,95 @@ async function findByClientRequestId(clientRequestId: string) {
   return prisma.order.findUnique({ where: { clientRequestId }, select: publicOrderSelect });
 }
 
+export interface OrderCreationInput {
+  items: LineItemInput[];
+  customer: CreateOrderInput['customer'];
+  delivery: CreateOrderInput['delivery'];
+  source: 'WEBSITE' | 'WHATSAPP';
+  clientRequestId?: string;
+  createdById?: string;
+  internalNote?: string;
+}
+
+/**
+ * Shared creation core for website and staff-recorded orders: validates sellability and stock,
+ * prices every line from the database, resolves the delivery fee, and writes the order, its item
+ * snapshots, and the initial status history row in the caller's transaction.
+ */
+export async function createOrderRecord(tx: Tx, input: OrderCreationInput) {
+  const sellable = await loadSellable(tx, input.items);
+  const unavailable = input.items.filter((i) => !sellable.has(i.variantId)).map((i) => i.variantId);
+  if (unavailable.length) {
+    throw new AppError(
+      409,
+      'ITEMS_UNAVAILABLE',
+      'Some items are no longer available',
+      unavailable.map((variantId) => ({ variantId })),
+    );
+  }
+
+  const lines = input.items.map((i) => priceLine(sellable.get(i.variantId)!, i.quantity));
+  const short = lines.filter((l) => l.availableQuantity < l.quantity);
+  if (short.length) {
+    throw new AppError(
+      409,
+      'INSUFFICIENT_STOCK',
+      'Some items exceed the available stock',
+      short.map((l) => ({ variantId: l.variantId, availableQuantity: l.availableQuantity })),
+    );
+  }
+
+  const { fee, wilayaName } = await resolveFee(
+    tx,
+    input.delivery.wilayaCode,
+    input.delivery.deliveryType,
+  );
+  const subtotal = sum(lines);
+  const total = subtotal.add(fee);
+  const orderNumber = await freeOrderNumber(tx);
+
+  return tx.order.create({
+    data: {
+      orderNumber,
+      clientRequestId: input.clientRequestId ?? null,
+      source: input.source,
+      status: 'PENDING',
+      paymentMethod: 'COD',
+      customerName: input.customer.fullName,
+      customerPhone: input.customer.phone,
+      wilayaCode: input.delivery.wilayaCode,
+      wilayaName,
+      commune: input.customer.commune,
+      address: input.customer.address,
+      customerNote: input.customer.note || null,
+      deliveryType: input.delivery.deliveryType,
+      subtotal,
+      deliveryFee: fee,
+      total,
+      internalNote: input.internalNote ?? null,
+      createdById: input.createdById ?? null,
+      items: {
+        create: lines.map((l) => ({
+          productId: l.productId,
+          variantId: l.variantId,
+          productNameAr: l.productNameAr,
+          productNameFr: l.productNameFr,
+          variantNameAr: l.variantNameAr,
+          variantNameFr: l.variantNameFr,
+          sku: l.sku,
+          unitPrice: l.unitPrice,
+          quantity: l.quantity,
+          lineTotal: l.lineTotal,
+        })),
+      },
+      statusHistory: {
+        create: { fromStatus: null, toStatus: 'PENDING', changedById: input.createdById ?? null },
+      },
+    },
+    select: { id: true },
+  });
+}
+
 /**
  * Creates a website COD order. Prices, delivery fee, and totals are computed from the database;
  * items must be sellable and in stock at submission time (stock is decremented later, on
@@ -190,75 +279,8 @@ export async function createWebsiteOrder(input: CreateOrderInput) {
 
   try {
     const order = await prisma.$transaction(async (tx) => {
-      const sellable = await loadSellable(tx, input.items);
-      const unavailable = input.items
-        .filter((i) => !sellable.has(i.variantId))
-        .map((i) => i.variantId);
-      if (unavailable.length) {
-        throw new AppError(
-          409,
-          'ITEMS_UNAVAILABLE',
-          'Some items are no longer available',
-          unavailable.map((variantId) => ({ variantId })),
-        );
-      }
-
-      const lines = input.items.map((i) => priceLine(sellable.get(i.variantId)!, i.quantity));
-      const short = lines.filter((l) => l.availableQuantity < l.quantity);
-      if (short.length) {
-        throw new AppError(
-          409,
-          'INSUFFICIENT_STOCK',
-          'Some items exceed the available stock',
-          short.map((l) => ({ variantId: l.variantId, availableQuantity: l.availableQuantity })),
-        );
-      }
-
-      const { fee, wilayaName } = await resolveFee(
-        tx,
-        input.delivery.wilayaCode,
-        input.delivery.deliveryType,
-      );
-      const subtotal = sum(lines);
-      const total = subtotal.add(fee);
-      const orderNumber = await freeOrderNumber(tx);
-
-      return tx.order.create({
-        data: {
-          orderNumber,
-          clientRequestId: input.clientRequestId,
-          source: 'WEBSITE',
-          status: 'PENDING',
-          paymentMethod: 'COD',
-          customerName: input.customer.fullName,
-          customerPhone: input.customer.phone,
-          wilayaCode: input.delivery.wilayaCode,
-          wilayaName,
-          commune: input.customer.commune,
-          address: input.customer.address,
-          customerNote: input.customer.note || null,
-          deliveryType: input.delivery.deliveryType,
-          subtotal,
-          deliveryFee: fee,
-          total,
-          items: {
-            create: lines.map((l) => ({
-              productId: l.productId,
-              variantId: l.variantId,
-              productNameAr: l.productNameAr,
-              productNameFr: l.productNameFr,
-              variantNameAr: l.variantNameAr,
-              variantNameFr: l.variantNameFr,
-              sku: l.sku,
-              unitPrice: l.unitPrice,
-              quantity: l.quantity,
-              lineTotal: l.lineTotal,
-            })),
-          },
-          statusHistory: { create: { fromStatus: null, toStatus: 'PENDING' } },
-        },
-        select: publicOrderSelect,
-      });
+      const created = await createOrderRecord(tx, { ...input, source: 'WEBSITE' });
+      return tx.order.findUniqueOrThrow({ where: { id: created.id }, select: publicOrderSelect });
     });
     return { order, created: true };
   } catch (err) {

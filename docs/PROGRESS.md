@@ -3,8 +3,8 @@
 ## Current status
 
 - Project stage: Requirements confirmed; setup in progress.
-- Implementation status: Backend catalog API, public storefront, cart, delivery rates, COD checkout, order creation, and product-level WhatsApp ordering implemented. Admin order operations not started.
-- Current phase: Phase 4 implemented (browser verification pending); Phase 5 — Order operations is next.
+- Implementation status: Backend catalog and order APIs (including admin order operations), public storefront, cart, delivery rates, COD checkout, and product-level WhatsApp ordering implemented. Admin UI not started.
+- Current phase: Phase 5 implemented (API); Phase 6 — Admin dashboard and content is next.
 - Last updated: 2026-11-15.
 
 ## Confirmed
@@ -155,6 +155,15 @@
 - Smoke test through the Vite proxy: admin configured wilaya 16 (home 600 / stop desk 400), created and published a demo product, quote returned `90000 + 400 = 90400`, order created (201), replay returned the same order (200), a payload with `unitPrice` was rejected (400). The smoke order was deleted; the dev database keeps the Alger rate and the published "Montre démo" product (SKU `DEMO-SMOKE-1`, stock 3) so the flow can be reviewed in a browser — remove them before any real catalog entry.
 - Not done / caveats: no browser verification this session (cart, checkout, confirmation pages unverified visually, including RTL); cart-level WhatsApp still awaiting approval; the WhatsApp button is hidden until the owner enters the number in settings; no public order lookup endpoint (confirmation details live in the customer's sessionStorage only); confirmation/stock decrement and admin order views are Phase 5.
 
+### 2026-11-15 — Phase 5: order operations (API)
+
+- `orders.service.ts` now exposes `createOrderRecord(tx, …)`, shared by website checkout and staff-recorded orders.
+- `src/modules/orders/admin-orders.*`: `GET /admin/orders` (filters: status, source, from/to, search; pagination), `POST /admin/orders` (WhatsApp order entered by staff, `createdById` recorded), `GET /admin/orders/:id` (items, status history with actor, stock movements), `PATCH /admin/orders/:id` (internal note), `PATCH /admin/orders/:id/status`.
+- Transitions: `PENDING → CONFIRMED | CANCELLED`, `CONFIRMED → PROCESSING | CANCELLED`, `PROCESSING → SHIPPED | CANCELLED`, `SHIPPED → DELIVERED | CANCELLED`; DELIVERED and CANCELLED are terminal. Invalid transitions answer 409 with `{ from, allowed }`. Cancellation requires a note, stored as `cancellationReason`.
+- Stock: confirmation runs a conditional `updateMany` per line (`stockQuantity >= quantity`) and records `ORDER_CONFIRMED` movements; any short line throws 409 `INSUFFICIENT_STOCK` and the transaction rolls back. Cancellation restores only when confirmation movements exist and no `ORDER_CANCELLED` row exists yet (unique index guards concurrency). Verified: two concurrent confirmations of the last unit yield one 200 and one 409, stock ends at 0, one ledger row.
+- Tests: server 18 files / 64 tests; `pnpm check` and `pnpm build` pass.
+- Not done / caveats: no admin UI yet (Phase 6); no stock reservation for pending orders (by decision D-018), so staff may confirm in arrival order; order edits beyond the internal note (customer details, items) are not supported — cancel and re-record instead.
+
 ## Next action
 
-Phase 5: admin order list/filters, order detail, validated status transitions with stock decrement on confirmation and restoration on cancellation (D-018), manual WhatsApp order recording (D-020), audit history, lifecycle tests. Before that, review Phases 3–4 in a browser (`pnpm dev`, http://localhost:5173; the demo product and Alger rate are in the dev database).
+Phase 6: admin sign-in page and admin shell in the client, order list/detail/status screens, delivery-fee and store-settings screens (admin settings API still to be added for store settings and pages), dashboard metrics with defined calculations. Before that, review Phases 3–4 in a browser (`pnpm dev`, http://localhost:5173; the demo product and Alger rate are in the dev database).

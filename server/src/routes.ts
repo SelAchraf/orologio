@@ -12,6 +12,7 @@ import { publicSettingsRouter } from './modules/settings/settings.router.js';
 import { publicPagesRouter } from './modules/pages/pages.router.js';
 import { adminDeliveryRouter, publicDeliveryRouter } from './modules/delivery/delivery.router.js';
 import { publicOrdersRouter } from './modules/orders/orders.router.js';
+import { adminOrdersRouter } from './modules/orders/admin-orders.router.js';
 import { requireAuth, requireRole } from './middleware/auth.js';
 
 /** All API routes, mounted under /api/v1. */
@@ -36,5 +37,6 @@ adminRouter.use('/brands', adminBrandsRouter);
 adminRouter.use('/products', adminProductsRouter);
 adminRouter.use('/inventory', adminInventoryRouter);
 adminRouter.use('/delivery-rates', adminDeliveryRouter);
+adminRouter.use('/orders', adminOrdersRouter);
 
 apiRouter.use('/admin', adminRouter);

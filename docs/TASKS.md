@@ -61,13 +61,13 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 
 ## Phase 5 — Order operations
 
-- [ ] Implement admin order list and filters.
-- [ ] Implement order detail.
-- [ ] Implement validated status transitions.
-- [ ] Implement stock decrement/restoration policy.
-- [ ] Implement manual WhatsApp order recording. Approved (D-020).
-- [ ] Add order audit history where required.
-- [ ] Test order lifecycle and inventory consistency.
+- [x] Implement admin order list and filters. `DONE` 2026-11-15 — `GET /admin/orders` with status, source, date range, search (order number, name, phone), pagination; rows carry `itemCount`. Admin UI arrives with Phase 6.
+- [x] Implement order detail. `DONE` 2026-11-15 — `GET /admin/orders/:id` with items, status history (actor), stock movements, timestamps; `PATCH /admin/orders/:id` for the internal note.
+- [x] Implement validated status transitions. `DONE` 2026-11-15 — `PATCH /admin/orders/:id/status`; the transition table lives only in `admin-orders.service.ts`; invalid transitions answer 409 with the allowed targets; cancelling requires a reason.
+- [x] Implement stock decrement/restoration policy. `DONE` 2026-11-15 — conditional atomic decrement on CONFIRMED (409 `INSUFFICIENT_STOCK` rolls back), restore exactly once on CANCELLED from CONFIRMED/PROCESSING/SHIPPED, pending cancellations touch no stock, DELIVERED terminal (D-018).
+- [x] Implement manual WhatsApp order recording. `DONE` 2026-11-15 — `POST /admin/orders` (`source` fixed to WHATSAPP) reuses the website creation core: same pricing, stock check, snapshots; records the staff member (D-020).
+- [x] Add order audit history where required. `DONE` 2026-11-15 — every status change writes `order_status_history` with actor and note; stock movements reference the order and actor; status timestamps set per transition.
+- [x] Test order lifecycle and inventory consistency. `DONE` 2026-11-15 — 6 tests: manual order, list/detail/note, happy path with single decrement, cancel-after-confirm restores once, pending cancel no-op, concurrent confirmation of the last unit never oversells.
 
 ## Phase 6 — Admin dashboard and content
 
@@ -93,4 +93,4 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 
 ## Current focus
 
-Phase 4 implemented (cart-level WhatsApp still awaiting approval); browser/device verification of Phases 3–4 pending. Next: Phase 5 — admin order list/detail, validated status transitions with stock decrement/restoration (D-018), manual WhatsApp order recording (D-020). Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).
+Phase 5 implemented (API level; cart-level WhatsApp still awaiting approval); browser/device verification of Phases 3–4 pending. Next: Phase 6 — admin dashboard and content (admin sign-in UI, order views, delivery fee and store settings screens, dashboard metrics). Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).
