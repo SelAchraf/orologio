@@ -8,6 +8,11 @@ const envSchema = z.object({
   DATABASE_URL: z
     .string()
     .startsWith('postgresql://', 'DATABASE_URL must be a postgresql:// connection string'),
+  /** Cloudinary credentials; uploads are disabled until all three are set. */
+  CLOUDINARY_CLOUD_NAME: z.string().min(1).optional(),
+  CLOUDINARY_API_KEY: z.string().min(1).optional(),
+  CLOUDINARY_API_SECRET: z.string().min(1).optional(),
+  CLOUDINARY_FOLDER: z.string().min(1).default('orologio/products'),
   /** Admin session lifetime in hours (absolute). */
   SESSION_TTL_HOURS: z.coerce
     .number()

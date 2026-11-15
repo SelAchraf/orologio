@@ -33,9 +33,9 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [x] Implement role-based authorization. `DONE` 2026-11-15 — `requireAuth` + `requireRole('ADMIN')` applied to everything under `/api/v1/admin` except `/auth`.
 - [x] Implement category management. `DONE` 2026-11-15 — admin CRUD under `/admin/categories` (slug auto-derived from French name, delete refused when products exist), public `GET /categories` (active only). 7 tests.
 - [x] Implement product management (including variants, brand, gender, many-to-many categories). `DONE` 2026-11-15 — admin CRUD under `/admin/products` with variant sub-routes and `/admin/brands`; public `GET /products` (filters: search, category, brand, gender, price range, inStock, featured; sort; pagination), `GET /products/:slug`, `GET /brands`. Publishing requires an active variant; deletes refused when orders reference the product. 10 tests.
-- [ ] Implement product image upload.
+- [x] Implement product image upload. `DONE` 2026-11-15 — `POST /admin/products/:id/images` (multipart `image`, 5 MB, JPEG/PNG/WebP/AVIF validated by declared type and sniffed content, max 12 per product), `PATCH …/:imageId` (alt text, sortOrder), `POST …/reorder`, `DELETE …/:imageId` (removes from Cloudinary). Returns 503 until Cloudinary credentials are configured. 4 tests with Cloudinary mocked.
 - [x] Implement inventory management. `DONE` 2026-11-15 — `GET /admin/inventory` (search, low-stock threshold), `POST /admin/inventory/adjustments` (signed, atomic, never below zero, recorded as `MANUAL_ADJUSTMENT` with actor), `GET /admin/inventory/movements`. 2 tests.
-- [ ] Add catalog API tests.
+- [x] Add catalog API tests. `DONE` 2026-11-15 — 23 catalog tests across categories, brands, products, inventory, and images (42 tests total). Real Cloudinary upload still to be smoke-tested once credentials exist (Phase 7 checklist).
 
 ## Phase 3 — Public storefront
 
@@ -93,4 +93,4 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 
 ## Current focus
 
-Phase 2 in progress — auth, authorization, categories, brands, products, inventory done. Next: product image upload (Cloudinary), then catalog test review. Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).
+Phase 2 complete. Next: Phase 3 — public storefront (localization and RTL/LTR foundations, layout, homepage, catalog pages, product detail). Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).

@@ -3,8 +3,8 @@
 ## Current status
 
 - Project stage: Requirements confirmed; setup in progress.
-- Implementation status: Backend foundation and admin authentication in place. Catalog management next.
-- Current phase: Phase 2 — Admin authentication and catalog (auth done, catalog next).
+- Implementation status: Backend foundation, admin authentication, and full catalog API (categories, brands, products, variants, inventory, images) implemented and tested. No frontend yet.
+- Current phase: Phase 2 complete; Phase 3 — Public storefront is next.
 - Last updated: 2026-11-15.
 
 ## Confirmed
@@ -26,6 +26,7 @@
 - Toolchain: Node.js 20.20.x, pnpm 12, TypeScript in client and server, pnpm workspace (D-014).
 - ORM: Prisma 7 with the pg driver adapter (D-004 now implemented).
 - Admin auth: PostgreSQL-backed sessions, HTTP-only strict cookie, Argon2id, Origin CSRF check, login rate limit (D-013).
+- Images: Cloudinary via server-side validated upload (D-012); credentials still to be supplied by the owner.
 
 - Checkout: guest only at launch, accounts possible later (D-015).
 - Products: variants with own SKU, price, and stock; many-to-many categories; brand and gender attributes (D-016, D-017).
@@ -36,11 +37,11 @@
 
 ## Proposed, not yet confirmed
 
-- Cloudinary image storage (schema already stores `publicId`).
 - Cart-level WhatsApp ordering.
 
 ## Outstanding inputs (owner supplies before launch, not blocking development)
 
+0. Cloudinary account credentials (needed before product images can be uploaded).
 1. Real category list and product data (names, brands, variants, prices, images).
 2. Delivery fee amounts per wilaya for home and stop-desk delivery.
 3. Official WhatsApp number and public contact details.
@@ -128,6 +129,12 @@
 - Migration `20261115131835_stock_movements_cascade_variant`: stock movements now cascade when their variant is deleted (variants referenced by orders are never deletable, so order-related ledger rows persist). Prisma foreign-key errors (P2003) map to 409.
 - Tests: 11 files, 38 tests. `pnpm check` passes.
 
+### 2026-11-15 — Phase 2: product image upload
+
+- `src/lib/cloudinary.ts` (configured only when all credentials exist), `src/middleware/upload.ts` (multer memory storage, 5 MB, declared-type filter, `file-type` content sniffing), `src/modules/products/images.*`. Multer errors map to 400 `UPLOAD_ERROR`.
+- Tests: 12 files, 42 tests. `pnpm check` passes. Phase 2 complete.
+- Owner input now needed: Cloudinary account credentials (add to `server/.env`).
+
 ## Next action
 
-Phase 2 continued: product image upload to Cloudinary (multipart upload validated by size and sniffed content type; reorder, alt text, delete), then review catalog test coverage.
+Phase 3: localization and RTL/LTR foundations in the client (Arabic/French dictionaries, direction at the layout level, fonts), then shared layout, header, and footer.

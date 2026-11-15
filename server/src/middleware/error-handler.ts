@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import { ZodError } from 'zod';
+import multer from 'multer';
 import { Prisma } from '../generated/prisma/client.js';
 import { AppError, type ErrorResponse } from '../lib/errors.js';
 import { logger } from '../lib/logger.js';
@@ -19,6 +20,14 @@ function toAppError(err: unknown): AppError {
       'Request validation failed',
       err.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })),
     );
+  }
+
+  if (err instanceof multer.MulterError) {
+    const message =
+      err.code === 'LIMIT_FILE_SIZE'
+        ? 'Image exceeds the 5 MB limit'
+        : `Upload rejected: ${err.code}`;
+    return new AppError(400, 'UPLOAD_ERROR', message);
   }
 
   if (err instanceof Prisma.PrismaClientKnownRequestError) {

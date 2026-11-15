@@ -12,6 +12,7 @@ import {
   variantParamsSchema,
 } from './products.schemas.js';
 import * as products from './products.service.js';
+import { adminProductImagesRouter } from './images.router.js';
 
 export const publicProductsRouter = Router();
 
@@ -34,6 +35,8 @@ publicProductsRouter.get('/:slug', validate(productSlugSchema), async (_req, res
 });
 
 export const adminProductsRouter = Router();
+
+adminProductsRouter.use('/:id/images', adminProductImagesRouter);
 
 adminProductsRouter.get('/', validate(adminListProductsSchema), async (_req, res, next) => {
   try {

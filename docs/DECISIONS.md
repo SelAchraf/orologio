@@ -70,9 +70,10 @@ Record accepted decisions here. Add new decisions with date, context, decision, 
 
 ## D-012 — Product image storage
 
-- Status: Proposed
-- Decision: Cloudinary is the recommended product-image storage service.
-- Consequences: Confirm account, upload strategy, and environment configuration before implementation.
+- Date: 2026-11-15
+- Status: Accepted (credentials pending)
+- Decision: Product images are stored in Cloudinary. The server uploads them (admin-only multipart endpoint) after validating size (5 MB), declared type, and sniffed content; the browser never receives upload credentials. Images live under `CLOUDINARY_FOLDER/<productId>`; the `publicId` is stored so deletions remove the asset.
+- Consequences: Uploads answer 503 until `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` are set. The owner must create the Cloudinary account before catalog content entry; a real upload smoke test is on the launch checklist.
 
 ## D-013 — Authentication approach
 
