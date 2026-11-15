@@ -1,7 +1,7 @@
 # OROLOGIO — Development Progress
 
 ## Current status
-- Project stage: Planning and requirements.
+- Project stage: Requirements confirmed; setup in progress.
 - Implementation status: Repository bootstrapped (Git, pnpm workspace root, root scripts). No application code yet.
 - Current phase: Phase 0 — Requirements and setup.
 - Last updated: 2026-11-15.
@@ -23,23 +23,26 @@
 - Visual direction: Luxury Typography adapted to OROLOGIO brand identity.
 - Toolchain: Node.js 20.20.x, pnpm 12, TypeScript in client and server, pnpm workspace (D-014).
 
+- Checkout: guest only at launch, accounts possible later (D-015).
+- Products: variants with own SKU, price, and stock; many-to-many categories; brand and gender attributes (D-016, D-017).
+- Stock: decrement on confirmation, restore once on cancellation (D-018).
+- Delivery: per-wilaya fees with HOME and STOP_DESK types, amounts entered by admin (D-019).
+- WhatsApp orders are recorded by staff in the admin dashboard (D-020).
+- WhatsApp number, contact details, and policy texts are entered via admin settings before launch (D-021).
+
 ## Proposed, not yet confirmed
 - Prisma ORM.
 - Cloudinary image storage.
-- Guest checkout as the initial customer flow.
 - Secure cookie-based admin authentication.
-- Initial stock decrement on order confirmation.
+- Cart-level WhatsApp ordering.
 
-## Outstanding questions
-1. Will customers check out as guests, or must they create accounts?
-2. Do watches have variants such as color, strap, or model?
-3. Can one product belong to multiple categories?
-4. What are the delivery fees and coverage by wilaya/commune?
-5. When should stock be decremented, and how should cancellations restore it?
-6. Will WhatsApp orders be manually entered into the admin dashboard?
-7. What is the official WhatsApp number?
-8. What are the store's approved shipping, return, and exchange policies?
-9. Which hosting provider will be used?
+## Outstanding inputs (owner supplies before launch, not blocking development)
+1. Real category list and product data (names, brands, variants, prices, images).
+2. Delivery fee amounts per wilaya for home and stop-desk delivery.
+3. Official WhatsApp number and public contact details.
+4. Approved shipping, returns, privacy, and terms texts in Arabic and French.
+5. Hosting provider.
+6. Whether cart-level WhatsApp ordering is wanted.
 
 ## Work log
 ### 2026-11-15 — Initial planning
@@ -57,5 +60,9 @@
 - Verified: `pnpm install` and `pnpm run lint` execute at the root (no workspaces exist yet, so they match nothing).
 - Marked the six business-confirmation tasks in Phase 0 as `BLOCKED` pending store owner input.
 
+### 2026-11-15 — Phase 0 business inputs confirmed
+- Owner answered the six Phase 0 confirmation questions; recorded as D-015 to D-021 in `DECISIONS.md`.
+- Remaining owner inputs are content and figures that will be entered through admin settings, so they no longer block implementation.
+
 ## Next action
-Create the `client/` (React + Vite + TypeScript + Tailwind) and `server/` (Express + TypeScript + Prisma) workspaces with pinned dependency versions, then configure formatting, linting, and `.env.example` files. Continue to chase the outstanding business inputs in parallel; do not begin feature implementation that depends on them until they are confirmed.
+Create the `client/` (React + Vite + TypeScript + Tailwind) and `server/` (Express + TypeScript + Prisma) workspaces with pinned dependency versions, then configure formatting, linting, and `.env.example` files. Then finalize the ERD and Prisma schema (Phase 1) reflecting D-015 to D-021.

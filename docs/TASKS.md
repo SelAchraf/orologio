@@ -5,12 +5,12 @@ Statuses: `TODO`, `IN_PROGRESS`, `BLOCKED`, `DONE`.
 Do not mark a task DONE until its acceptance criteria have been verified.
 
 ## Phase 0 — Requirements and setup
-- [ ] Confirm guest checkout vs customer accounts. `BLOCKED` — awaiting store owner input.
-- [ ] Confirm product categories, variants, and product data fields. `BLOCKED` — awaiting store owner input.
-- [ ] Confirm delivery fee table and delivery coverage. `BLOCKED` — awaiting store owner input.
-- [ ] Confirm stock decrement/cancellation policy. `BLOCKED` — awaiting store owner input.
-- [ ] Confirm official WhatsApp number and order-handling process. `BLOCKED` — awaiting store owner input.
-- [ ] Confirm policies and contact details. `BLOCKED` — awaiting store owner input.
+- [x] Confirm guest checkout vs customer accounts. `DONE` 2026-11-15 — guest checkout, accounts later (D-015).
+- [x] Confirm product categories, variants, and product data fields. `DONE` 2026-11-15 — variants with own price/stock, many-to-many categories, brand + gender (D-016, D-017). Actual category list and product data still to be supplied by the owner before catalog seeding.
+- [x] Confirm delivery fee table and delivery coverage. `DONE` 2026-11-15 — per wilaya, home vs stop-desk (D-019). Fee amounts are entered by the admin before launch.
+- [x] Confirm stock decrement/cancellation policy. `DONE` 2026-11-15 — decrement on confirmation, restore once on cancellation (D-018).
+- [x] Confirm official WhatsApp number and order-handling process. `DONE` 2026-11-15 — staff record WhatsApp orders in admin (D-020); the number is entered in admin settings before launch (D-021).
+- [x] Confirm policies and contact details. `DONE` 2026-11-15 — supplied by the owner via admin settings before launch; placeholders until then (D-021).
 - [x] Confirm Node.js, package manager, TypeScript, and dependency versions. `DONE` 2026-11-15 — see D-014; app dependency versions pinned when each workspace is created.
 - [x] Initialize Git repository and root scripts. `DONE` 2026-11-15 — pnpm workspace root, root scripts, `.gitignore`, `.editorconfig`, `.nvmrc`.
 - [ ] Create client and server applications. `TODO` — next.
@@ -29,7 +29,7 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [ ] Implement admin authentication.
 - [ ] Implement role-based authorization.
 - [ ] Implement category management.
-- [ ] Implement product management.
+- [ ] Implement product management (including variants, brand, gender, many-to-many categories).
 - [ ] Implement product image upload.
 - [ ] Implement inventory management.
 - [ ] Add catalog API tests.
@@ -51,7 +51,7 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [ ] Implement transactional website COD order creation.
 - [ ] Implement order confirmation/reference.
 - [ ] Implement product WhatsApp ordering.
-- [ ] Implement cart WhatsApp ordering if approved.
+- [ ] Implement cart WhatsApp ordering if approved. `TODO` — not yet approved; product-level only until confirmed.
 - [ ] Test price tampering, stock races, invalid addresses, and duplicate submissions.
 
 ## Phase 5 — Order operations
@@ -59,7 +59,7 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [ ] Implement order detail.
 - [ ] Implement validated status transitions.
 - [ ] Implement stock decrement/restoration policy.
-- [ ] Implement manual WhatsApp order recording if approved.
+- [ ] Implement manual WhatsApp order recording. Approved (D-020).
 - [ ] Add order audit history where required.
 - [ ] Test order lifecycle and inventory consistency.
 
@@ -84,4 +84,4 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [ ] Prepare deployment and rollback instructions.
 
 ## Current focus
-Phase 0 — repository bootstrapped. Next: create the `client/` and `server/` workspaces, then formatting/linting/env examples. Business-input confirmations remain blocked on the store owner and do not block scaffolding.
+Phase 0 — business inputs confirmed (D-015 to D-021); repository bootstrapped. Next: create the `client/` and `server/` workspaces, then formatting/linting/env examples. Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).

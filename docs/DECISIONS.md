@@ -74,6 +74,51 @@ Record accepted decisions here. Add new decisions with date, context, decision, 
 - Decision: Use Node.js 20.20.x (`.nvmrc`), pnpm 12 as the package manager (pinned via `packageManager` in root `package.json`, `engine-strict`), a pnpm workspace with `client/` and `server/` packages, TypeScript in both packages, and exact dependency versions (`save-exact=true`). Application dependency versions are pinned at the time each workspace is created.
 - Consequences: All contributors run the same Node/pnpm line. Root scripts (`dev`, `build`, `lint`, `typecheck`, `test`, `check`) delegate to workspaces. Changing the package manager or Node major is a documented decision, not a drive-by change.
 
+## D-015 — Customer checkout model
+- Date: 2026-11-15
+- Status: Accepted
+- Context: Phase 0 question on guest checkout vs accounts.
+- Decision: Launch with guest checkout only. No customer registration or login in the initial scope. Keep the data model ready for optional customer accounts later (Order has a nullable `customerId`; User keeps a CUSTOMER role value).
+- Consequences: Checkout collects name, phone, wilaya, commune, address, optional note on every order. No customer order history page in Phase 3/4. Adding accounts later is a documented new decision.
+
+## D-016 — Product variants
+- Date: 2026-11-15
+- Status: Accepted
+- Context: Watches may be sold in several versions (color, strap, dial size) under one product.
+- Decision: Products support variants. Each variant has its own SKU, its own price (DZD Decimal), and its own stock. A product without variants is modelled as a single default variant so that cart, orders, and inventory always reference a variant.
+- Consequences: Inventory is tracked at variant level only. OrderItem snapshots variant SKU, option values, and unit price. Product list price shown in the catalog is derived from variants (for example "from" lowest price). Admin product form must manage options and variants.
+
+## D-017 — Product categorisation and attributes
+- Date: 2026-11-15
+- Status: Accepted
+- Context: Collections such as Men / Women / Automatic / Gifts overlap.
+- Decision: Many-to-many relation between Product and Category. Products carry a `brand` (filterable) and a `gender` attribute (MEN / WOMEN / UNISEX). No structured specification table and no compare-at price in the initial scope; specifications live in the localized description.
+- Consequences: Catalog filters: category, brand, gender, price range, availability. "New arrivals" and "Featured" use product flags/dates, not categories.
+
+## D-018 — Stock decrement and cancellation policy
+- Date: 2026-11-15
+- Status: Accepted (supersedes the "recommended" wording in ARCHITECTURE.md §6)
+- Decision: Pending orders do not affect stock. On transition to CONFIRMED, the server atomically verifies and decrements variant stock in one transaction; confirmation fails if stock is insufficient. Cancelling an order that was CONFIRMED, PROCESSING, or SHIPPED restores stock exactly once. Cancelling a PENDING order touches no stock. DELIVERED orders cannot be cancelled.
+- Consequences: Stock movements are recorded with the order id so restoration is idempotent. Transitions live in one order service.
+
+## D-019 — Delivery fees
+- Date: 2026-11-15
+- Status: Accepted (fee amounts pending)
+- Decision: Delivery fees are configured per wilaya (58 wilayas) with two delivery types: HOME and STOP_DESK (pickup point). The customer selects the delivery type at checkout. Fee amounts are entered by the admin in store settings; the schema and admin UI are built now, the real table is supplied by the owner before launch.
+- Consequences: DeliveryRate model: wilaya code, localized wilaya name, `homeFee`, `stopDeskFee`, `isActive`. Order snapshots delivery type and fee. Checkout for a wilaya with no active rate is refused by the server.
+
+## D-020 — WhatsApp orders are recorded by staff
+- Date: 2026-11-15
+- Status: Accepted
+- Decision: Staff manually enter WhatsApp orders in the admin dashboard through an order-creation form with `source = WHATSAPP`. These orders follow the same status, stock, and snapshot rules as website orders.
+- Consequences: Admin needs a product/variant picker, customer fields, and delivery selection on the order form. Dashboard metrics cover both sources and can be filtered by source.
+
+## D-021 — Owner-supplied content via admin settings
+- Date: 2026-11-15
+- Status: Accepted
+- Decision: The official WhatsApp number, store contact details, and the shipping, returns, privacy, and terms texts are entered by the owner through admin store settings (localized AR/FR) before launch. The codebase ships with clearly marked placeholders and never invents legal wording or delivery promises.
+- Consequences: StoreSetting holds contact and WhatsApp values; a Policy/Page model holds localized policy content. The Phase 7 launch checklist blocks until all placeholders are replaced.
+
 ## Decision template
 ### D-XXX — Short title
 - Date:
