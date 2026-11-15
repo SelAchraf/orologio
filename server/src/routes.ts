@@ -7,6 +7,7 @@ import {
 } from './modules/categories/categories.router.js';
 import { adminBrandsRouter, publicBrandsRouter } from './modules/brands/brands.router.js';
 import { adminProductsRouter, publicProductsRouter } from './modules/products/products.router.js';
+import { adminInventoryRouter } from './modules/inventory/inventory.router.js';
 import { requireAuth, requireRole } from './middleware/auth.js';
 
 /** All API routes, mounted under /api/v1. */
@@ -25,5 +26,6 @@ adminRouter.use(requireAuth, requireRole('ADMIN'));
 adminRouter.use('/categories', adminCategoriesRouter);
 adminRouter.use('/brands', adminBrandsRouter);
 adminRouter.use('/products', adminProductsRouter);
+adminRouter.use('/inventory', adminInventoryRouter);
 
 apiRouter.use('/admin', adminRouter);

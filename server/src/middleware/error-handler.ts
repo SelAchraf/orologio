@@ -25,6 +25,7 @@ function toAppError(err: unknown): AppError {
     if (err.code === 'P2002')
       return AppError.conflict('A record with the same unique value already exists');
     if (err.code === 'P2025') return AppError.notFound();
+    if (err.code === 'P2003') return AppError.conflict('Operation conflicts with related records');
   }
 
   // express.json() body parse failures carry a `type` and 4xx status

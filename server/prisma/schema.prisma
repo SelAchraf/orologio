@@ -222,6 +222,7 @@ model ProductVariant {
 }
 
 /// Ledger of stock changes so confirmation/cancellation are idempotent (D-018).
+/// Rows follow their variant on deletion; variants referenced by orders cannot be deleted, so order-related rows persist.
 model StockMovement {
   id          String            @id @default(cuid())
   variantId   String
@@ -232,7 +233,7 @@ model StockMovement {
   createdById String?
   createdAt   DateTime          @default(now())
 
-  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
   order     Order?         @relation(fields: [orderId], references: [id], onDelete: SetNull)
   createdBy User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
 

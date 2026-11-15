@@ -122,6 +122,12 @@
 - Public listing derives `priceFrom` and `inStock` from active variants. Price sorting applies within the returned page (documented limitation; revisit if the catalog grows large).
 - Tests: 10 files, 36 tests. `pnpm check` passes.
 
+### 2026-11-15 — Phase 2: inventory management
+
+- `src/modules/inventory/*`. Adjustments use a conditional `updateMany` so concurrent decrements cannot push stock negative.
+- Migration `20261115131835_stock_movements_cascade_variant`: stock movements now cascade when their variant is deleted (variants referenced by orders are never deletable, so order-related ledger rows persist). Prisma foreign-key errors (P2003) map to 409.
+- Tests: 11 files, 38 tests. `pnpm check` passes.
+
 ## Next action
 
-Phase 2 continued: inventory management (manual adjustments recorded as stock movements, stock overview, low-stock listing), then Cloudinary image upload.
+Phase 2 continued: product image upload to Cloudinary (multipart upload validated by size and sniffed content type; reorder, alt text, delete), then review catalog test coverage.

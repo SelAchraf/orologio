@@ -34,7 +34,7 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [x] Implement category management. `DONE` 2026-11-15 — admin CRUD under `/admin/categories` (slug auto-derived from French name, delete refused when products exist), public `GET /categories` (active only). 7 tests.
 - [x] Implement product management (including variants, brand, gender, many-to-many categories). `DONE` 2026-11-15 — admin CRUD under `/admin/products` with variant sub-routes and `/admin/brands`; public `GET /products` (filters: search, category, brand, gender, price range, inStock, featured; sort; pagination), `GET /products/:slug`, `GET /brands`. Publishing requires an active variant; deletes refused when orders reference the product. 10 tests.
 - [ ] Implement product image upload.
-- [ ] Implement inventory management.
+- [x] Implement inventory management. `DONE` 2026-11-15 — `GET /admin/inventory` (search, low-stock threshold), `POST /admin/inventory/adjustments` (signed, atomic, never below zero, recorded as `MANUAL_ADJUSTMENT` with actor), `GET /admin/inventory/movements`. 2 tests.
 - [ ] Add catalog API tests.
 
 ## Phase 3 — Public storefront
@@ -93,4 +93,4 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 
 ## Current focus
 
-Phase 2 in progress — auth, authorization, categories, brands, products done. Next: inventory management, product image upload, catalog test review. Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).
+Phase 2 in progress — auth, authorization, categories, brands, products, inventory done. Next: product image upload (Cloudinary), then catalog test review. Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).
