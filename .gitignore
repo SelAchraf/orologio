@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+coverage/
+
+# Environment and secrets — only .env.example files are committed
+.env
+.env.*
+!.env.example
+
+# Logs and caches
+*.log
+.cache/
+.vite/
+.turbo/
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Prisma generated client
+server/src/generated/

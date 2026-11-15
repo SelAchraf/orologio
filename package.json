@@ -1,0 +1,22 @@
+{
+  "name": "orologio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OROLOGIO — premium watch store for Algeria (React + Vite client, Express + Prisma server).",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=20.20.0 <21",
+    "pnpm": ">=12"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --if-present dev",
+    "dev:client": "pnpm --filter client dev",
+    "dev:server": "pnpm --filter server dev",
+    "build": "pnpm -r --if-present build",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "format": "pnpm -r --if-present format",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
+  }
+}
