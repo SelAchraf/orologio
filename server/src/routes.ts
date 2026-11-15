@@ -8,8 +8,9 @@ import {
 import { adminBrandsRouter, publicBrandsRouter } from './modules/brands/brands.router.js';
 import { adminProductsRouter, publicProductsRouter } from './modules/products/products.router.js';
 import { adminInventoryRouter } from './modules/inventory/inventory.router.js';
-import { publicSettingsRouter } from './modules/settings/settings.router.js';
-import { publicPagesRouter } from './modules/pages/pages.router.js';
+import { adminSettingsRouter, publicSettingsRouter } from './modules/settings/settings.router.js';
+import { adminPagesRouter, publicPagesRouter } from './modules/pages/pages.router.js';
+import { adminDashboardRouter } from './modules/dashboard/dashboard.router.js';
 import { adminDeliveryRouter, publicDeliveryRouter } from './modules/delivery/delivery.router.js';
 import { publicOrdersRouter } from './modules/orders/orders.router.js';
 import { adminOrdersRouter } from './modules/orders/admin-orders.router.js';
@@ -38,5 +39,8 @@ adminRouter.use('/products', adminProductsRouter);
 adminRouter.use('/inventory', adminInventoryRouter);
 adminRouter.use('/delivery-rates', adminDeliveryRouter);
 adminRouter.use('/orders', adminOrdersRouter);
+adminRouter.use('/settings', adminSettingsRouter);
+adminRouter.use('/pages', adminPagesRouter);
+adminRouter.use('/dashboard', adminDashboardRouter);
 
 apiRouter.use('/admin', adminRouter);

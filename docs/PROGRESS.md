@@ -3,8 +3,8 @@
 ## Current status
 
 - Project stage: Requirements confirmed; setup in progress.
-- Implementation status: Backend catalog and order APIs (including admin order operations), public storefront, cart, delivery rates, COD checkout, and product-level WhatsApp ordering implemented. Admin UI not started.
-- Current phase: Phase 5 implemented (API); Phase 6 — Admin dashboard and content is next.
+- Implementation status: Backend APIs complete for catalog, orders, delivery, settings, pages, and dashboard; public storefront with cart and COD checkout; admin UI for sign-in, dashboard, orders, WhatsApp order entry, delivery fees, store settings, and pages. Admin catalog screens not built (no task yet).
+- Current phase: Phase 6 implemented; Phase 7 — Quality and launch is next (or admin catalog screens if approved).
 - Last updated: 2026-11-15.
 
 ## Confirmed
@@ -164,6 +164,14 @@
 - Tests: server 18 files / 64 tests; `pnpm check` and `pnpm build` pass.
 - Not done / caveats: no admin UI yet (Phase 6); no stock reservation for pending orders (by decision D-018), so staff may confirm in arrival order; order edits beyond the internal note (customer details, items) are not supported — cancel and re-record instead.
 
+### 2026-11-15 — Phase 6: admin dashboard and content
+
+- Server: `src/modules/dashboard/*` (`GET /admin/dashboard`), `src/modules/settings/*` (`GET/PUT /admin/settings`, strict validation, empty strings clear a value), `src/modules/pages/pages.router.ts` (`GET /admin/pages` for all six keys, `PUT /admin/pages/:key` upsert with publish flag). Order detail responses now carry `allowedTransitions`. Tests: 19 files / 67 tests.
+- Client: `services/admin.ts`, `types/admin.ts`, `features/admin/AdminLayout.tsx` (sidebar shell, mobile toggle, language switcher, logout), `pages/admin/*` (login, dashboard, orders list, order detail, new WhatsApp order, delivery fees, settings, pages), `components/admin/*` (status badge, metric card, notice), `lib/dates.ts`. Routes live under `/:locale/admin` so the admin follows the same FR/AR and RTL rules; the loader redirects to the sign-in page on 401. Dictionary gained `status`, `source`, `deliveryType`, and the `admin*` sections.
+- Dashboard definitions: revenue is the subtotal of delivered orders (fees excluded), `collected` is the delivered total; windows are 30 days (by `deliveredAt`) and all time; low stock threshold 3.
+- Verified: `pnpm check` and `pnpm build` pass; smoke test through the proxy: unauthenticated dashboard 401, login, dashboard, filtered order list, pages list, admin shell routes served. A settings `PUT` from a Vite instance on a different port was refused with 403 by the Origin check, as designed.
+- Not done / caveats: no browser verification of the admin screens (forms, RTL, mobile menu); no admin catalog management UI (new TODO in Phase 6, needs go-ahead); homepage content management judged not required for now; order rows cannot be edited beyond status and internal note.
+
 ## Next action
 
-Phase 6: admin sign-in page and admin shell in the client, order list/detail/status screens, delivery-fee and store-settings screens (admin settings API still to be added for store settings and pages), dashboard metrics with defined calculations. Before that, review Phases 3–4 in a browser (`pnpm dev`, http://localhost:5173; the demo product and Alger rate are in the dev database).
+Owner decisions: approve the admin catalog management screens task and cart-level WhatsApp. Then Phase 7 (responsive/RTL/accessibility QA in real browsers, security review, SEO, production configuration). Before that, review Phases 3–6 in a browser: storefront at http://localhost:5173/fr, admin at http://localhost:5173/fr/admin (dev admin `admin@orologio.local`).

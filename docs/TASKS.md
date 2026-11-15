@@ -71,11 +71,12 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 
 ## Phase 6 — Admin dashboard and content
 
-- [ ] Implement dashboard metrics with defined calculations.
-- [ ] Implement customer/order views.
-- [ ] Implement delivery fee settings.
-- [ ] Implement public store settings.
-- [ ] Implement homepage content management if required.
+- [x] Implement dashboard metrics with defined calculations. `DONE` 2026-11-15 — `GET /admin/dashboard` + dashboard screen: orders by status, new orders in 7 days by source, revenue = subtotal of DELIVERED orders (delivery fees excluded; `collected` = total) for 30 days and all time, published/unpublished products, low stock (≤ 3) list, 10 most recent orders. Definitions documented in `dashboard.service.ts`.
+- [x] Implement customer/order views. `DONE` 2026-11-15 — admin sign-in page, admin shell (`/:locale/admin`, FR/AR), order list with filters/search/date range/pagination, order detail with customer and delivery info, items, history, stock movements, status change (allowed transitions from the API, cancellation reason, stock errors surfaced), internal note; WhatsApp order entry screen with product search.
+- [x] Implement delivery fee settings. `DONE` 2026-11-15 — delivery-fees screen over the 58 wilayas (home fee, optional stop-desk fee, active flag, delete). Amounts still to be entered by the owner.
+- [x] Implement public store settings. `DONE` 2026-11-15 — `GET/PUT /admin/settings` (validated: E.164 WhatsApp number, e-mail, URLs; unknown keys refused) + settings screen; `GET /admin/pages`, `PUT /admin/pages/:key` + pages editor (about, FAQ, policies; publish toggle).
+- [ ] Implement homepage content management if required. `TODO` — not required for now: homepage copy lives in the FR/AR dictionaries pending owner review (D-021 covers policies via pages). Revisit only if the owner wants to edit the homepage without a deploy.
+- [ ] Implement admin catalog management screens (products, variants, images, categories, brands, inventory adjustments). `TODO` — added 2026-11-15: PROJECT §5.3 requires it but no task existed; the APIs are complete (Phase 2), the UI is not. Needs owner go-ahead on scope.
 
 ## Phase 7 — Quality and launch
 
@@ -93,4 +94,4 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 
 ## Current focus
 
-Phase 5 implemented (API level; cart-level WhatsApp still awaiting approval); browser/device verification of Phases 3–4 pending. Next: Phase 6 — admin dashboard and content (admin sign-in UI, order views, delivery fee and store settings screens, dashboard metrics). Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).
+Phase 6 implemented (admin sign-in, dashboard, orders, WhatsApp order entry, delivery fees, store settings, pages). Open: admin catalog management screens (new task, needs go-ahead), cart-level WhatsApp (unapproved), browser/device verification of Phases 3–6. Next: Phase 7 — quality and launch, or the catalog screens if approved. Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).

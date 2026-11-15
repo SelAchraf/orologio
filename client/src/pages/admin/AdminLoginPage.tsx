@@ -1,0 +1,75 @@
+import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router';
+import { useLocale, useT } from '@/lib/i18n';
+import { adminPaths } from '@/lib/paths';
+import { usePageMeta } from '@/hooks/usePageMeta';
+import { adminLogin } from '@/services/admin';
+import { ApiError } from '@/services/api';
+import { Button } from '@/components/ui/Button';
+import { Input, Label } from '@/components/ui/Field';
+import { Notice } from '@/components/admin/Notice';
+
+export function AdminLoginPage() {
+  const { locale } = useLocale();
+  const t = useT();
+  const navigate = useNavigate();
+  usePageMeta(t('admin', 'login'));
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    const form = new FormData(e.currentTarget);
+    try {
+      await adminLogin(String(form.get('email') ?? ''), String(form.get('password') ?? ''));
+      navigate(adminPaths.dashboard(locale), { replace: true });
+    } catch (err) {
+      setError(
+        err instanceof ApiError && err.status === 429
+          ? t('admin', 'loginRateLimited')
+          : t('admin', 'loginError'),
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main id="main" className="flex min-h-dvh items-center justify-center bg-ivory px-4">
+      <form onSubmit={onSubmit} className="w-full max-w-sm border border-line bg-white p-8">
+        <p className="font-display text-2xl tracking-[0.2em] text-forest">OROLOGIO</p>
+        <h1 className="mt-1 text-sm tracking-widest text-muted uppercase">{t('admin', 'login')}</h1>
+        <div className="mt-6 space-y-4">
+          <div>
+            <Label htmlFor="email">{t('admin', 'email')}</Label>
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="username"
+              required
+              dir="ltr"
+            />
+          </div>
+          <div>
+            <Label htmlFor="password">{t('admin', 'password')}</Label>
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              dir="ltr"
+            />
+          </div>
+          {error && <Notice kind="error">{error}</Notice>}
+          <Button type="submit" className="w-full" loading={busy}>
+            {busy ? t('admin', 'signingIn') : t('admin', 'signIn')}
+          </Button>
+        </div>
+      </form>
+    </main>
+  );
+}

@@ -156,10 +156,14 @@ export async function list(query: ListOrdersQuery) {
   };
 }
 
+function withTransitions<T extends { status: OrderStatus }>(order: T) {
+  return { ...order, allowedTransitions: ALLOWED_TRANSITIONS[order.status] };
+}
+
 export async function getDetail(id: string) {
   const order = await prisma.order.findUnique({ where: { id }, select: detailSelect });
   if (!order) throw AppError.notFound('Order not found');
-  return order;
+  return withTransitions(order);
 }
 
 // ---------------------------------------------------------------------------
@@ -170,14 +174,18 @@ export async function getDetail(id: string) {
 export async function createManual(input: CreateManualOrderInput, actorId: string) {
   return prisma.$transaction(async (tx) => {
     const created = await createOrderRecord(tx, { ...input, createdById: actorId });
-    return tx.order.findUniqueOrThrow({ where: { id: created.id }, select: detailSelect });
+    return withTransitions(
+      await tx.order.findUniqueOrThrow({ where: { id: created.id }, select: detailSelect }),
+    );
   });
 }
 
 export async function update(id: string, input: UpdateOrderInput) {
   const existing = await prisma.order.findUnique({ where: { id }, select: { id: true } });
   if (!existing) throw AppError.notFound('Order not found');
-  return prisma.order.update({ where: { id }, data: input, select: detailSelect });
+  return withTransitions(
+    await prisma.order.update({ where: { id }, data: input, select: detailSelect }),
+  );
 }
 
 /** Atomically decrements stock for every line; fails with 409 if any line lacks stock. */
@@ -292,6 +300,8 @@ export async function changeStatus(id: string, input: ChangeStatusInput, actorId
         },
       },
     });
-    return tx.order.findUniqueOrThrow({ where: { id: order.id }, select: detailSelect });
+    return withTransitions(
+      await tx.order.findUniqueOrThrow({ where: { id: order.id }, select: detailSelect }),
+    );
   });
 }

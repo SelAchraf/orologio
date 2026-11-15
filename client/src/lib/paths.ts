@@ -12,6 +12,17 @@ export const paths = {
   order: (l: Locale, orderNumber: string) => `/${l}/order/${orderNumber}`,
 };
 
+export const adminPaths = {
+  login: (l: Locale) => `/${l}/admin/login`,
+  dashboard: (l: Locale) => `/${l}/admin`,
+  orders: (l: Locale) => `/${l}/admin/orders`,
+  newOrder: (l: Locale) => `/${l}/admin/orders/new`,
+  order: (l: Locale, id: string) => `/${l}/admin/orders/${id}`,
+  delivery: (l: Locale) => `/${l}/admin/delivery`,
+  settings: (l: Locale) => `/${l}/admin/settings`,
+  pages: (l: Locale) => `/${l}/admin/pages`,
+};
+
 /** Swaps the locale prefix of the current pathname, keeping the rest of the URL. */
 export function switchLocalePath(pathname: string, search: string, to: Locale) {
   const rest = pathname.replace(/^\/(fr|ar)(?=\/|$)/, '');
