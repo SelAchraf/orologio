@@ -13,8 +13,8 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [x] Confirm policies and contact details. `DONE` 2026-11-15 — supplied by the owner via admin settings before launch; placeholders until then (D-021).
 - [x] Confirm Node.js, package manager, TypeScript, and dependency versions. `DONE` 2026-11-15 — see D-014; app dependency versions pinned when each workspace is created.
 - [x] Initialize Git repository and root scripts. `DONE` 2026-11-15 — pnpm workspace root, root scripts, `.gitignore`, `.editorconfig`, `.nvmrc`.
-- [ ] Create client and server applications. `TODO` — next.
-- [ ] Configure formatting, linting, and environment examples.
+- [x] Create client and server applications. `DONE` 2026-11-15 — `client/` (Vite 8, React 19, TS 5.9, Tailwind 4, React Router 7, Framer Motion, Lucide, Zod, Axios) and `server/` (Express 5, TS 5.9, Zod, Helmet, CORS, Pino, Vitest, Supertest). Lint, typecheck, build, and test pass.
+- [ ] Configure formatting, linting, and environment examples. `IN_PROGRESS` — ESLint flat configs exist in both workspaces; Prettier and `.env.example` files still to add.
 
 ## Phase 1 — Database and backend foundation
 - [ ] Finalize ERD and Prisma schema.
@@ -84,4 +84,4 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [ ] Prepare deployment and rollback instructions.
 
 ## Current focus
-Phase 0 — business inputs confirmed (D-015 to D-021); repository bootstrapped. Next: create the `client/` and `server/` workspaces, then formatting/linting/env examples. Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).
+Phase 0 — business inputs confirmed (D-015 to D-021); repository bootstrapped. Next: Prettier, `.env.example` files, then Phase 1 (Prisma schema, PostgreSQL connection, health endpoint). Owner still owes: real category list and product data, delivery fee amounts, WhatsApp number, contact details, policy texts (all entered via admin before launch).

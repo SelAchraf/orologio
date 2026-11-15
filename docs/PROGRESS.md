@@ -2,7 +2,7 @@
 
 ## Current status
 - Project stage: Requirements confirmed; setup in progress.
-- Implementation status: Repository bootstrapped (Git, pnpm workspace root, root scripts). No application code yet.
+- Implementation status: Client and server workspaces scaffolded and verified (lint, typecheck, build, test). No business features yet.
 - Current phase: Phase 0 — Requirements and setup.
 - Last updated: 2026-11-15.
 
@@ -64,5 +64,13 @@
 - Owner answered the six Phase 0 confirmation questions; recorded as D-015 to D-021 in `DECISIONS.md`.
 - Remaining owner inputs are content and figures that will be entered through admin settings, so they no longer block implementation.
 
+### 2026-11-15 — Client and server applications created
+- `client/`: Vite 8.3.8 + React 19.3.1 + TypeScript 5.9.3, Tailwind CSS 4.3.5 via `@tailwindcss/vite`, React Router 7.18.5, Framer Motion 14.14.0, Lucide React 1.73.0, Zod 4.6.7, Axios 1.21.1. Brand color and font tokens from `DESIGN.md` declared in `src/styles/index.css` with a global reduced-motion rule. Dev server proxies `/api` to the backend on port 4000.
+- `server/`: Express 5.3.0 + TypeScript 5.9.3 (NodeNext ESM), Zod-validated environment config (`src/config/env.ts`), Helmet, CORS allowlist from `CLIENT_ORIGIN`, Pino structured logging with cookie/authorization redaction, `tsx` for dev, Vitest 4.1.12 + Supertest for tests. One scaffold test asserts security headers.
+- Prisma intentionally not installed yet; it is added in Phase 1 with the schema and PostgreSQL connection (Prisma 7 requires a driver adapter and `prisma.config.ts`, to be set up and verified together).
+- pnpm 12 build-script approval recorded in `pnpm-workspace.yaml` (`allowBuilds: esbuild`).
+- Verified: `pnpm check` (lint + typecheck + test) and `pnpm build` pass for both workspaces; the server boots and answers with Helmet headers and no `X-Powered-By`.
+- Risk noted: Node.js 20 reached end-of-life in April 2026 and Vitest 5 already requires Node 22. Recommend moving to Node 22 LTS before production (would supersede D-014).
+
 ## Next action
-Create the `client/` (React + Vite + TypeScript + Tailwind) and `server/` (Express + TypeScript + Prisma) workspaces with pinned dependency versions, then configure formatting, linting, and `.env.example` files. Then finalize the ERD and Prisma schema (Phase 1) reflecting D-015 to D-021.
+Add Prettier and `.env.example` files to finish Phase 0. Then finalize the ERD and Prisma schema (Phase 1) reflecting D-015 to D-021.

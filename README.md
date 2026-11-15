@@ -8,8 +8,8 @@ Premium watch-store e-commerce website for Algeria. DZD pricing, Arabic (RTL) an
 - TypeScript on both client and server
 
 ## Layout
-- `client/` — React + Vite storefront and admin UI (created in Phase 0).
-- `server/` — Express + Prisma API over PostgreSQL (created in Phase 0).
+- `client/` — React + Vite storefront and admin UI. Dev server on http://localhost:5173, proxies `/api` to the server.
+- `server/` — Express API (Prisma + PostgreSQL added in Phase 1). Listens on port 4000 by default.
 - `docs/` — product, architecture, design, decisions, tasks, and progress.
 
 ## Root scripts

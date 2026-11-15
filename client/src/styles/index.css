@@ -1,0 +1,36 @@
+@import 'tailwindcss';
+
+/* OROLOGIO design tokens — see docs/DESIGN.md */
+@theme {
+  --color-forest: #0d2d1e;
+  --color-champagne: #d4a382;
+  --color-ivory: #f5f1ea;
+  --color-charcoal: #22251f;
+  --color-muted: #77766f;
+  --color-line: #e4ded4;
+
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-arabic: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', system-ui, sans-serif;
+}
+
+html {
+  background-color: var(--color-ivory);
+  color: var(--color-charcoal);
+  font-family: var(--font-body);
+}
+
+html[lang='ar'] {
+  font-family: var(--font-arabic);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
