@@ -109,6 +109,12 @@
 - Local dev admin seeded: `admin@orologio.local` (dev-only password shared in chat; change before any shared deployment).
 - Tests: 7 files, 19 tests (login, cookie flags, 401/403, CSRF Origin, logout, expiry, rate limit). `pnpm check` passes.
 
+### 2026-11-15 — Phase 2: category management
+
+- `src/modules/categories/*` (schemas, service, router), shared `src/lib/slug.ts` and `src/lib/pagination.ts`, test helper `src/test/admin-session.ts`.
+- Response shapes: `{ categories: [...] }`, `{ category }`; admin rows include `_count.products`; public rows omit `isActive` and timestamps.
+- Tests: 8 files, 26 tests. `pnpm check` passes.
+
 ## Next action
 
-Phase 2 continued: category management (admin CRUD + public list), then product management with variants, brand, gender, and categories.
+Phase 2 continued: product management (brands, products with variants, gender, categories; publish/unpublish), then image upload, inventory, and catalog tests.
