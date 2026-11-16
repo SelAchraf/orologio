@@ -3,7 +3,7 @@ import type { VariantInput } from '@/types/admin';
 
 export const SLUG_HTML_PATTERN = '[a-z0-9]+(-[a-z0-9]+)*';
 export const textareaClass =
-  'w-full border border-line bg-white px-3 py-2 text-sm focus-visible:border-forest focus-visible:outline-none';
+  'w-full border border-line bg-white px-3 py-2.5 text-base focus-visible:border-forest sm:text-sm';
 
 export function text(form: FormData, key: string) {
   return String(form.get(key) ?? '').trim();

@@ -131,10 +131,7 @@ export function AdminBrandsPage() {
       <p className="max-w-3xl text-sm text-muted">{t('adminCatalog', 'brandsHint')}</p>
 
       <section className="border border-line bg-white px-4" aria-labelledby="new-brand">
-        <h2
-          id="new-brand"
-          className="pt-4 text-xs font-medium tracking-widest text-muted uppercase"
-        >
+        <h2 id="new-brand" className="pt-4 text-sm font-semibold text-forest">
           {t('adminCatalog', 'newBrand')}
         </h2>
         <BrandRow brand={null} onChanged={onChanged} />

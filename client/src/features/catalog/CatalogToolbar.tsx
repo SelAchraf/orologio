@@ -54,7 +54,7 @@ export function CatalogToolbar({ total }: { total: number }) {
           {t('catalog', total === 1 ? 'results' : 'resultsPlural', { count: total })}
         </p>
         <div className="flex items-center gap-2">
-          <label htmlFor={`${id}-sort`} className="text-xs tracking-wider text-muted uppercase">
+          <label htmlFor={`${id}-sort`} className="text-sm text-muted">
             {t('catalog', 'sort')}
           </label>
           <Select

@@ -13,6 +13,11 @@ export const ar: Dictionary = {
     language: 'اللغة',
     switchTo: 'Français',
   },
+  images: {
+    hero: 'سوار ساعة جلدي على المعصم، فوق لبّاد أخضر في ضوء آخر النهار.',
+    story: 'عدسة ساعاتي وقطعة قماش كتّاني وعلبة خشبية على طاولة العمل.',
+    about: 'طاولة مغطاة بلبّاد أخضر قرب نافذة، وعليها علبة مغلقة وقطعة قماش.',
+  },
   home: {
     heroTitle: 'الوقت، بأناقة.',
     heroSubtitle:
@@ -27,9 +32,9 @@ export const ar: Dictionary = {
     trustCod: 'الدفع عند الاستلام',
     trustCodText: 'تدفع نقداً عند استلام طلبك.',
     trustWhatsapp: 'الطلب عبر واتساب',
-    trustWhatsappText: 'يرد عليك مستشارنا ويؤكد طلبك.',
+    trustWhatsappText: 'أرسل طلبك برسالة مباشرة من الموقع.',
     trustDelivery: 'التوصيل في الجزائر',
-    trustDeliveryText: 'توصيل إلى المنزل أو إلى نقطة الاستلام في 58 ولاية.',
+    trustDeliveryText: 'إلى المنزل أو إلى نقطة الاستلام، حسب ولايتك.',
   },
   catalog: {
     title: 'المتجر',

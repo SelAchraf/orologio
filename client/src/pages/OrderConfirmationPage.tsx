@@ -22,9 +22,7 @@ export function OrderConfirmationPage() {
         <h1 className="mt-4 font-display text-4xl text-forest sm:text-5xl">
           {t('order', 'title')}
         </h1>
-        <p className="mt-6 text-xs tracking-[0.3em] text-muted uppercase">
-          {t('order', 'reference')}
-        </p>
+        <p className="mt-6 text-sm text-muted">{t('order', 'reference')}</p>
         <p className="mt-1 font-display text-3xl text-forest" dir="ltr">
           {orderNumber}
         </p>
@@ -49,9 +47,7 @@ export function OrderConfirmationPage() {
       {stored && (
         <div className="mx-auto mt-12 grid max-w-3xl gap-8 border border-line bg-white p-6 sm:grid-cols-2">
           <section>
-            <h2 className="text-xs font-medium tracking-widest text-muted uppercase">
-              {t('order', 'deliveryTo')}
-            </h2>
+            <h2 className="text-sm font-semibold text-forest">{t('order', 'deliveryTo')}</h2>
             <address className="mt-3 text-sm not-italic">
               <p className="font-medium">{stored.order.customerName}</p>
               <p dir="ltr" className="text-start">
@@ -72,9 +68,7 @@ export function OrderConfirmationPage() {
           </section>
 
           <section>
-            <h2 className="text-xs font-medium tracking-widest text-muted uppercase">
-              {t('order', 'items')}
-            </h2>
+            <h2 className="text-sm font-semibold text-forest">{t('order', 'items')}</h2>
             <ul className="mt-3 divide-y divide-line text-sm">
               {stored.order.items.map((item) => (
                 <li key={item.sku} className="flex justify-between gap-4 py-2">

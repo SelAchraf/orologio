@@ -181,9 +181,7 @@ export function AdminNewOrderPage() {
           </div>
 
           <div className="border border-line bg-white p-5">
-            <h2 className="text-xs font-medium tracking-widest text-muted uppercase">
-              {t('adminNewOrder', 'lines')}
-            </h2>
+            <h2 className="text-sm font-semibold text-forest">{t('adminNewOrder', 'lines')}</h2>
             {lines.length === 0 ? (
               <p className="mt-3 text-sm text-muted">{t('adminNewOrder', 'noLines')}</p>
             ) : (

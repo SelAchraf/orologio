@@ -7,6 +7,8 @@ import type { Brand, Category, PageMeta, Product } from '@/types/catalog';
 import type { LayoutData } from '@/components/layout/SiteLayout';
 import { Container } from '@/components/ui/Container';
 import { EmptyState } from '@/components/ui/States';
+import { SiteImage } from '@/components/ui/SiteImage';
+import { ImageReveal } from '@/components/motion/Reveal';
 import { ProductGrid } from '@/components/product/ProductGrid';
 import { CatalogFilters } from '@/features/catalog/CatalogFilters';
 import { CatalogToolbar } from '@/features/catalog/CatalogToolbar';
@@ -33,9 +35,34 @@ export function CatalogPage() {
   return (
     <Container className="py-10 sm:py-14">
       <header className="mb-8">
-        <p className="text-xs tracking-[0.3em] text-muted uppercase">{t('catalog', 'title')}</p>
-        <h1 className="mt-2 font-display text-4xl text-forest sm:text-5xl">{title}</h1>
-        {description && <p className="mt-3 max-w-2xl text-muted">{description}</p>}
+        <div className="md:grid md:grid-cols-12 md:items-end md:gap-10">
+          <div className="md:col-span-5">
+            <h1 className="font-display text-4xl text-forest sm:text-5xl">{title}</h1>
+            {description && <p className="mt-3 max-w-2xl text-muted">{description}</p>}
+          </div>
+          {/* key: the picture is replaced, and revealed again, when the visitor changes category */}
+          <ImageReveal
+            key={category?.id ?? 'all'}
+            className="hidden aspect-5/2 overflow-hidden bg-forest md:col-span-7 md:block"
+          >
+            {category?.imageUrl ? (
+              <img
+                src={category.imageUrl}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="size-full object-cover"
+              />
+            ) : (
+              <SiteImage
+                name={category ? 'collection-fallback' : 'shop-banner'}
+                alt=""
+                sizes="(min-width: 1280px) 720px, 55vw"
+                className="size-full object-cover"
+              />
+            )}
+          </ImageReveal>
+        </div>
         {categories.length > 0 && (
           <nav className="mt-6 flex flex-wrap gap-2" aria-label={t('catalog', 'category')}>
             <CategoryChip
@@ -61,7 +88,7 @@ export function CatalogPage() {
         <aside className="lg:col-span-3">
           <button
             type="button"
-            className="mb-4 flex items-center gap-2 text-sm font-medium text-forest lg:hidden"
+            className="mb-4 flex min-h-11 items-center gap-2 text-sm font-medium text-forest lg:hidden"
             aria-expanded={filtersOpen}
             aria-controls="catalog-filters"
             onClick={() => setFiltersOpen((o) => !o)}
@@ -76,9 +103,10 @@ export function CatalogPage() {
 
         <div className="lg:col-span-9">
           {products.length === 0 ? (
-            <EmptyState title={t('catalog', 'noResults')} />
+            <EmptyState title={t('catalog', 'noResults')} illustrated />
           ) : (
             <>
+              <h2 className="sr-only">{t('catalog', 'title')}</h2>
               <ProductGrid products={products} />
               <Pagination meta={meta} />
             </>
@@ -94,7 +122,7 @@ function CategoryChip({ to, active, label }: { to: string; active: boolean; labe
     <a
       href={to}
       aria-current={active ? 'page' : undefined}
-      className={`border px-3 py-1.5 text-sm ${active ? 'border-forest bg-forest text-ivory' : 'border-line bg-white text-charcoal hover:border-forest'}`}
+      className={`inline-flex min-h-11 items-center border px-4 text-sm transition-colors ${active ? 'border-forest bg-forest text-ivory' : 'border-line bg-white text-charcoal hover:border-forest'}`}
     >
       {label}
     </a>

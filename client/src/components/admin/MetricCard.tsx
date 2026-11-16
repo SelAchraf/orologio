@@ -13,8 +13,8 @@ export function MetricCard({
 }) {
   return (
     <div className="border border-line bg-white p-5">
-      <p className="text-xs font-medium tracking-widest text-muted uppercase">{label}</p>
-      <p className="mt-2 font-display text-3xl text-forest tabular-nums">{value}</p>
+      <p className="text-sm font-semibold text-forest">{label}</p>
+      <p className="mt-2 text-2xl font-semibold text-forest tabular-nums">{value}</p>
       {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
       {children}
     </div>

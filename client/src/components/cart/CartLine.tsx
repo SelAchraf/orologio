@@ -24,7 +24,7 @@ export function CartLine({
   return (
     <li className={`flex gap-4 py-6 ${unavailable ? 'opacity-70' : ''}`}>
       <Link to={paths.product(locale, item.slug)} className="block w-24 shrink-0 sm:w-28">
-        <div className="aspect-[4/5] overflow-hidden bg-white">
+        <div className="aspect-4/5 overflow-hidden bg-white">
           {item.imageUrl ? (
             <img src={item.imageUrl} alt="" className="size-full object-cover" loading="lazy" />
           ) : (
@@ -52,7 +52,7 @@ export function CartLine({
           <button
             type="button"
             onClick={onRemove}
-            className="p-1 text-muted hover:text-danger"
+            className="-me-3 -mt-3 p-3 text-muted transition-colors hover:text-danger"
             aria-label={`${t('cart', 'remove')}: ${name}`}
           >
             <X className="size-5" aria-hidden="true" />

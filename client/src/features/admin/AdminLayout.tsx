@@ -69,12 +69,14 @@ export function AdminLayout() {
       <aside className="border-b border-line bg-white lg:w-64 lg:shrink-0 lg:border-e lg:border-b-0">
         <div className="flex items-center justify-between px-4 py-4 lg:block lg:px-6 lg:py-6">
           <div>
-            <p className="font-display text-xl tracking-[0.2em] text-forest">OROLOGIO</p>
-            <p className="text-xs tracking-widest text-muted uppercase">{t('admin', 'title')}</p>
+            <p className="font-display text-xl tracking-[0.2em] text-forest" dir="ltr">
+              OROLOGIO
+            </p>
+            <p className="text-sm text-muted">{t('admin', 'title')}</p>
           </div>
           <button
             type="button"
-            className="p-2 text-forest lg:hidden"
+            className="-me-2.5 p-2.5 text-forest lg:hidden"
             aria-expanded={open}
             aria-controls="admin-nav"
             aria-label={t('admin', 'openMenu')}

@@ -9,7 +9,7 @@ import type { Product, Variant } from '@/types/catalog';
 import type { LayoutData } from '@/components/layout/SiteLayout';
 import { useCart } from '@/features/cart/useCart';
 import { MAX_QUANTITY } from '@/features/cart/cart';
-import { Button } from '@/components/ui/Button';
+import { Button, ExternalButtonLink } from '@/components/ui/Button';
 import { QuantityStepper } from '@/components/cart/QuantityStepper';
 
 /** Quantity, add-to-cart, and the product-level WhatsApp action (PROJECT §4.3, §4.6). Mount with key={variant.id} so state resets per variant. */
@@ -48,10 +48,7 @@ export function ProductActions({ product, variant }: { product: Product; variant
     <div className="space-y-4">
       {!outOfStock && (
         <div className="flex items-center gap-4">
-          <label
-            htmlFor="quantity"
-            className="text-xs font-medium tracking-wider text-muted uppercase"
-          >
+          <label htmlFor="quantity" className="text-sm font-medium text-charcoal">
             {t('product', 'quantity')}
           </label>
           <QuantityStepper
@@ -81,15 +78,14 @@ export function ProductActions({ product, variant }: { product: Product; variant
           {outOfStock ? t('product', 'outOfStock') : t('product', 'addToCart')}
         </Button>
         {whatsappNumber && (
-          <a
+          <ExternalButtonLink
             href={whatsappUrl(whatsappNumber, message)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex flex-1 items-center justify-center gap-2 border border-success px-6 py-3 text-sm font-medium tracking-wide text-success hover:bg-success hover:text-ivory"
+            variant="whatsapp"
+            className="flex-1"
           >
             <MessageCircle className="size-4" aria-hidden="true" />
             {t('product', 'orderWhatsapp')}
-          </a>
+          </ExternalButtonLink>
         )}
       </div>
 

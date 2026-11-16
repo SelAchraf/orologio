@@ -48,7 +48,7 @@ export function ProductPage() {
 
         <div className="lg:col-span-5">
           {product.brand && (
-            <p className="text-xs tracking-[0.3em] text-muted uppercase">{product.brand.name}</p>
+            <p className="text-xs tracking-widest text-muted uppercase">{product.brand.name}</p>
           )}
           <h1 className="mt-2 font-display text-4xl leading-tight text-forest sm:text-5xl">
             {name}
@@ -76,10 +76,10 @@ export function ProductPage() {
           )}
 
           <section className="mt-8">
-            <h2 className="text-xs font-medium tracking-widest text-muted uppercase">
-              {t('product', 'description')}
-            </h2>
-            <div className="prose-sm mt-3 whitespace-pre-line text-charcoal">{description}</div>
+            <h2 className="text-sm font-semibold text-forest">{t('product', 'description')}</h2>
+            <div className="mt-3 max-w-[65ch] leading-relaxed whitespace-pre-line text-charcoal">
+              {description}
+            </div>
           </section>
 
           {product.categories.length > 0 && (
@@ -88,7 +88,7 @@ export function ProductPage() {
                 <li key={c.id}>
                   <Link
                     to={paths.category(locale, c.slug)}
-                    className="border border-line bg-white px-3 py-1 text-xs hover:border-forest"
+                    className="inline-flex min-h-11 items-center border border-line bg-white px-4 text-sm transition-colors hover:border-forest"
                   >
                     {pick(c, 'name', locale)}
                   </Link>

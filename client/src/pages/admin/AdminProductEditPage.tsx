@@ -173,7 +173,7 @@ function DetailsForm({ product, categories, brands }: AdminProductEditData) {
           </Select>
         </div>
         <fieldset className="sm:col-span-2">
-          <legend className="mb-2 text-xs font-medium tracking-wider text-muted uppercase">
+          <legend className="mb-2 text-sm font-medium text-charcoal">
             {t('adminCatalog', 'categories')}
           </legend>
           {categories.length === 0 ? (

@@ -1,14 +1,18 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
 import { Link } from 'react-router';
 
-type Variant = 'primary' | 'secondary' | 'ghost';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'whatsapp';
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-none border px-6 py-3 text-sm font-medium tracking-wide transition-colors disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-none border px-6 py-3 text-sm font-medium tracking-wide transition-colors disabled:cursor-not-allowed disabled:opacity-50';
 const variants: Record<Variant, string> = {
   primary: 'border-forest bg-forest text-ivory hover:bg-forest-deep',
   secondary: 'border-forest bg-transparent text-forest hover:bg-forest hover:text-ivory',
   ghost: 'border-transparent bg-transparent text-forest hover:bg-line/60',
+  // For dark forest surfaces, where the primary button would disappear.
+  accent:
+    'border-champagne bg-champagne text-forest hover:border-champagne-soft hover:bg-champagne-soft',
+  whatsapp: 'border-success bg-transparent text-success hover:bg-success hover:text-ivory',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -57,5 +61,24 @@ export function ButtonLink({
     <Link to={to} className={`${base} ${variants[variant]} ${className}`}>
       {children}
     </Link>
+  );
+}
+
+/** A button-styled link that leaves the site (WhatsApp); always opens in a new tab. */
+export function ExternalButtonLink({
+  variant = 'primary',
+  children,
+  className = '',
+  ...rest
+}: AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: Variant }) {
+  return (
+    <a
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`${base} ${variants[variant]} ${className}`}
+      {...rest}
+    >
+      {children}
+    </a>
   );
 }

@@ -25,7 +25,7 @@ function PageEditor({
   const [msg, setMsg] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const textarea =
-    'w-full border border-line bg-white px-3 py-2 text-sm focus-visible:border-forest focus-visible:outline-none';
+    'w-full border border-line bg-white px-3 py-2.5 text-base focus-visible:border-forest sm:text-sm';
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

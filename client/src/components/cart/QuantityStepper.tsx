@@ -18,7 +18,7 @@ export function QuantityStepper({
   const t = useT();
   const clamp = (n: number) => Math.max(1, Math.min(max, n));
   const buttonClass =
-    'flex size-10 items-center justify-center text-forest hover:bg-line/60 disabled:cursor-not-allowed disabled:opacity-40';
+    'flex size-11 items-center justify-center text-forest transition-colors hover:bg-line/60 disabled:cursor-not-allowed disabled:opacity-40';
   return (
     <div className="inline-flex items-center border border-line bg-white">
       <button
@@ -39,7 +39,7 @@ export function QuantityStepper({
         value={value}
         onChange={(e) => onChange(clamp(Number(e.target.value) || 1))}
         aria-label={label}
-        className="w-12 border-x border-line bg-white py-2 text-center text-sm tabular-nums focus-visible:outline-none"
+        className="h-11 w-12 border-x border-line bg-white text-center text-base tabular-nums sm:text-sm"
       />
       <button
         type="button"

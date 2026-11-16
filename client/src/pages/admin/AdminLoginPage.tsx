@@ -39,8 +39,10 @@ export function AdminLoginPage() {
   return (
     <main id="main" className="flex min-h-dvh items-center justify-center bg-ivory px-4">
       <form onSubmit={onSubmit} className="w-full max-w-sm border border-line bg-white p-8">
-        <p className="font-display text-2xl tracking-[0.2em] text-forest">OROLOGIO</p>
-        <h1 className="mt-1 text-sm tracking-widest text-muted uppercase">{t('admin', 'login')}</h1>
+        <p className="font-display text-2xl tracking-[0.2em] text-forest" dir="ltr">
+          OROLOGIO
+        </p>
+        <h1 className="mt-2 text-base font-semibold text-charcoal">{t('admin', 'login')}</h1>
         <div className="mt-6 space-y-4">
           <div>
             <Label htmlFor="email">{t('admin', 'email')}</Label>

@@ -2,9 +2,10 @@ import { Link } from 'react-router';
 import { pick, useLocale, useT } from '@/lib/i18n';
 import { paths } from '@/lib/paths';
 import type { Product } from '@/types/catalog';
+import { ImageReveal } from '@/components/motion/Reveal';
 import { PriceTag } from './PriceTag';
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, order = 0 }: { product: Product; order?: number }) {
   const { locale } = useLocale();
   const t = useT();
   const image = product.images[0];
@@ -14,21 +15,23 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <article className="group">
       <Link to={paths.product(locale, product.slug)} className="block">
-        <div className="relative aspect-[4/5] overflow-hidden bg-white">
+        <div className="relative aspect-4/5 overflow-hidden bg-white">
           {image ? (
-            <img
-              src={image.url}
-              alt={pick(image, 'alt', locale) ?? name}
-              loading="lazy"
-              className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
-            />
+            <ImageReveal order={order} className="size-full">
+              <img
+                src={image.url}
+                alt={pick(image, 'alt', locale) ?? name}
+                loading="lazy"
+                className="size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-focus-within:scale-[1.04] group-hover:scale-[1.04] motion-reduce:transform-none motion-reduce:transition-none"
+              />
+            </ImageReveal>
           ) : (
             <div className="flex size-full items-center justify-center text-sm text-muted">
               {t('product', 'noImage')}
             </div>
           )}
           {!product.inStock && (
-            <span className="absolute start-3 top-3 bg-ivory px-2 py-1 text-xs tracking-wider text-charcoal uppercase">
+            <span className="absolute inset-s-3 top-3 bg-ivory px-2 py-1 text-xs tracking-wider text-charcoal uppercase">
               {t('product', 'outOfStock')}
             </span>
           )}

@@ -8,10 +8,11 @@
   --color-champagne-soft: #ead3c1;
   --color-ivory: #f5f1ea;
   --color-charcoal: #22251f;
-  --color-muted: #77766f;
+  /* Muted and warning are tuned to stay at or above 4.5:1 on both ivory and white. */
+  --color-muted: #6b6a63;
   --color-line: #e4ded4;
   --color-success: #2f6b45;
-  --color-warning: #9a6b2a;
+  --color-warning: #8a5e22;
   --color-danger: #9b3b2f;
 
   --font-display: 'Cormorant Garamond', Georgia, serif;
@@ -24,17 +25,41 @@ html {
   color: var(--color-charcoal);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
+  caret-color: var(--color-forest);
+  accent-color: var(--color-forest);
 }
 
-/* Arabic: a dedicated sans typeface for both headings and body. */
+::selection {
+  background-color: var(--color-champagne-soft);
+  color: var(--color-forest);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/*
+ * Arabic: a dedicated sans typeface for both headings and body.
+ * Latin runs marked dir="ltr" (the OROLOGIO wordmark, references, phone numbers) keep their own face.
+ */
 html[lang='ar'],
-html[lang='ar'] .font-display {
+html[lang='ar'] .font-display:not([dir='ltr']) {
   font-family: var(--font-arabic);
 }
 
-html[lang='ar'] .font-display {
-  letter-spacing: 0;
+html[lang='ar'] .font-display:not([dir='ltr']) {
   font-weight: 500;
+}
+
+/* Letter-spacing breaks the joining of Arabic letters, so tracking utilities never apply to Arabic text. */
+html[lang='ar'] *:not([dir='ltr']) {
+  letter-spacing: 0;
 }
 
 body {
@@ -46,13 +71,29 @@ body {
   outline-offset: 3px;
 }
 
+/* Form controls already have a border, so the ring sits flush against it. */
+:is(input, select, textarea):focus-visible {
+  outline-offset: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Loading spinners keep turning: they are the only sign that work is in progress. */
+  *:not(.animate-spin),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+  }
+
+  .animate-spin {
+    animation-iteration-count: infinite !important;
+    animation-duration: 1.6s !important;
   }
 }

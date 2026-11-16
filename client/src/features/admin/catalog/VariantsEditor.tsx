@@ -132,7 +132,7 @@ function AddVariantForm({ product, onChanged }: { product: AdminProduct; onChang
 
   return (
     <form onSubmit={add} className={`${grid} border-t border-line pt-5`}>
-      <h3 className="text-xs font-medium tracking-widest text-muted uppercase sm:col-span-2 lg:col-span-4">
+      <h3 className="text-sm font-semibold text-forest sm:col-span-2 lg:col-span-4">
         {t('adminCatalog', 'addVariant')}
       </h3>
       <VariantFields prefix="v-new" withStock />

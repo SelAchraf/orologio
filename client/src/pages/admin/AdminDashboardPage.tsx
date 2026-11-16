@@ -30,10 +30,7 @@ export function AdminDashboardPage() {
       </h1>
 
       <section aria-labelledby="by-status">
-        <h2
-          id="by-status"
-          className="mb-3 text-xs font-medium tracking-widest text-muted uppercase"
-        >
+        <h2 id="by-status" className="mb-3 text-sm font-semibold text-forest">
           {t('adminDashboard', 'ordersByStatus')}
         </h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -86,7 +83,7 @@ export function AdminDashboardPage() {
       <div className="grid gap-10 lg:grid-cols-5">
         <section className="lg:col-span-3" aria-labelledby="recent">
           <div className="mb-3 flex items-end justify-between">
-            <h2 id="recent" className="text-xs font-medium tracking-widest text-muted uppercase">
+            <h2 id="recent" className="text-sm font-semibold text-forest">
               {t('adminDashboard', 'recentOrders')}
             </h2>
             <Link to={adminPaths.orders(locale)} className="text-sm underline underline-offset-4">
@@ -120,10 +117,7 @@ export function AdminDashboardPage() {
         </section>
 
         <section className="lg:col-span-2" aria-labelledby="low-stock">
-          <h2
-            id="low-stock"
-            className="mb-3 text-xs font-medium tracking-widest text-muted uppercase"
-          >
+          <h2 id="low-stock" className="mb-3 text-sm font-semibold text-forest">
             {t('adminDashboard', 'lowStock', { threshold: data.lowStock.threshold })}
           </h2>
           {data.lowStock.variants.length === 0 ? (

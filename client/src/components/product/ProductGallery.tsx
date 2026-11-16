@@ -16,7 +16,7 @@ export function ProductGallery({
 
   if (!current) {
     return (
-      <div className="flex aspect-[4/5] items-center justify-center bg-white text-muted">
+      <div className="flex aspect-4/5 items-center justify-center bg-white text-muted">
         {t('product', 'noImage')}
       </div>
     );
@@ -24,10 +24,12 @@ export function ProductGallery({
 
   return (
     <div className="space-y-3" role="group" aria-label={t('product', 'gallery')}>
-      <div className="aspect-[4/5] overflow-hidden bg-white">
+      <div className="aspect-4/5 overflow-hidden bg-white">
         <img
           src={current.url}
           alt={pick(current, 'alt', locale) ?? productName}
+          fetchPriority="high"
+          decoding="async"
           className="size-full object-cover"
         />
       </div>

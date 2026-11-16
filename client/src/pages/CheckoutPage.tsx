@@ -18,7 +18,7 @@ import type { DeliveryRate, DeliveryType, Quote } from '@/types/order';
 import { Container } from '@/components/ui/Container';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/States';
-import { Input, Label, Select } from '@/components/ui/Field';
+import { Input, Label, Select, Textarea } from '@/components/ui/Field';
 import { storeLastOrder } from '@/features/checkout/last-order';
 
 export interface CheckoutData {
@@ -268,7 +268,7 @@ export function CheckoutPage() {
             </div>
 
             <fieldset>
-              <legend className="mb-2 text-xs font-medium tracking-wider text-muted uppercase">
+              <legend className="mb-2 text-sm font-medium text-charcoal">
                 {t('checkout', 'deliveryType')}
               </legend>
               <div className="grid gap-2 sm:grid-cols-2">
@@ -278,7 +278,7 @@ export function CheckoutPage() {
                   return (
                     <label
                       key={type}
-                      className={`flex cursor-pointer items-center justify-between gap-3 border px-4 py-3 text-sm ${
+                      className={`flex min-h-12 cursor-pointer items-center justify-between gap-3 border px-4 py-3 text-sm transition-colors ${
                         deliveryType === type ? 'border-forest bg-white' : 'border-line'
                       } ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
                     >
@@ -317,7 +317,7 @@ export function CheckoutPage() {
             </div>
             <div>
               <Label htmlFor="address">{t('checkout', 'address')}</Label>
-              <textarea
+              <Textarea
                 id="address"
                 name="address"
                 rows={3}
@@ -325,7 +325,6 @@ export function CheckoutPage() {
                 required
                 aria-invalid={Boolean(errors.address)}
                 aria-describedby={describedBy('address', 'address-hint')}
-                className="w-full border border-line bg-white px-3 py-2 text-sm text-charcoal focus-visible:border-forest focus-visible:outline-none"
               />
               <p id="address-hint" className="mt-1 text-xs text-muted">
                 {t('checkout', 'addressHint')}
@@ -334,13 +333,7 @@ export function CheckoutPage() {
             </div>
             <div>
               <Label htmlFor="note">{t('checkout', 'note')}</Label>
-              <textarea
-                id="note"
-                name="note"
-                rows={2}
-                maxLength={500}
-                className="w-full border border-line bg-white px-3 py-2 text-sm text-charcoal focus-visible:border-forest focus-visible:outline-none"
-              />
+              <Textarea id="note" name="note" rows={2} maxLength={500} />
             </div>
           </fieldset>
         </div>
@@ -390,9 +383,7 @@ export function CheckoutPage() {
             )}
 
             <div className="mt-6 border border-line p-4">
-              <p className="text-xs font-medium tracking-widest text-muted uppercase">
-                {t('checkout', 'payment')}
-              </p>
+              <p className="text-sm font-semibold text-forest">{t('checkout', 'payment')}</p>
               <p className="mt-1 font-medium">{t('checkout', 'codTitle')}</p>
               <p className="mt-1 text-sm text-muted">{t('checkout', 'codText')}</p>
             </div>

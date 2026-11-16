@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { NavLink } from 'react-router';
-import { useT } from '@/lib/i18n';
+import { useLocale, useT } from '@/lib/i18n';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 export interface NavItem {
@@ -21,7 +21,10 @@ export function MobileNav({
   items: NavItem[];
 }) {
   const t = useT();
+  const { locale } = useLocale();
   const reduce = useReducedMotion();
+  // The panel sits at the inline end, so it leaves towards the left in Arabic and the right in French.
+  const offscreen = reduce ? 0 : locale === 'ar' ? '-100%' : '100%';
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -77,21 +80,22 @@ export function MobileNav({
             role="dialog"
             aria-modal="true"
             aria-label={t('nav', 'menu')}
-            className="absolute inset-y-0 end-0 flex w-80 max-w-[85vw] flex-col bg-ivory p-6 shadow-xl"
-            initial={{ x: reduce ? 0 : '100%' }}
+            className="absolute inset-y-0 inset-e-0 flex w-80 max-w-[85vw] flex-col bg-ivory p-6 shadow-xl"
+            initial={{ x: offscreen }}
             animate={{ x: 0 }}
-            exit={{ x: reduce ? 0 : '100%' }}
-            transition={{ type: 'tween', duration: reduce ? 0 : 0.25 }}
-            style={{ transformOrigin: 'inline-end' }}
+            exit={{ x: offscreen }}
+            transition={{ type: 'tween', ease: [0.16, 1, 0.3, 1], duration: reduce ? 0 : 0.3 }}
           >
             <div className="flex items-center justify-between">
-              <span className="font-display text-2xl text-forest">OROLOGIO</span>
+              <span className="font-display text-2xl tracking-[0.2em] text-forest" dir="ltr">
+                OROLOGIO
+              </span>
               <button
                 ref={closeRef}
                 type="button"
                 onClick={onClose}
                 aria-label={t('nav', 'closeMenu')}
-                className="p-2 text-forest"
+                className="-me-2.5 p-2.5 text-forest"
               >
                 <X className="size-6" aria-hidden="true" />
               </button>
@@ -104,7 +108,7 @@ export function MobileNav({
                   end={item.end}
                   onClick={onClose}
                   className={({ isActive }) =>
-                    `border-b border-line py-3 font-display text-2xl ${isActive ? 'text-champagne' : 'text-forest'}`
+                    `border-b py-3 font-display text-2xl text-forest ${isActive ? 'border-forest' : 'border-line'}`
                   }
                 >
                   {item.label}

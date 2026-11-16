@@ -13,7 +13,7 @@ export function Pagination({ meta }: { meta: PageMeta }) {
     return `?${next.toString()}`;
   };
   const cls =
-    'border border-line bg-white px-4 py-2 text-sm hover:border-forest aria-disabled:pointer-events-none aria-disabled:opacity-40';
+    'inline-flex min-h-11 items-center border border-line bg-white px-4 text-sm transition-colors hover:border-forest aria-disabled:pointer-events-none aria-disabled:opacity-40';
 
   return (
     <nav

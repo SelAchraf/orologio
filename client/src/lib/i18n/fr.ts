@@ -11,6 +11,12 @@ export const fr = {
     language: 'Langue',
     switchTo: 'العربية',
   },
+  images: {
+    hero: "Bracelet de montre en cuir au poignet, posé sur un feutre vert dans la lumière de fin d'après-midi.",
+    story: "Une loupe d'horloger, un chiffon en lin et un écrin en bois sur une table de travail.",
+    about:
+      "Une table couverte de feutre vert près d'une fenêtre, avec un écrin fermé et un chiffon.",
+  },
   home: {
     heroTitle: 'Le temps, avec élégance.',
     heroSubtitle:
@@ -26,9 +32,9 @@ export const fr = {
     trustCod: 'Paiement à la livraison',
     trustCodText: 'Vous réglez en espèces à la réception de votre commande.',
     trustWhatsapp: 'Commande par WhatsApp',
-    trustWhatsappText: 'Un conseiller vous répond et confirme votre commande.',
+    trustWhatsappText: 'Envoyez votre commande par message, directement depuis le site.',
     trustDelivery: 'Livraison en Algérie',
-    trustDeliveryText: 'Livraison à domicile ou en point relais dans les 58 wilayas.',
+    trustDeliveryText: 'À domicile ou en point relais, selon votre wilaya.',
   },
   catalog: {
     title: 'Boutique',

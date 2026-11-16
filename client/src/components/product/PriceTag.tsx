@@ -15,11 +15,7 @@ export function PriceTag({
   if (amount === null) return null;
   return (
     <p className={`text-charcoal ${className}`}>
-      {from && (
-        <span className="me-1 text-xs tracking-wider text-muted uppercase">
-          {t('product', 'from')}
-        </span>
-      )}
+      {from && <span className="me-1 text-xs text-muted">{t('product', 'from')}</span>}
       <span className="font-medium tabular-nums">{formatPrice(amount, locale)}</span>
     </p>
   );

@@ -24,12 +24,13 @@ export function Header({ categories }: { categories: Category[] }) {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-ivory/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-line bg-ivory">
       <Container className="flex h-16 items-center justify-between gap-6 sm:h-20">
         <Link
           to={paths.home(locale)}
           className="font-display text-2xl tracking-[0.2em] text-forest sm:text-3xl"
           aria-label={t('meta', 'siteName')}
+          dir="ltr"
         >
           OROLOGIO
         </Link>
@@ -53,7 +54,7 @@ export function Header({ categories }: { categories: Category[] }) {
           <LanguageSwitcher className="hidden lg:inline" />
           <Link
             to={paths.cart(locale)}
-            className="relative p-2 text-forest"
+            className="relative p-2.5 text-forest"
             aria-label={`${t('cart', 'openCart')} (${t(
               'cart',
               count === 1 ? 'itemsCount' : 'itemsCountPlural',
@@ -63,7 +64,7 @@ export function Header({ categories }: { categories: Category[] }) {
             <ShoppingBag className="size-6" aria-hidden="true" />
             {count > 0 && (
               <span
-                className="absolute -end-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full bg-forest text-[11px] font-medium text-ivory tabular-nums"
+                className="absolute inset-e-0 top-0 flex size-5 items-center justify-center rounded-full bg-forest text-[11px] font-medium text-ivory tabular-nums"
                 aria-hidden="true"
               >
                 {count > 99 ? '99+' : count}
@@ -72,7 +73,7 @@ export function Header({ categories }: { categories: Category[] }) {
           </Link>
           <button
             type="button"
-            className="p-2 text-forest lg:hidden"
+            className="p-2.5 text-forest lg:hidden"
             aria-label={t('nav', 'openMenu')}
             aria-expanded={open}
             onClick={() => setOpen(true)}

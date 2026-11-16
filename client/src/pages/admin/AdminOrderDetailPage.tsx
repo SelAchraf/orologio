@@ -100,9 +100,7 @@ export function AdminOrderDetailPage() {
         <div className="space-y-8 lg:col-span-2">
           <section className="grid gap-6 border border-line bg-white p-5 sm:grid-cols-2">
             <div>
-              <h2 className="text-xs font-medium tracking-widest text-muted uppercase">
-                {t('adminOrder', 'customer')}
-              </h2>
+              <h2 className="text-sm font-semibold text-forest">{t('adminOrder', 'customer')}</h2>
               <p className="mt-2 font-medium">{order.customerName}</p>
               <p dir="ltr" className="text-start">
                 <a
@@ -114,15 +112,15 @@ export function AdminOrderDetailPage() {
               </p>
               {order.customerNote && (
                 <p className="mt-3 text-sm text-muted">
-                  <span className="block text-xs uppercase">{t('adminOrder', 'customerNote')}</span>
+                  <span className="block text-xs font-medium">
+                    {t('adminOrder', 'customerNote')}
+                  </span>
                   {order.customerNote}
                 </p>
               )}
             </div>
             <div>
-              <h2 className="text-xs font-medium tracking-widest text-muted uppercase">
-                {t('adminOrder', 'delivery')}
-              </h2>
+              <h2 className="text-sm font-semibold text-forest">{t('adminOrder', 'delivery')}</h2>
               <p className="mt-2">
                 {String(order.wilayaCode).padStart(2, '0')} — {order.wilayaName}, {order.commune}
               </p>
@@ -134,7 +132,7 @@ export function AdminOrderDetailPage() {
 
           <section className="overflow-x-auto border border-line bg-white">
             <table className="w-full text-sm">
-              <caption className="px-4 pt-4 pb-2 text-start text-xs font-medium tracking-widest text-muted uppercase">
+              <caption className="px-4 pt-4 pb-2 text-start text-sm font-semibold text-forest">
                 {t('adminOrder', 'items')}
               </caption>
               <thead>
@@ -198,9 +196,7 @@ export function AdminOrderDetailPage() {
           </section>
 
           <section className="border border-line bg-white p-5">
-            <h2 className="text-xs font-medium tracking-widest text-muted uppercase">
-              {t('adminOrder', 'history')}
-            </h2>
+            <h2 className="text-sm font-semibold text-forest">{t('adminOrder', 'history')}</h2>
             <ol className="mt-3 space-y-3 text-sm">
               {order.statusHistory.map((h) => (
                 <li key={h.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -217,7 +213,7 @@ export function AdminOrderDetailPage() {
             </ol>
             {order.stockMovements.length > 0 && (
               <>
-                <h3 className="mt-6 text-xs font-medium tracking-widest text-muted uppercase">
+                <h3 className="mt-6 text-sm font-semibold text-forest">
                   {t('adminOrder', 'stockMovements')}
                 </h3>
                 <ul className="mt-2 space-y-1 text-sm">
@@ -240,9 +236,7 @@ export function AdminOrderDetailPage() {
 
         <aside className="space-y-8">
           <form onSubmit={submitStatus} className="border border-line bg-white p-5">
-            <h2 className="text-xs font-medium tracking-widest text-muted uppercase">
-              {t('adminOrder', 'changeStatus')}
-            </h2>
+            <h2 className="text-sm font-semibold text-forest">{t('adminOrder', 'changeStatus')}</h2>
             {order.allowedTransitions.length === 0 ? (
               <p className="mt-3 text-sm text-muted">{t('adminOrder', 'noTransitions')}</p>
             ) : (
@@ -301,7 +295,7 @@ export function AdminOrderDetailPage() {
               rows={4}
               maxLength={1000}
               defaultValue={order.internalNote ?? ''}
-              className="w-full border border-line bg-white px-3 py-2 text-sm focus-visible:border-forest focus-visible:outline-none"
+              className="w-full border border-line bg-white px-3 py-2.5 text-base focus-visible:border-forest sm:text-sm"
             />
             <p className="mt-1 text-xs text-muted">{t('adminOrder', 'internalNoteHint')}</p>
             {noteMsg && (

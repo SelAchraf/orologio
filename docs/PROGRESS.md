@@ -184,6 +184,35 @@
 - Known issue (pre-existing, server untouched): `pnpm test` in `server/` is intermittently red — 1 run in 3 here — because test files run in parallel against one database; `pages.test.ts` and `settings.test.ts` both write the FAQ page, and an order-list test also failed once. All 67 tests pass when the run is not hit by the race.
 - Not done / caveats: no successful image upload verified (needs Cloudinary credentials); real-device QA is still Phase 7; deletions use the browser's native confirm dialog; the new strings need the same owner review as the rest of the FR/AR copy.
 
+### 2026-11-16 — Design audit and UI-layer cleanup (impeccable)
+
+- Added `PRODUCT.md` (repo root): primary user, positioning (authentic branded watches), evidence on hand. Audit report saved under `client/.impeccable/audit/`.
+- UI layer only; no routes, API calls, or data logic changed.
+- Tokens (`client/src/styles/index.css`): `muted` and `warning` darkened to pass 4.5:1 on ivory and white; tracking utilities no longer apply to Arabic text; Latin runs marked `dir="ltr"` (wordmark, references) keep the display face in Arabic; selection, caret, and heading/paragraph wrapping themed; spinners keep turning under reduced motion.
+- Shared components: `Field.tsx` gained `Textarea`, 16 px controls on phones (prevents iOS focus zoom), sentence-case labels; `Button.tsx` gained `accent` and `whatsapp` variants and `ExternalButtonLink`.
+- Uppercase tracked micro-labels reduced from 45 to 9 uses (kept for table headers, brand names, and stock badges); the eyebrow lines above the home, catalog, and error headings were removed.
+- Home: the hero button was invisible (forest on forest) and now uses the `accent` variant; icon trust strip replaced by a divided list; story section recomposed. Trust copy no longer promises "58 wilayas" or an adviser's confirmation (FR and AR) — owner to confirm final wording.
+- Touch targets raised to 44 px (header, drawer, cart remove, stepper, chips, pagination); mobile drawer now slides from the correct side in Arabic; footer hides the Contact column when no contact details are set; catalog gained a screen-reader heading so product cards no longer skip a level.
+- Verified: `pnpm typecheck`, `pnpm lint`, `pnpm test` (5 files / 16 tests), `pnpm build`, and `prettier --check` pass in `client/`; headless Chrome screenshots of home (FR 1280 px and 390 px, AR 390 px), shop, and empty checkout.
+- Not done / caveats: only those pages were looked at in a browser, with one demo product; product, filled cart, filled checkout, and admin screens were changed but not viewed. Fonts (three families, render-blocking), responsive image sizes, admin tables on phones, the typed wordmark versus the real logo, and the missing favicon are still open.
+
+### 2026-11-16 — Image plan and storefront motion
+
+- `IMAGE_PLAN.md` (repo root): eight non-product images (home hero, story, divider, catalog banner, collection fallback, About header, empty states, share card) with purpose, ratio, size, FR/AR alt text, and generation prompts in one shared style. Rule: no watch dial, brand, logo, or text in any generated image, because `PRODUCT.md` forbids fabricated product imagery. Images are not wired yet; that waits for the files in `client/public/images/`.
+- Motion uses the existing `framer-motion` (no new dependency), transform and opacity only: `components/motion/` (`ease.ts`, `Reveal.tsx`), `MotionConfig reducedMotion="user"` in `app/App.tsx`, page fade on path change in `SiteLayout.tsx` (no remount), home hero sequence, image reveals on product cards and collection tiles, a rule that draws under `SectionHeading`, and a slower eased hover zoom on cards.
+- Verified: `pnpm typecheck`, `pnpm lint`, `pnpm test` (5 files / 16 tests), `pnpm build`, `prettier --check` pass in `client/`; headless Chrome screenshots of home and shop; the reduced-motion end state is pixel-identical to the normal one. Detector: no new findings.
+- Not done / caveats: motion was checked as end-state screenshots, not watched on a phone; `PRODUCT.md` "Evidence on Hand" must be updated if the owner accepts generated atmosphere images.
+
+### 2026-11-16 — Storefront photographs wired in
+
+- Owner supplied eight images per `IMAGE_PLAN.md`. Originals (39 MB) moved from `client/public/images/` to `client/image-sources/` so they are not shipped; `client/scripts/optimize-images.py` (Pillow) crops and writes WebP variants to `client/public/images/` (1.6 MB total) and generates `client/src/lib/site-images.ts`.
+- `components/ui/SiteImage.tsx` renders them with real `width`/`height`, `srcset`/`sizes`, lazy loading by default, and eager + high priority for the hero and About header.
+- Placement: home hero (when no featured product has a photo), home divider band, home story section, collection tile fallback, catalog header banner (tablet and up; category image when set), About page header, empty cart / no results / 404 (`EmptyState illustrated`), and `og:image` in `index.html` (`share-card.jpg`, JPEG).
+- Two supplied images were 2:1 instead of the planned ratio: the divider is cropped to 21:9 and the catalog banner to 5:2 (3:1 would cut the watch roll).
+- New `images` dictionary section (FR/AR alt text).
+- Verified: `pnpm typecheck`, `pnpm lint`, `pnpm test` (5 files / 16 tests), `pnpm build`, `prettier --check`; real-time Chrome capture of home (FR 1280 px, AR 390 px), shop, and empty cart: every image loaded, was revealed, picked the expected srcset file, and no page overflowed horizontally.
+- Not done / caveats: About page could not be viewed (no published About page in the local database); 404 image seen only in an earlier capture; `og:image` uses a root-relative URL and needs the production domain (Phase 7 SEO); no logo on the share card (no logo file); `client/image-sources/` is untracked — decide whether to commit 39 MB of originals or ignore them.
+
 ## Next action
 
 Phase 7: responsive/RTL/accessibility QA on real devices, security review, SEO, production configuration. Owner: enter categories, brands, and products at http://localhost:5173/fr/admin (dev admin `admin@orologio.local`). Recommended first engineering step: make the server tests deterministic (serial files or per-file data isolation).

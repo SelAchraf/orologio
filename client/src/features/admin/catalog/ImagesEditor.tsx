@@ -68,7 +68,7 @@ function ImageRow({
       <img
         src={image.url}
         alt={image.altFr ?? ''}
-        className="aspect-[4/5] w-28 shrink-0 bg-ivory object-cover"
+        className="aspect-4/5 w-28 shrink-0 bg-ivory object-cover"
         loading="lazy"
       />
       <form onSubmit={save} className="grid flex-1 gap-3 sm:grid-cols-2">

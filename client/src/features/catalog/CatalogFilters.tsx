@@ -63,7 +63,7 @@ export function CatalogFilters({ brands }: { brands: Brand[] }) {
       </div>
 
       <fieldset>
-        <legend className="mb-1 text-xs font-medium tracking-wider text-muted uppercase">
+        <legend className="mb-1 text-sm font-medium text-charcoal">
           {t('catalog', 'price')} (DA)
         </legend>
         <div className="grid grid-cols-2 gap-2">
