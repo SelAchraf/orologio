@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { productMessage, whatsappUrl } from './whatsapp';
+import { cartMessage, productMessage, whatsappUrl } from './whatsapp';
 import { normalizeAlgerianPhone } from './phone';
 
 describe('whatsapp helpers', () => {
@@ -29,6 +29,49 @@ describe('whatsapp helpers', () => {
       }),
     ).toBe(
       'Bonjour\n\nProduit: Montre\nQuantité: 2\nPrix: 45 000 DA\nLien: https://example.test/fr/product/montre',
+    );
+  });
+
+  it('composes a cart message with one block per line and the subtotal', () => {
+    expect(
+      cartMessage({
+        labels: {
+          greeting: 'Bonjour',
+          subtotal: 'Sous-total',
+          deliveryNote: 'Livraison à confirmer.',
+        },
+        lines: [
+          {
+            productName: 'Montre A',
+            variantName: 'Noir',
+            sku: 'A-NOIR',
+            quantity: 2,
+            lineTotal: '90 000 DA',
+            url: 'https://example.test/fr/product/a',
+          },
+          {
+            productName: 'Montre B',
+            variantName: null,
+            sku: 'B-1',
+            quantity: 1,
+            lineTotal: '30 000 DA',
+            url: 'https://example.test/fr/product/b',
+          },
+        ],
+        subtotal: '120 000 DA',
+      }),
+    ).toBe(
+      [
+        'Bonjour',
+        '',
+        '2 × Montre A — Noir (A-NOIR) — 90 000 DA',
+        'https://example.test/fr/product/a',
+        '1 × Montre B (B-1) — 30 000 DA',
+        'https://example.test/fr/product/b',
+        '',
+        'Sous-total: 120 000 DA',
+        'Livraison à confirmer.',
+      ].join('\n'),
     );
   });
 });

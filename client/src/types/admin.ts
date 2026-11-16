@@ -1,3 +1,4 @@
+import type { Brand, Category, Gender, ProductImage, Variant } from './catalog';
 import type { DeliveryType } from './order';
 
 export type OrderStatus =
@@ -198,4 +199,114 @@ export interface AdminProductRow {
     stockQuantity: number;
     isActive: boolean;
   }[];
+}
+
+// Catalog management
+export interface AdminCategory {
+  id: string;
+  slug: string;
+  nameAr: string;
+  nameFr: string;
+  descriptionAr: string | null;
+  descriptionFr: string | null;
+  imageUrl: string | null;
+  sortOrder: number;
+  isActive: boolean;
+  updatedAt: string;
+  _count: { products: number };
+}
+
+export interface AdminBrand {
+  id: string;
+  slug: string;
+  name: string;
+  isActive: boolean;
+  updatedAt: string;
+  _count: { products: number };
+}
+
+/** Full admin product: every variant (active or not) and the publication state. */
+export interface AdminProduct {
+  id: string;
+  slug: string;
+  nameAr: string;
+  nameFr: string;
+  descriptionAr: string;
+  descriptionFr: string;
+  gender: Gender;
+  isPublished: boolean;
+  isFeatured: boolean;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  brand: Brand | null;
+  categories: Pick<Category, 'id' | 'slug' | 'nameAr' | 'nameFr'>[];
+  images: ProductImage[];
+  variants: Variant[];
+}
+
+export interface ProductInput {
+  nameAr: string;
+  nameFr: string;
+  slug?: string;
+  descriptionAr: string;
+  descriptionFr: string;
+  gender: Gender;
+  brandId: string | null;
+  categoryIds: string[];
+  isFeatured: boolean;
+}
+
+export interface VariantInput {
+  sku: string;
+  nameAr: string;
+  nameFr: string;
+  price: string;
+  isDefault: boolean;
+  isActive: boolean;
+  sortOrder: number;
+}
+
+export interface ProductListQuery {
+  page?: number;
+  search?: string;
+  isPublished?: 'true' | 'false';
+  categoryId?: string;
+  brandId?: string;
+}
+
+export interface StockRow {
+  id: string;
+  sku: string;
+  nameAr: string;
+  nameFr: string;
+  price: string;
+  stockQuantity: number;
+  isActive: boolean;
+  updatedAt: string;
+  product: { id: string; slug: string; nameAr: string; nameFr: string; isPublished: boolean };
+}
+
+export interface StockMovement {
+  id: string;
+  variantId: string;
+  orderId: string | null;
+  type: StockMovementRow['type'];
+  quantity: number;
+  note: string | null;
+  createdAt: string;
+  createdBy: UserRef | null;
+  variant: {
+    sku: string;
+    nameFr: string;
+    nameAr: string;
+    product: { id: string; nameFr: string; nameAr: string };
+  };
+}
+
+export interface InventoryQuery {
+  page?: number;
+  search?: string;
+  lowStock?: 'true';
+  productId?: string;
 }

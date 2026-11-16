@@ -268,7 +268,7 @@ Implemented so far (2026-11-15): public `GET /categories`, `GET /brands`, `GET /
 
 ## 8. WhatsApp integration boundary
 
-Use a `wa.me` link with a URL-encoded prefilled message for the initial implementation. The message can include product name, quantity, displayed price, and public product URL. The customer must send it.
+Use a `wa.me` link with a URL-encoded prefilled message for the initial implementation. The message can include product name, quantity, displayed price, and public product URL. The customer must send it. The same mechanism serves the cart page, where the message lists every line and the cart subtotal (D-024).
 
 A click or prefilled message does not prove an order was placed. If staff enters a WhatsApp order into the admin system, create an Order with `source = WHATSAPP` and follow the same stock and status rules.
 

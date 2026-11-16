@@ -17,3 +17,6 @@ export function formatPrice(amount: string | number, locale: Locale): string {
 export function plural(count: number, singular: string, pluralForm: string) {
   return count === 1 ? singular : pluralForm;
 }
+
+/** DZD amount as the API accepts it: up to 10 digits and at most 2 decimals. */
+export const MONEY_PATTERN = /^\d{1,10}(?:\.\d{1,2})?$/;

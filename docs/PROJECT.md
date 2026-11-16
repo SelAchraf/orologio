@@ -76,7 +76,7 @@ Show a final summary with products, quantities, subtotal, delivery fee, and tota
 ### 4.6 WhatsApp ordering
 
 - Product-level WhatsApp action.
-- Cart-level WhatsApp action if approved in implementation scope.
+- Cart-level WhatsApp action (approved 2026-11-16, D-024).
 - Prefill a message containing relevant product/order details and a link where available.
 - Use a configurable store WhatsApp number.
 - Clearly tell the customer that they must send the message in WhatsApp.

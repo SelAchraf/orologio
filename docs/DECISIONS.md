@@ -170,6 +170,27 @@ Record accepted decisions here. Add new decisions with date, context, decision, 
   - The product-level WhatsApp action is a `wa.me` link with a localized prefilled message; it is rendered only when the store WhatsApp number exists in settings.
 - Consequences: Overselling is prevented at confirmation (Phase 5), not at submission; staff may see pending orders exceeding stock if demand spikes. A customer who clears session storage loses the on-page order details but keeps the reference. Cart-level WhatsApp ordering remains unapproved.
 
+## D-024 — Cart-level WhatsApp ordering
+
+- Date: 2026-11-16
+- Status: Accepted
+- Context: PROJECT §4.6 listed a cart-level WhatsApp action "if approved"; D-023 left it unapproved. The owner approved it on 2026-11-16.
+- Decision: The cart page offers an "order on WhatsApp" action next to the COD checkout button. It is a `wa.me` link with a localized prefilled message listing every cart line (quantity, product, version, SKU, line amount, product URL) and the cart subtotal, and asking the store to confirm availability and the delivery fee. It follows the product-level rules: rendered only when the store WhatsApp number exists in settings, hidden while the cart contains an unavailable line or is being revalidated, and the customer is told the message must be sent. The link does not create an order and does not empty the cart; staff record the order in the admin (D-020), where it is re-priced from the database.
+- Consequences: Amounts in the message are the cart's display values after server revalidation, never a final total (no delivery fee is quoted). No server change. Supersedes the last sentence of D-023's consequences.
+
+## D-025 — Admin catalog screens, homepage copy, and image credentials
+
+- Date: 2026-11-16
+- Status: Accepted
+- Context: PROJECT §5.3 requires catalog management but Phase 6 shipped without those screens. The owner was asked on 2026-11-16 about scope, homepage editing, and the missing Cloudinary credentials.
+- Decision:
+  - Build the full admin catalog UI over the existing Phase 2 APIs: products (create, edit, publish/unpublish, feature, delete), variants, images, categories, brands, and inventory adjustments with the movement ledger.
+  - Variant stock is set once at creation and afterwards changed only through inventory adjustments, so every change is recorded; the product form links to the inventory screen instead of exposing a stock field.
+  - New products are created as drafts with one variant; images, further variants, and publication happen on the edit screen.
+  - Homepage copy stays in the FR/AR dictionaries; no homepage content management is built.
+  - Cloudinary credentials are supplied by the owner before launch. Until then the image form reports that uploads are not configured (the API answers 503); a real upload smoke test stays on the Phase 7 checklist.
+- Consequences: No new API or schema. The catalog cannot receive product photos until the credentials exist, so real catalog entry with images is blocked on the owner, not on development.
+
 ## Decision template
 
 ### D-XXX — Short title

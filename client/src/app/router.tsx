@@ -23,12 +23,18 @@ import { ApiError } from '@/services/api';
 import { adminPaths } from '@/lib/paths';
 import {
   adminMe,
+  fetchAdminBrands,
+  fetchAdminCategories,
   fetchAdminDeliveryRates,
   fetchAdminOrder,
   fetchAdminOrders,
   fetchAdminPages,
+  fetchAdminProduct,
+  fetchAdminProducts,
   fetchAdminSettings,
   fetchDashboard,
+  fetchInventory,
+  fetchStockMovements,
 } from '@/services/admin';
 import { AdminLayout, type AdminLayoutData } from '@/features/admin/AdminLayout';
 import { AdminLoginPage } from '@/pages/admin/AdminLoginPage';
@@ -39,6 +45,14 @@ import { AdminNewOrderPage, type AdminNewOrderData } from '@/pages/admin/AdminNe
 import { AdminDeliveryPage, type AdminDeliveryData } from '@/pages/admin/AdminDeliveryPage';
 import { AdminSettingsPage, type AdminSettingsData } from '@/pages/admin/AdminSettingsPage';
 import { AdminPagesPage, type AdminPagesData } from '@/pages/admin/AdminPagesPage';
+import { AdminProductsPage, type AdminProductsData } from '@/pages/admin/AdminProductsPage';
+import {
+  AdminProductEditPage,
+  type AdminProductEditData,
+} from '@/pages/admin/AdminProductEditPage';
+import { AdminCategoriesPage, type AdminCategoriesData } from '@/pages/admin/AdminCategoriesPage';
+import { AdminBrandsPage, type AdminBrandsData } from '@/pages/admin/AdminBrandsPage';
+import { AdminInventoryPage, type AdminInventoryData } from '@/pages/admin/AdminInventoryPage';
 import type { OrderSource, OrderStatus } from '@/types/admin';
 import { queryFromSearchParams } from '@/features/catalog/query';
 
@@ -140,6 +154,49 @@ async function adminOrdersLoader({ request }: LoaderFunctionArgs): Promise<Admin
   );
 }
 
+async function adminProductsLoader({ request }: LoaderFunctionArgs): Promise<AdminProductsData> {
+  const p = new URL(request.url).searchParams;
+  const published = p.get('isPublished');
+  return fetchAdminProducts(
+    {
+      page: Number(p.get('page') ?? 1) || 1,
+      search: p.get('search')?.trim() || undefined,
+      isPublished: published === 'true' || published === 'false' ? published : undefined,
+    },
+    request.signal,
+  );
+}
+
+/** Serves both the "new" route (no id) and the edit route. */
+async function adminProductLoader({
+  params,
+  request,
+}: LoaderFunctionArgs): Promise<AdminProductEditData> {
+  const [product, categories, brands] = await Promise.all([
+    params.id ? fetchAdminProduct(params.id, request.signal) : null,
+    fetchAdminCategories(request.signal),
+    fetchAdminBrands(request.signal),
+  ]);
+  return { product, categories, brands };
+}
+
+async function adminInventoryLoader({ request }: LoaderFunctionArgs): Promise<AdminInventoryData> {
+  const p = new URL(request.url).searchParams;
+  const [stock, movements] = await Promise.all([
+    fetchInventory(
+      {
+        page: Number(p.get('page') ?? 1) || 1,
+        search: p.get('search')?.trim() || undefined,
+        lowStock: p.get('lowStock') === 'true' ? 'true' : undefined,
+        productId: p.get('productId') || undefined,
+      },
+      request.signal,
+    ),
+    fetchStockMovements(request.signal),
+  ]);
+  return { ...stock, movements };
+}
+
 const adminRoutes = [
   { path: 'admin/login', element: <AdminLoginPage /> },
   {
@@ -168,6 +225,24 @@ const adminRoutes = [
           order: await fetchAdminOrder(params.id ?? '', request.signal),
         }),
       },
+      { path: 'products', element: <AdminProductsPage />, loader: adminProductsLoader },
+      { path: 'products/new', element: <AdminProductEditPage />, loader: adminProductLoader },
+      { path: 'products/:id', element: <AdminProductEditPage />, loader: adminProductLoader },
+      {
+        path: 'categories',
+        element: <AdminCategoriesPage />,
+        loader: async ({ request }: LoaderFunctionArgs): Promise<AdminCategoriesData> => ({
+          categories: await fetchAdminCategories(request.signal),
+        }),
+      },
+      {
+        path: 'brands',
+        element: <AdminBrandsPage />,
+        loader: async ({ request }: LoaderFunctionArgs): Promise<AdminBrandsData> => ({
+          brands: await fetchAdminBrands(request.signal),
+        }),
+      },
+      { path: 'inventory', element: <AdminInventoryPage />, loader: adminInventoryLoader },
       {
         path: 'delivery',
         element: <AdminDeliveryPage />,

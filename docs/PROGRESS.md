@@ -3,9 +3,9 @@
 ## Current status
 
 - Project stage: Requirements confirmed; setup in progress.
-- Implementation status: Backend APIs complete for catalog, orders, delivery, settings, pages, and dashboard; public storefront with cart and COD checkout; admin UI for sign-in, dashboard, orders, WhatsApp order entry, delivery fees, store settings, and pages. Admin catalog screens not built (no task yet).
-- Current phase: Phase 6 implemented; Phase 7 — Quality and launch is next (or admin catalog screens if approved).
-- Last updated: 2026-11-15.
+- Implementation status: Backend APIs complete for catalog, orders, delivery, settings, pages, and dashboard; public storefront with cart, COD checkout, and product- and cart-level WhatsApp ordering; admin UI for sign-in, dashboard, orders, WhatsApp order entry, catalog (products, variants, images, categories, brands, inventory), delivery fees, store settings, and pages.
+- Current phase: Phases 0–6 implemented; Phase 7 — Quality and launch is next.
+- Last updated: 2026-11-16.
 
 ## Confirmed
 
@@ -26,7 +26,7 @@
 - Toolchain: Node.js 20.20.x, pnpm 12, TypeScript in client and server, pnpm workspace (D-014).
 - ORM: Prisma 7 with the pg driver adapter (D-004 now implemented).
 - Admin auth: PostgreSQL-backed sessions, HTTP-only strict cookie, Argon2id, Origin CSRF check, login rate limit (D-013).
-- Images: Cloudinary via server-side validated upload (D-012); credentials still to be supplied by the owner.
+- Images: Cloudinary via server-side validated upload (D-012); credentials set locally and a real upload confirmed by the owner on 2026-11-16.
 
 - Checkout: guest only at launch, accounts possible later (D-015).
 - Products: variants with own SKU, price, and stock; many-to-many categories; brand and gender attributes (D-016, D-017).
@@ -35,13 +35,16 @@
 - WhatsApp orders are recorded by staff in the admin dashboard (D-020).
 - WhatsApp number, contact details, and policy texts are entered via admin settings before launch (D-021).
 
+- Cart-level WhatsApp ordering (D-024).
+- Full admin catalog screens; homepage copy stays in the dictionaries; Cloudinary credentials supplied before launch (D-025).
+
 ## Proposed, not yet confirmed
 
-- Cart-level WhatsApp ordering.
+- Nothing pending.
 
 ## Outstanding inputs (owner supplies before launch, not blocking development)
 
-0. Cloudinary account credentials (needed before product images can be uploaded).
+0. ~~Cloudinary account credentials~~ — supplied 2026-11-16 in `server/.env`; the owner reported a successful real image upload from the admin. The same three values must be set in the production environment.
    0b. OROLOGIO logo file (SVG/PNG) — a text wordmark is used until supplied.
    0c. Review of homepage copy and all FR/AR interface strings.
 1. Real category list and product data (names, brands, variants, prices, images).
@@ -49,7 +52,6 @@
 3. Official WhatsApp number and public contact details.
 4. Approved shipping, returns, privacy, and terms texts in Arabic and French.
 5. Hosting provider.
-6. Whether cart-level WhatsApp ordering is wanted.
 
 ## Work log
 
@@ -172,6 +174,16 @@
 - Verified: `pnpm check` and `pnpm build` pass; smoke test through the proxy: unauthenticated dashboard 401, login, dashboard, filtered order list, pages list, admin shell routes served. A settings `PUT` from a Vite instance on a different port was refused with 403 by the Origin check, as designed.
 - Not done / caveats: no browser verification of the admin screens (forms, RTL, mobile menu); no admin catalog management UI (new TODO in Phase 6, needs go-ahead); homepage content management judged not required for now; order rows cannot be edited beyond status and internal note.
 
+### 2026-11-16 — Cart-level WhatsApp ordering and admin catalog screens
+
+- Owner decisions recorded as D-024 (cart WhatsApp approved) and D-025 (full catalog screens; homepage copy stays in code; Cloudinary credentials before launch).
+- Cart WhatsApp: `cartMessage` in `lib/whatsapp.ts`, action and hint on `pages/CartPage.tsx`, new `whatsapp.subtotal`, `whatsapp.deliveryNote`, and `cart.whatsappHint` strings.
+- Admin catalog (client only, no API or schema change): `pages/admin/AdminProductsPage.tsx`, `AdminProductEditPage.tsx` (new and edit), `AdminCategoriesPage.tsx`, `AdminBrandsPage.tsx`, `AdminInventoryPage.tsx`; `features/admin/catalog/` (`VariantsEditor`, `ImagesEditor`, `VariantFields`, `form.ts`); `features/admin/useAction.ts` (busy flag + message chosen from the HTTP status: 409 conflict, 503 not configured); catalog functions in `services/admin.ts`, types in `types/admin.ts`; routes `/admin/products`, `/admin/products/new`, `/admin/products/:id`, `/admin/categories`, `/admin/brands`, `/admin/inventory`; four sidebar entries; `adminCatalog` dictionary section in FR and AR. `MONEY_PATTERN` moved to `lib/format.ts` and shared with the delivery screen.
+- Tests: client 5 files / 16 tests (new: cart message, variant form parsing). `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` pass.
+- Browser verification (first one in this project): headless Chrome 1280 px and 390 px against the local API with a temporary admin, removed afterwards. Verified: sign-in, category create/edit/delete (delete refused while it has products), brand create/duplicate conflict/delete, product create with client-side price validation, add variant, duplicate SKU conflict, set default, edit variant, publish, stock adjustment (5 + 3 = 8) with the movement listed, product list, product delete, Arabic admin in RTL without horizontal overflow, and the cart WhatsApp link (number and message). Image upload reached the server and showed the "not configured" message (503), as expected without credentials.
+- Known issue (pre-existing, server untouched): `pnpm test` in `server/` is intermittently red — 1 run in 3 here — because test files run in parallel against one database; `pages.test.ts` and `settings.test.ts` both write the FAQ page, and an order-list test also failed once. All 67 tests pass when the run is not hit by the race.
+- Not done / caveats: no successful image upload verified (needs Cloudinary credentials); real-device QA is still Phase 7; deletions use the browser's native confirm dialog; the new strings need the same owner review as the rest of the FR/AR copy.
+
 ## Next action
 
-Owner decisions: approve the admin catalog management screens task and cart-level WhatsApp. Then Phase 7 (responsive/RTL/accessibility QA in real browsers, security review, SEO, production configuration). Before that, review Phases 3–6 in a browser: storefront at http://localhost:5173/fr, admin at http://localhost:5173/fr/admin (dev admin `admin@orologio.local`).
+Phase 7: responsive/RTL/accessibility QA on real devices, security review, SEO, production configuration. Owner: enter categories, brands, and products at http://localhost:5173/fr/admin (dev admin `admin@orologio.local`). Recommended first engineering step: make the server tests deterministic (serial files or per-file data isolation).

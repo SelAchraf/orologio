@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useLoaderData, useRevalidator } from 'react-router';
 import { pick, useLocale, useT } from '@/lib/i18n';
+import { MONEY_PATTERN } from '@/lib/format';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { deleteDeliveryRate, upsertDeliveryRate } from '@/services/admin';
 import type { AdminWilaya } from '@/types/admin';
@@ -11,8 +12,6 @@ import { Notice } from '@/components/admin/Notice';
 export interface AdminDeliveryData {
   wilayas: AdminWilaya[];
 }
-
-const MONEY = /^\d{1,10}(?:\.\d{1,2})?$/;
 
 function RateRow({ wilaya, onChanged }: { wilaya: AdminWilaya; onChanged: () => void }) {
   const { locale } = useLocale();
@@ -26,7 +25,7 @@ function RateRow({ wilaya, onChanged }: { wilaya: AdminWilaya; onChanged: () => 
     const form = new FormData(e.currentTarget);
     const homeFee = String(form.get('homeFee') ?? '').trim();
     const stopDesk = String(form.get('stopDeskFee') ?? '').trim();
-    if (!MONEY.test(homeFee) || (stopDesk && !MONEY.test(stopDesk))) {
+    if (!MONEY_PATTERN.test(homeFee) || (stopDesk && !MONEY_PATTERN.test(stopDesk))) {
       setMsg({ kind: 'error', text: t('adminDelivery', 'rowError') });
       return;
     }

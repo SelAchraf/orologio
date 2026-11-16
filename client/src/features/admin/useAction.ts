@@ -1,0 +1,41 @@
+import { useCallback, useState } from 'react';
+import { ApiError } from '@/services/api';
+
+export type ActionMessage = { kind: 'success' | 'error'; text: string } | null;
+
+interface ActionText {
+  success?: string;
+  error: string;
+  /** Shown instead of `error` on HTTP 409 (duplicate value, still referenced, …). */
+  conflict?: string;
+  /** Shown instead of `error` on HTTP 503 (feature not configured on the server). */
+  unavailable?: string;
+}
+
+/** Busy flag and result message for one admin mutation; picks the message from the HTTP status. */
+export function useAction() {
+  const [msg, setMsg] = useState<ActionMessage>(null);
+  const [busy, setBusy] = useState(false);
+
+  const run = useCallback(async (action: () => Promise<unknown>, text: ActionText) => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      await action();
+      if (text.success) setMsg({ kind: 'success', text: text.success });
+      return true;
+    } catch (err) {
+      const status = err instanceof ApiError ? err.status : 0;
+      setMsg({
+        kind: 'error',
+        text:
+          (status === 409 && text.conflict) || (status === 503 && text.unavailable) || text.error,
+      });
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  return { msg, setMsg, busy, run };
+}

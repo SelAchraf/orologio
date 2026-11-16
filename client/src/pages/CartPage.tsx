@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import { Link } from 'react-router';
-import { useLocale, useT } from '@/lib/i18n';
+import { ArrowLeft, MessageCircle } from 'lucide-react';
+import { Link, useRouteLoaderData } from 'react-router';
+import { pick, useLocale, useT } from '@/lib/i18n';
 import { formatPrice } from '@/lib/format';
 import { paths } from '@/lib/paths';
+import { cartMessage, whatsappUrl } from '@/lib/whatsapp';
+import type { LayoutData } from '@/components/layout/SiteLayout';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useCart } from '@/features/cart/useCart';
 import { cartSubtotal, hasBlockingIssue } from '@/features/cart/cart';
@@ -43,6 +45,31 @@ export function CartPage() {
 
   const subtotal = useMemo(() => cartSubtotal(items), [items]);
   const blocked = hasBlockingIssue(items);
+
+  // Cart-level WhatsApp order (PROJECT §4.6, D-024): shown only when the store number is configured.
+  const layout = useRouteLoaderData('layout') as LayoutData | undefined;
+  const whatsappNumber = layout?.settings?.whatsappNumber ?? null;
+  const whatsappHref = whatsappNumber
+    ? whatsappUrl(
+        whatsappNumber,
+        cartMessage({
+          labels: {
+            greeting: t('whatsapp', 'greeting'),
+            subtotal: t('whatsapp', 'subtotal'),
+            deliveryNote: t('whatsapp', 'deliveryNote'),
+          },
+          lines: items.map((item) => ({
+            productName: pick(item, 'productName', locale),
+            variantName: pick(item, 'variantName', locale) || null,
+            sku: item.sku,
+            quantity: item.quantity,
+            lineTotal: formatPrice(Number(item.price) * item.quantity, locale),
+            url: `${window.location.origin}${paths.product(locale, item.slug)}`,
+          })),
+          subtotal: formatPrice(subtotal, locale),
+        }),
+      )
+    : null;
 
   return (
     <Container className="py-10 sm:py-14">
@@ -106,9 +133,25 @@ export function CartPage() {
               {blocked ? (
                 <p className="mt-6 text-sm text-warning">{t('checkout', 'fixCart')}</p>
               ) : (
-                <ButtonLink to={paths.checkout(locale)} className="mt-6 w-full">
-                  {t('cart', 'checkout')}
-                </ButtonLink>
+                <>
+                  <ButtonLink to={paths.checkout(locale)} className="mt-6 w-full">
+                    {t('cart', 'checkout')}
+                  </ButtonLink>
+                  {whatsappHref && !revalidating && (
+                    <>
+                      <a
+                        href={whatsappHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 inline-flex w-full items-center justify-center gap-2 border border-success px-6 py-3 text-sm font-medium tracking-wide text-success hover:bg-success hover:text-ivory"
+                      >
+                        <MessageCircle className="size-4" aria-hidden="true" />
+                        {t('product', 'orderWhatsapp')}
+                      </a>
+                      <p className="mt-3 text-xs text-muted">{t('cart', 'whatsappHint')}</p>
+                    </>
+                  )}
+                </>
               )}
             </div>
           </aside>

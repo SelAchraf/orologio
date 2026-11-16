@@ -2,23 +2,38 @@ import { api } from './api';
 import type { PageMeta } from '@/types/catalog';
 import type { DeliveryType } from '@/types/order';
 import type {
+  AdminBrand,
+  AdminCategory,
   AdminDeliveryRate,
   AdminOrder,
   AdminOrderRow,
   AdminPage,
+  AdminProduct,
   AdminProductRow,
   AdminSettings,
   AdminUser,
   AdminWilaya,
   DashboardSummary,
+  InventoryQuery,
   OrderListQuery,
   OrderStatus,
   PageKey,
+  ProductInput,
+  ProductListQuery,
+  StockMovement,
+  StockRow,
+  VariantInput,
 } from '@/types/admin';
 
 const A = '/v1/admin';
 /** Cookie-authenticated requests; credentials matter only when the API is on another origin. */
 const opts = { withCredentials: true } as const;
+
+const id = encodeURIComponent;
+/** Drops empty filters so the API's strict query validation is not handed blank strings. */
+function clean(query: object) {
+  return Object.fromEntries(Object.entries(query).filter(([, v]) => v !== undefined && v !== ''));
+}
 
 // Auth
 export async function adminLogin(email: string, password: string): Promise<AdminUser> {
@@ -48,12 +63,9 @@ export async function fetchAdminOrders(
   query: OrderListQuery,
   signal?: AbortSignal,
 ): Promise<{ orders: AdminOrderRow[]; meta: PageMeta }> {
-  const params = Object.fromEntries(
-    Object.entries(query).filter(([, v]) => v !== undefined && v !== ''),
-  );
   const { data } = await api.get<{ orders: AdminOrderRow[]; meta: PageMeta }>(`${A}/orders`, {
     ...opts,
-    params,
+    params: clean(query),
     signal,
   });
   return data;
@@ -146,4 +158,223 @@ export async function upsertAdminPage(
 ): Promise<AdminPage> {
   const { data } = await api.put<{ page: AdminPage }>(`${A}/pages/${key}`, input, opts);
   return data.page;
+}
+
+// Catalog: products
+export async function fetchAdminProducts(
+  query: ProductListQuery,
+  signal?: AbortSignal,
+): Promise<{ products: AdminProduct[]; meta: PageMeta }> {
+  const { data } = await api.get<{ products: AdminProduct[]; meta: PageMeta }>(`${A}/products`, {
+    ...opts,
+    params: clean(query),
+    signal,
+  });
+  return data;
+}
+export async function fetchAdminProduct(
+  productId: string,
+  signal?: AbortSignal,
+): Promise<AdminProduct> {
+  const { data } = await api.get<{ product: AdminProduct }>(`${A}/products/${id(productId)}`, {
+    ...opts,
+    signal,
+  });
+  return data.product;
+}
+export async function createProduct(
+  input: ProductInput & { variants: (VariantInput & { stockQuantity: number })[] },
+): Promise<AdminProduct> {
+  const { data } = await api.post<{ product: AdminProduct }>(`${A}/products`, input, opts);
+  return data.product;
+}
+export async function updateProduct(
+  productId: string,
+  input: Partial<ProductInput & { isPublished: boolean }>,
+): Promise<AdminProduct> {
+  const { data } = await api.patch<{ product: AdminProduct }>(
+    `${A}/products/${id(productId)}`,
+    input,
+    opts,
+  );
+  return data.product;
+}
+export async function deleteProduct(productId: string): Promise<void> {
+  await api.delete(`${A}/products/${id(productId)}`, opts);
+}
+
+// Catalog: variants (stock changes go through inventory adjustments)
+export async function addVariant(
+  productId: string,
+  input: VariantInput & { stockQuantity: number },
+): Promise<AdminProduct> {
+  const { data } = await api.post<{ product: AdminProduct }>(
+    `${A}/products/${id(productId)}/variants`,
+    input,
+    opts,
+  );
+  return data.product;
+}
+export async function updateVariant(
+  productId: string,
+  variantId: string,
+  input: Partial<VariantInput>,
+): Promise<AdminProduct> {
+  const { data } = await api.patch<{ product: AdminProduct }>(
+    `${A}/products/${id(productId)}/variants/${id(variantId)}`,
+    input,
+    opts,
+  );
+  return data.product;
+}
+export async function deleteVariant(productId: string, variantId: string): Promise<AdminProduct> {
+  const { data } = await api.delete<{ product: AdminProduct }>(
+    `${A}/products/${id(productId)}/variants/${id(variantId)}`,
+    opts,
+  );
+  return data.product;
+}
+
+// Catalog: images
+export async function uploadProductImage(
+  productId: string,
+  file: File,
+  alt: { altFr?: string; altAr?: string },
+): Promise<AdminProduct> {
+  const form = new FormData();
+  form.append('image', file);
+  if (alt.altFr) form.append('altFr', alt.altFr);
+  if (alt.altAr) form.append('altAr', alt.altAr);
+  const { data } = await api.post<{ product: AdminProduct }>(
+    `${A}/products/${id(productId)}/images`,
+    form,
+    { ...opts, timeout: 60_000 },
+  );
+  return data.product;
+}
+export async function updateProductImage(
+  productId: string,
+  imageId: string,
+  input: { altFr: string | null; altAr: string | null },
+): Promise<AdminProduct> {
+  const { data } = await api.patch<{ product: AdminProduct }>(
+    `${A}/products/${id(productId)}/images/${id(imageId)}`,
+    input,
+    opts,
+  );
+  return data.product;
+}
+export async function reorderProductImages(
+  productId: string,
+  imageIds: string[],
+): Promise<AdminProduct> {
+  const { data } = await api.post<{ product: AdminProduct }>(
+    `${A}/products/${id(productId)}/images/reorder`,
+    { imageIds },
+    opts,
+  );
+  return data.product;
+}
+export async function deleteProductImage(
+  productId: string,
+  imageId: string,
+): Promise<AdminProduct> {
+  const { data } = await api.delete<{ product: AdminProduct }>(
+    `${A}/products/${id(productId)}/images/${id(imageId)}`,
+    opts,
+  );
+  return data.product;
+}
+
+// Catalog: categories and brands
+export interface CategoryInput {
+  nameAr: string;
+  nameFr: string;
+  slug?: string;
+  /** null clears the description on update; omit it on create. */
+  descriptionAr?: string | null;
+  descriptionFr?: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+export async function fetchAdminCategories(signal?: AbortSignal): Promise<AdminCategory[]> {
+  const { data } = await api.get<{ categories: AdminCategory[] }>(`${A}/categories`, {
+    ...opts,
+    signal,
+  });
+  return data.categories;
+}
+export async function createCategory(input: CategoryInput): Promise<AdminCategory> {
+  const { data } = await api.post<{ category: AdminCategory }>(`${A}/categories`, input, opts);
+  return data.category;
+}
+export async function updateCategory(
+  categoryId: string,
+  input: Partial<CategoryInput>,
+): Promise<AdminCategory> {
+  const { data } = await api.patch<{ category: AdminCategory }>(
+    `${A}/categories/${id(categoryId)}`,
+    input,
+    opts,
+  );
+  return data.category;
+}
+export async function deleteCategory(categoryId: string): Promise<void> {
+  await api.delete(`${A}/categories/${id(categoryId)}`, opts);
+}
+
+export interface BrandInput {
+  name: string;
+  slug?: string;
+  isActive: boolean;
+}
+export async function fetchAdminBrands(signal?: AbortSignal): Promise<AdminBrand[]> {
+  const { data } = await api.get<{ brands: AdminBrand[] }>(`${A}/brands`, { ...opts, signal });
+  return data.brands;
+}
+export async function createBrand(input: BrandInput): Promise<AdminBrand> {
+  const { data } = await api.post<{ brand: AdminBrand }>(`${A}/brands`, input, opts);
+  return data.brand;
+}
+export async function updateBrand(
+  brandId: string,
+  input: Partial<BrandInput>,
+): Promise<AdminBrand> {
+  const { data } = await api.patch<{ brand: AdminBrand }>(
+    `${A}/brands/${id(brandId)}`,
+    input,
+    opts,
+  );
+  return data.brand;
+}
+export async function deleteBrand(brandId: string): Promise<void> {
+  await api.delete(`${A}/brands/${id(brandId)}`, opts);
+}
+
+// Inventory
+export async function fetchInventory(
+  query: InventoryQuery,
+  signal?: AbortSignal,
+): Promise<{ variants: StockRow[]; meta: PageMeta }> {
+  const { data } = await api.get<{ variants: StockRow[]; meta: PageMeta }>(`${A}/inventory`, {
+    ...opts,
+    params: clean(query),
+    signal,
+  });
+  return data;
+}
+export async function fetchStockMovements(signal?: AbortSignal): Promise<StockMovement[]> {
+  const { data } = await api.get<{ movements: StockMovement[] }>(`${A}/inventory/movements`, {
+    ...opts,
+    params: { pageSize: 15 },
+    signal,
+  });
+  return data.movements;
+}
+export async function adjustStock(input: {
+  variantId: string;
+  quantity: number;
+  note?: string;
+}): Promise<void> {
+  await api.post(`${A}/inventory/adjustments`, input, opts);
 }
