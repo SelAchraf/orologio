@@ -23,6 +23,7 @@ export const adminPaths = {
   product: (l: Locale, id: string) => `/${l}/admin/products/${id}`,
   categories: (l: Locale) => `/${l}/admin/categories`,
   brands: (l: Locale) => `/${l}/admin/brands`,
+  attributes: (l: Locale) => `/${l}/admin/attributes`,
   inventory: (l: Locale) => `/${l}/admin/inventory`,
   delivery: (l: Locale) => `/${l}/admin/delivery`,
   settings: (l: Locale) => `/${l}/admin/settings`,

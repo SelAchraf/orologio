@@ -26,6 +26,7 @@ const product: Product = {
   publishedAt: null,
   brand: null,
   categories: [],
+  attributeValues: [],
   images: [{ id: 'i', url: 'https://img.test/1.jpg', altAr: null, altFr: null, sortOrder: 0 }],
   variants: [variant],
   priceFrom: '12000.5',

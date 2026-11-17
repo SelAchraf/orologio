@@ -1,4 +1,12 @@
-import type { Brand, Category, Gender, ProductImage, Variant } from './catalog';
+import type {
+  AttributeRef,
+  AttributeValueRef,
+  Brand,
+  Category,
+  Gender,
+  ProductImage,
+  Variant,
+} from './catalog';
 import type { DeliveryType } from './order';
 
 export type OrderStatus =
@@ -216,6 +224,13 @@ export interface AdminCategory {
   _count: { products: number };
 }
 
+/** Attribute with every value and how many products use each value (D-027). */
+export interface AdminAttribute extends AttributeRef {
+  allowMultiple: boolean;
+  updatedAt: string;
+  values: (AttributeValueRef & { _count: { products: number } })[];
+}
+
 export interface AdminBrand {
   id: string;
   slug: string;
@@ -242,6 +257,7 @@ export interface AdminProduct {
   updatedAt: string;
   brand: Brand | null;
   categories: Pick<Category, 'id' | 'slug' | 'nameAr' | 'nameFr'>[];
+  attributeValues: (AttributeValueRef & { attribute: AttributeRef })[];
   images: ProductImage[];
   variants: Variant[];
 }
@@ -252,9 +268,11 @@ export interface ProductInput {
   slug?: string;
   descriptionAr: string;
   descriptionFr: string;
-  gender: Gender;
+  /** Legacy column; the admin form sets Gender through `attributeValueIds` instead (D-027). */
+  gender?: Gender;
   brandId: string | null;
   categoryIds: string[];
+  attributeValueIds: string[];
   isFeatured: boolean;
 }
 

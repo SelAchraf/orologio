@@ -2,6 +2,7 @@ import { api } from './api';
 import type { PageMeta } from '@/types/catalog';
 import type { DeliveryType } from '@/types/order';
 import type {
+  AdminAttribute,
   AdminBrand,
   AdminCategory,
   AdminDeliveryRate,
@@ -321,6 +322,89 @@ export async function updateCategory(
 }
 export async function deleteCategory(categoryId: string): Promise<void> {
   await api.delete(`${A}/categories/${id(categoryId)}`, opts);
+}
+export async function uploadCategoryImage(categoryId: string, file: File): Promise<AdminCategory> {
+  const form = new FormData();
+  form.append('image', file);
+  const { data } = await api.put<{ category: AdminCategory }>(
+    `${A}/categories/${id(categoryId)}/image`,
+    form,
+    { ...opts, timeout: 60_000 },
+  );
+  return data.category;
+}
+export async function removeCategoryImage(categoryId: string): Promise<AdminCategory> {
+  const { data } = await api.delete<{ category: AdminCategory }>(
+    `${A}/categories/${id(categoryId)}/image`,
+    opts,
+  );
+  return data.category;
+}
+
+// Catalog: attributes (D-027)
+export interface AttributeInput {
+  name: string;
+  nameAr: string;
+  slug?: string;
+  allowMultiple: boolean;
+  sortOrder: number;
+}
+export interface AttributeValueInput {
+  label: string;
+  labelAr: string;
+  slug?: string;
+  sortOrder: number;
+}
+export async function fetchAdminAttributes(signal?: AbortSignal): Promise<AdminAttribute[]> {
+  const { data } = await api.get<{ attributes: AdminAttribute[] }>(`${A}/attributes`, {
+    ...opts,
+    signal,
+  });
+  return data.attributes;
+}
+export async function createAttribute(input: AttributeInput): Promise<AdminAttribute> {
+  const { data } = await api.post<{ attribute: AdminAttribute }>(`${A}/attributes`, input, opts);
+  return data.attribute;
+}
+export async function updateAttribute(
+  attributeId: string,
+  input: Partial<AttributeInput>,
+): Promise<AdminAttribute> {
+  const { data } = await api.patch<{ attribute: AdminAttribute }>(
+    `${A}/attributes/${id(attributeId)}`,
+    input,
+    opts,
+  );
+  return data.attribute;
+}
+export async function deleteAttribute(attributeId: string): Promise<void> {
+  await api.delete(`${A}/attributes/${id(attributeId)}`, opts);
+}
+export async function createAttributeValue(
+  attributeId: string,
+  input: AttributeValueInput,
+): Promise<AdminAttribute> {
+  const { data } = await api.post<{ attribute: AdminAttribute }>(
+    `${A}/attributes/${id(attributeId)}/values`,
+    input,
+    opts,
+  );
+  return data.attribute;
+}
+export async function updateAttributeValue(
+  attributeId: string,
+  valueId: string,
+  input: Partial<AttributeValueInput>,
+): Promise<AdminAttribute> {
+  const { data } = await api.patch<{ attribute: AdminAttribute }>(
+    `${A}/attributes/${id(attributeId)}/values/${id(valueId)}`,
+    input,
+    opts,
+  );
+  return data.attribute;
+}
+export async function deleteAttributeValue(attributeId: string, valueId: string): Promise<void> {
+  await api.delete(`${A}/attributes/${id(attributeId)}/values/${id(valueId)}`, opts);
 }
 
 export interface BrandInput {

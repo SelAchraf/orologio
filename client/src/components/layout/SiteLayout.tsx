@@ -12,7 +12,7 @@ export interface LayoutData {
 }
 
 export function SiteLayout() {
-  const { categories, settings } = useLoaderData() as LayoutData;
+  const { settings } = useLoaderData() as LayoutData;
   const navigation = useNavigation();
   const t = useT();
   const busy = navigation.state === 'loading';
@@ -38,7 +38,7 @@ export function SiteLayout() {
       >
         {t('nav', 'skipToContent')}
       </a>
-      <Header categories={categories} />
+      <Header />
       <div
         className={`h-0.5 bg-champagne transition-opacity ${busy ? 'opacity-100' : 'opacity-0'}`}
         aria-hidden="true"

@@ -38,6 +38,8 @@ export const createProductSchema = {
     gender: genderSchema.default('UNISEX'),
     brandId: z.string().min(1).nullable().default(null),
     categoryIds: z.array(z.string().min(1)).max(20).default([]),
+    /** Attribute values (D-027); omitted means none, except the Gender value derived from `gender`. */
+    attributeValueIds: z.array(z.string().min(1)).max(50).optional(),
     isFeatured: z.boolean().default(false),
     variants: z.array(variantInput).min(1, 'At least one variant is required').max(50),
   }),
@@ -55,6 +57,8 @@ export const updateProductSchema = {
       gender: genderSchema,
       brandId: z.string().min(1).nullable(),
       categoryIds: z.array(z.string().min(1)).max(20),
+      /** Replaces the product's attribute values (D-027). */
+      attributeValueIds: z.array(z.string().min(1)).max(50),
       isFeatured: z.boolean(),
       isPublished: z.boolean(),
     })
@@ -91,22 +95,31 @@ export const adminListProductsSchema = {
   }),
 };
 
+/**
+ * Public catalog filters, shared by the product list and the attribute facet counts.
+ * Attribute filters (?gender=men,unisex&movement=automatic) are not declared here: their keys are
+ * attribute slugs, read separately with `parseAttributeFilters`. `gender` is one of them (D-027).
+ */
+const publicProductFilters = z.object({
+  search: z.string().trim().min(1).max(100).optional(),
+  category: z.string().regex(SLUG_PATTERN).optional(),
+  brand: z.string().regex(SLUG_PATTERN).optional(),
+  minPrice: moneySchema.optional(),
+  maxPrice: moneySchema.optional(),
+  inStock: z
+    .enum(['true', 'false'])
+    .transform((v) => v === 'true')
+    .optional(),
+  featured: z
+    .enum(['true', 'false'])
+    .transform((v) => v === 'true')
+    .optional(),
+});
+
+export const publicProductFiltersSchema = { query: publicProductFilters };
+
 export const publicListProductsSchema = {
-  query: paginationQuery.extend({
-    search: z.string().trim().min(1).max(100).optional(),
-    category: z.string().regex(SLUG_PATTERN).optional(),
-    brand: z.string().regex(SLUG_PATTERN).optional(),
-    gender: genderSchema.optional(),
-    minPrice: moneySchema.optional(),
-    maxPrice: moneySchema.optional(),
-    inStock: z
-      .enum(['true', 'false'])
-      .transform((v) => v === 'true')
-      .optional(),
-    featured: z
-      .enum(['true', 'false'])
-      .transform((v) => v === 'true')
-      .optional(),
+  query: paginationQuery.extend(publicProductFilters.shape).extend({
     sort: z.enum(['newest', 'price_asc', 'price_desc', 'name_asc']).default('newest'),
   }),
 };
@@ -117,3 +130,4 @@ export type UpdateProductInput = z.output<typeof updateProductSchema.body>;
 export type UpdateVariantInput = z.output<typeof updateVariantSchema.body>;
 export type AdminListProductsQuery = z.output<typeof adminListProductsSchema.query>;
 export type PublicListProductsQuery = z.output<typeof publicListProductsSchema.query>;
+export type PublicProductFilters = z.output<typeof publicProductFilters>;

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { validate, getInput } from '../../middleware/validate.js';
+import { singleImage, verifyImageContent } from '../../middleware/upload.js';
 import {
   categoryParamsSchema,
   createCategorySchema,
@@ -65,3 +66,32 @@ adminCategoriesRouter.delete('/:id', validate(categoryParamsSchema), async (_req
     next(err);
   }
 });
+
+/** Image upload or replacement: multipart, one file in field `image` (JPEG, PNG, WebP or AVIF, 5 MB max). */
+adminCategoriesRouter.put(
+  '/:id/image',
+  singleImage,
+  verifyImageContent,
+  validate(categoryParamsSchema),
+  async (req, res, next) => {
+    try {
+      const { params } = getInput<typeof categoryParamsSchema>(res);
+      res.json({ category: await categories.setImage(params.id, req.file!.buffer) });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+adminCategoriesRouter.delete(
+  '/:id/image',
+  validate(categoryParamsSchema),
+  async (_req, res, next) => {
+    try {
+      const { params } = getInput<typeof categoryParamsSchema>(res);
+      res.json({ category: await categories.removeImage(params.id) });
+    } catch (err) {
+      next(err);
+    }
+  },
+);

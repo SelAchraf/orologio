@@ -79,6 +79,8 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [x] Implement admin catalog management screens (products, variants, images, categories, brands, inventory adjustments). `DONE` 2026-11-16 — full scope approved (D-025): product list (search, status filter), product create/edit (details, categories, brand, feature, publish, delete), variants editor, images editor, categories, brands, inventory with adjustments and recent movements; FR/AR. Verified end to end in headless Chrome against the local API. Not verified: a successful image upload (Cloudinary credentials still missing — the 503 path is verified; real upload stays on the Phase 7 checklist).
 - [x] Brand logos (admin) and home brand marquee. `DONE` 2026-11-17 — D-026: migration, `PUT`/`DELETE /admin/brands/:id/image`, logo well on the Marques page (drop/click, preview, replace, remove), "Nos marques" band on the home page. 6 new server tests. Real Cloudinary upload of a logo not yet tried (tests mock Cloudinary).
 
+- [x] Filterable product attributes. `DONE` 2026-11-17 — D-027: `attributes`, `attribute_values`, `product_attribute_values` (migration with seed and Gender backfill); admin Attributs page (CRUD for attributes and values) and one select per attribute in the product form (checkboxes for multi-value Gender); `GET /products` attribute filters (OR within, AND across), `attributeValues` on every product, `GET /attributes` with per-value counts; shop sidebar groups with counts, chips, Clear all, URL state, mobile drawer. 10 new server tests, 4 new client tests.
+
 ## Phase 7 — Quality and launch
 
 - [ ] Run responsive QA on real target devices/browsers.

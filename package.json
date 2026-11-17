@@ -18,7 +18,8 @@
     "test": "pnpm -r --if-present test",
     "format": "prettier --write .",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "docs:catalog": "pnpm --filter server docs:catalog && prettier --write docs/catalog"
   },
   "devDependencies": {
     "prettier": "3.10.1",

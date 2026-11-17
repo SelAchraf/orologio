@@ -246,6 +246,7 @@ Potential public endpoints:
 
 - `GET /products`
 - `GET /products/:slug`
+- `GET /attributes` (attributes and values with product counts for the current filter, D-027)
 - `GET /categories`
 - `GET /delivery-rates`
 - `POST /orders` (website COD checkout)
@@ -264,7 +265,7 @@ Potential admin endpoints:
 
 These are proposed contracts. Define request/response schemas, authorization, pagination, filtering, and error formats before implementation.
 
-Implemented so far (2026-11-15): public `GET /categories`, `GET /brands`, `GET /products`, `GET /products/:slug`, `GET /settings`, `GET /pages/:key`, `GET /delivery-rates`, `POST /orders/quote`, `POST /orders`; admin `/admin/auth/*`, `/admin/categories`, `/admin/brands` (+ `PUT`/`DELETE /:id/image` for the logo, 2026-11-17), `/admin/products` (+ variants, images), `/admin/inventory`, `/admin/delivery-rates`, `/admin/orders` (list, manual WhatsApp order, detail, internal note, `PATCH /:id/status`), `/admin/settings`, `/admin/pages`, `/admin/dashboard`. Errors use `{ error: { code, message, details? } }`; money is serialized as decimal strings.
+Implemented so far (2026-11-15): public `GET /categories`, `GET /brands`, `GET /attributes` (D-027), `GET /products` (attribute filters `?<attribute-slug>=v1,v2`, D-027), `GET /products/:slug`, `GET /settings`, `GET /pages/:key`, `GET /delivery-rates`, `POST /orders/quote`, `POST /orders`; admin `/admin/auth/*`, `/admin/categories` (+ `PUT`/`DELETE /:id/image` for the collection picture, 2026-11-17), `/admin/brands` (+ `PUT`/`DELETE /:id/image` for the logo, 2026-11-17), `/admin/attributes` (+ `/:id/values`, D-027, 2026-11-17), `/admin/products` (+ variants, images), `/admin/inventory`, `/admin/delivery-rates`, `/admin/orders` (list, manual WhatsApp order, detail, internal note, `PATCH /:id/status`), `/admin/settings`, `/admin/pages`, `/admin/dashboard`. Errors use `{ error: { code, message, details? } }`; money is serialized as decimal strings.
 
 ## 8. WhatsApp integration boundary
 

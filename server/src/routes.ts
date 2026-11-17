@@ -7,6 +7,10 @@ import {
 } from './modules/categories/categories.router.js';
 import { adminBrandsRouter, publicBrandsRouter } from './modules/brands/brands.router.js';
 import { adminProductsRouter, publicProductsRouter } from './modules/products/products.router.js';
+import {
+  adminAttributesRouter,
+  publicAttributesRouter,
+} from './modules/attributes/attributes.router.js';
 import { adminInventoryRouter } from './modules/inventory/inventory.router.js';
 import { adminSettingsRouter, publicSettingsRouter } from './modules/settings/settings.router.js';
 import { adminPagesRouter, publicPagesRouter } from './modules/pages/pages.router.js';
@@ -24,6 +28,7 @@ apiRouter.use('/health', healthRouter);
 apiRouter.use('/categories', publicCategoriesRouter);
 apiRouter.use('/brands', publicBrandsRouter);
 apiRouter.use('/products', publicProductsRouter);
+apiRouter.use('/attributes', publicAttributesRouter);
 apiRouter.use('/settings', publicSettingsRouter);
 apiRouter.use('/pages', publicPagesRouter);
 apiRouter.use('/delivery-rates', publicDeliveryRouter);
@@ -36,6 +41,7 @@ adminRouter.use(requireAuth, requireRole('ADMIN'));
 adminRouter.use('/categories', adminCategoriesRouter);
 adminRouter.use('/brands', adminBrandsRouter);
 adminRouter.use('/products', adminProductsRouter);
+adminRouter.use('/attributes', adminAttributesRouter);
 adminRouter.use('/inventory', adminInventoryRouter);
 adminRouter.use('/delivery-rates', adminDeliveryRouter);
 adminRouter.use('/orders', adminOrdersRouter);

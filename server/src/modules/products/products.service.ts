@@ -4,16 +4,24 @@ import { AppError } from '../../lib/errors.js';
 import { slugify } from '../../lib/slug.js';
 import { decimal } from '../../lib/money.js';
 import { paginate, pageMeta } from '../../lib/pagination.js';
+import {
+  attributeConditions,
+  resolveAttributeFilters,
+  type ResolvedAttributeFilter,
+} from '../attributes/attribute-filters.js';
+import type { AttributeFilters } from '../attributes/attributes.schemas.js';
 import type {
   AdminListProductsQuery,
   CreateProductInput,
   PublicListProductsQuery,
+  PublicProductFilters,
   UpdateProductInput,
   UpdateVariantInput,
   VariantInput,
 } from './products.schemas.js';
 
 type Tx = Prisma.TransactionClient;
+type Gender = CreateProductInput['gender'];
 
 // ---------------------------------------------------------------------------
 // Selects
@@ -35,6 +43,26 @@ const imageSelect = { id: true, url: true, altAr: true, altFr: true, sortOrder: 
 const brandSelect = { id: true, slug: true, name: true } as const;
 const categorySelect = { id: true, slug: true, nameAr: true, nameFr: true } as const;
 
+/** A product's attribute values with their attribute, ordered like the storefront filters (D-027). */
+const attributeValuesSelect = {
+  select: {
+    attributeValue: {
+      select: {
+        id: true,
+        slug: true,
+        label: true,
+        labelAr: true,
+        sortOrder: true,
+        attribute: { select: { id: true, slug: true, name: true, nameAr: true, sortOrder: true } },
+      },
+    },
+  },
+  orderBy: [
+    { attributeValue: { attribute: { sortOrder: 'asc' } } },
+    { attributeValue: { sortOrder: 'asc' } },
+  ],
+} satisfies Prisma.Product$attributeValuesArgs;
+
 const adminProductSelect = {
   id: true,
   slug: true,
@@ -50,6 +78,7 @@ const adminProductSelect = {
   updatedAt: true,
   brand: { select: brandSelect },
   categories: { select: { category: { select: categorySelect } } },
+  attributeValues: attributeValuesSelect,
   images: { select: imageSelect, orderBy: { sortOrder: 'asc' } },
   variants: { select: variantSelect, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] },
 } satisfies Prisma.ProductSelect;
@@ -66,6 +95,7 @@ const publicProductSelect = {
   publishedAt: true,
   brand: { select: brandSelect },
   categories: { select: { category: { select: categorySelect } } },
+  attributeValues: attributeValuesSelect,
   images: { select: imageSelect, orderBy: { sortOrder: 'asc' } },
   variants: {
     where: { isActive: true },
@@ -77,9 +107,15 @@ const publicProductSelect = {
 type AdminProductRow = Prisma.ProductGetPayload<{ select: typeof adminProductSelect }>;
 type PublicProductRow = Prisma.ProductGetPayload<{ select: typeof publicProductSelect }>;
 
-function flattenCategories<T extends { categories: { category: unknown }[] }>(row: T) {
-  const { categories, ...rest } = row;
-  return { ...rest, categories: categories.map((c) => c.category) };
+function flattenCategories<
+  T extends { categories: { category: unknown }[]; attributeValues: { attributeValue: unknown }[] },
+>(row: T) {
+  const { categories, attributeValues, ...rest } = row;
+  return {
+    ...rest,
+    categories: categories.map((c) => c.category),
+    attributeValues: attributeValues.map((a) => a.attributeValue),
+  };
 }
 
 function toAdminProduct(row: AdminProductRow) {
@@ -176,6 +212,83 @@ async function normalizeDefaultVariant(tx: Tx, productId: string, preferredId?: 
   await tx.productVariant.update({ where: { id: chosen.id }, data: { isDefault: true } });
 }
 
+// ---------------------------------------------------------------------------
+// Attribute values (D-027)
+// ---------------------------------------------------------------------------
+
+const GENDER_ATTRIBUTE = 'gender';
+const GENDER_VALUE: Record<Gender, string> = { MEN: 'men', WOMEN: 'women', UNISEX: 'unisex' };
+
+/** Checks the ids exist and that single-value attributes receive at most one value. */
+async function loadAttributeValues(tx: Tx, ids: string[]) {
+  const unique = [...new Set(ids)];
+  if (unique.length === 0) return [];
+  const values = await tx.attributeValue.findMany({
+    where: { id: { in: unique } },
+    select: {
+      id: true,
+      slug: true,
+      attribute: { select: { id: true, slug: true, name: true, allowMultiple: true } },
+    },
+  });
+  if (values.length !== unique.length) {
+    throw AppError.badRequest('Unknown attributeValueIds', [
+      { path: 'attributeValueIds', message: 'One or more attribute values not found' },
+    ]);
+  }
+  const seen = new Set<string>();
+  for (const v of values) {
+    if (seen.has(v.attribute.id) && !v.attribute.allowMultiple) {
+      throw AppError.badRequest(`Only one value is allowed for ${v.attribute.name}`, [
+        { path: 'attributeValueIds', message: `Only one ${v.attribute.slug} value is allowed` },
+      ]);
+    }
+    seen.add(v.attribute.id);
+  }
+  return values;
+}
+
+/**
+ * The legacy `products.gender` column follows the Gender attribute: a single Men or Women value maps
+ * across, any other selection (Unisex, Kids, several) is UNISEX. Undefined when no Gender value is set.
+ */
+function legacyGender(values: Awaited<ReturnType<typeof loadAttributeValues>>): Gender | undefined {
+  const slugs = values.filter((v) => v.attribute.slug === GENDER_ATTRIBUTE).map((v) => v.slug);
+  if (slugs.length === 0) return undefined;
+  if (slugs.length === 1 && slugs[0] === 'men') return 'MEN';
+  if (slugs.length === 1 && slugs[0] === 'women') return 'WOMEN';
+  return 'UNISEX';
+}
+
+/** The Gender attribute value matching a legacy gender, for clients that still send `gender` only. */
+async function genderValueIds(tx: Tx, gender: Gender) {
+  const value = await tx.attributeValue.findFirst({
+    where: { slug: GENDER_VALUE[gender], attribute: { slug: GENDER_ATTRIBUTE } },
+    select: { id: true },
+  });
+  return value ? [value.id] : [];
+}
+
+/** Replaces the product's attribute values, or only those of one attribute when `attributeSlug` is set. */
+async function replaceAttributeValues(
+  tx: Tx,
+  productId: string,
+  valueIds: string[],
+  attributeSlug?: string,
+) {
+  await tx.productAttributeValue.deleteMany({
+    where: {
+      productId,
+      ...(attributeSlug ? { attributeValue: { attribute: { slug: attributeSlug } } } : {}),
+    },
+  });
+  if (valueIds.length) {
+    await tx.productAttributeValue.createMany({
+      data: valueIds.map((attributeValueId) => ({ productId, attributeValueId })),
+    });
+  }
+}
+
 function variantData(input: VariantInput) {
   return { ...input, price: decimal(input.price) };
 }
@@ -219,10 +332,15 @@ export async function getAdmin(id: string) {
 
 export async function create(input: CreateProductInput) {
   return prisma.$transaction(async (tx) => {
-    const { variants, categoryIds, slug: preferredSlug, ...fields } = input;
+    const { variants, categoryIds, attributeValueIds, slug: preferredSlug, ...fields } = input;
     const slug = await resolveSlug(tx, preferredSlug, fields.nameFr);
     await assertBrandExists(tx, fields.brandId);
     const categories = await assertCategoriesExist(tx, categoryIds);
+    const values = attributeValueIds ? await loadAttributeValues(tx, attributeValueIds) : [];
+    const gender = legacyGender(values) ?? fields.gender;
+    const valueIds = attributeValueIds
+      ? values.map((v) => v.id)
+      : await genderValueIds(tx, fields.gender);
     await assertSkusFree(
       tx,
       variants.map((v) => v.sku),
@@ -231,8 +349,10 @@ export async function create(input: CreateProductInput) {
     const product = await tx.product.create({
       data: {
         ...fields,
+        gender,
         slug,
         categories: { create: categories.map((categoryId) => ({ categoryId })) },
+        attributeValues: { create: valueIds.map((attributeValueId) => ({ attributeValueId })) },
         variants: { create: variants.map(variantData) },
       },
       select: { id: true },
@@ -269,7 +389,7 @@ export async function update(id: string, input: UpdateProductInput) {
     });
     if (!existing) throw AppError.notFound('Product not found');
 
-    const { categoryIds, slug: preferredSlug, isPublished, ...fields } = input;
+    const { categoryIds, attributeValueIds, slug: preferredSlug, isPublished, ...fields } = input;
     const slug = preferredSlug
       ? await resolveSlug(tx, preferredSlug, existing.nameFr, id)
       : undefined;
@@ -287,6 +407,23 @@ export async function update(id: string, input: UpdateProductInput) {
           data: categories.map((categoryId) => ({ productId: id, categoryId })),
         });
       }
+    }
+
+    if (attributeValueIds) {
+      const values = await loadAttributeValues(tx, attributeValueIds);
+      await replaceAttributeValues(
+        tx,
+        id,
+        values.map((v) => v.id),
+      );
+      fields.gender = legacyGender(values) ?? fields.gender;
+    } else if (fields.gender) {
+      await replaceAttributeValues(
+        tx,
+        id,
+        await genderValueIds(tx, fields.gender),
+        GENDER_ATTRIBUTE,
+      );
     }
 
     const row = await tx.product.update({
@@ -396,7 +533,15 @@ export async function removeVariant(productId: string, variantId: string) {
 // Public
 // ---------------------------------------------------------------------------
 
-export async function listPublic(query: PublicListProductsQuery) {
+/**
+ * Where clause for the public catalog: published products matching the standard filters and the
+ * attribute filters. `excludeAttributeId` drops one attribute's filter (for its facet counts).
+ */
+export function publicProductWhere(
+  query: PublicProductFilters,
+  attributes: ResolvedAttributeFilter[],
+  excludeAttributeId?: string,
+): Prisma.ProductWhereInput {
   const priceFilter: Prisma.DecimalFilter | undefined =
     query.minPrice !== undefined || query.maxPrice !== undefined
       ? {
@@ -404,10 +549,10 @@ export async function listPublic(query: PublicListProductsQuery) {
           ...(query.maxPrice !== undefined ? { lte: decimal(query.maxPrice) } : {}),
         }
       : undefined;
+  const attributeWhere = attributeConditions(attributes, excludeAttributeId);
 
-  const where: Prisma.ProductWhereInput = {
+  return {
     isPublished: true,
-    ...(query.gender ? { gender: query.gender } : {}),
     ...(query.featured !== undefined ? { isFeatured: query.featured } : {}),
     ...(query.brand ? { brand: { slug: query.brand, isActive: true } } : {}),
     ...(query.category
@@ -422,6 +567,7 @@ export async function listPublic(query: PublicListProductsQuery) {
           ],
         }
       : {}),
+    ...(attributeWhere.length ? { AND: attributeWhere } : {}),
     variants: {
       some: {
         isActive: true,
@@ -430,6 +576,10 @@ export async function listPublic(query: PublicListProductsQuery) {
       },
     },
   };
+}
+
+export async function listPublic(query: PublicListProductsQuery, filters: AttributeFilters = {}) {
+  const where = publicProductWhere(query, await resolveAttributeFilters(filters));
 
   const orderBy: Prisma.ProductOrderByWithRelationInput[] =
     query.sort === 'name_asc'

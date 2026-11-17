@@ -1,15 +1,14 @@
 import { useState } from 'react';
 import { Menu, ShoppingBag } from 'lucide-react';
 import { Link, NavLink } from 'react-router';
-import { pick, useLocale, useT } from '@/lib/i18n';
+import { useLocale, useT } from '@/lib/i18n';
 import { paths } from '@/lib/paths';
 import { useCart } from '@/features/cart/useCart';
-import type { Category } from '@/types/catalog';
 import { Container } from '../ui/Container';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { MobileNav, type NavItem } from './MobileNav';
 
-export function Header({ categories }: { categories: Category[] }) {
+export function Header() {
   const { locale } = useLocale();
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -18,9 +17,6 @@ export function Header({ categories }: { categories: Category[] }) {
   const items: NavItem[] = [
     { to: paths.home(locale), label: t('nav', 'home'), end: true },
     { to: paths.shop(locale), label: t('nav', 'shop'), end: true },
-    ...categories
-      .slice(0, 6)
-      .map((c) => ({ to: paths.category(locale, c.slug), label: pick(c, 'name', locale) })),
   ];
 
   return (

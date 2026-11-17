@@ -1,14 +1,22 @@
 import { useState, type FormEvent } from 'react';
 import { useLoaderData, useRevalidator } from 'react-router';
+import { ImageOff } from 'lucide-react';
 import { pick, useLocale, useT } from '@/lib/i18n';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { createCategory, deleteCategory, updateCategory } from '@/services/admin';
+import {
+  createCategory,
+  deleteCategory,
+  updateCategory,
+  uploadCategoryImage,
+} from '@/services/admin';
 import type { AdminCategory } from '@/types/admin';
 import { Button } from '@/components/ui/Button';
 import { Checkbox, Input, Label } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
+import { ApiError } from '@/services/api';
 import { useAction } from '@/features/admin/useAction';
 import { SLUG_HTML_PATTERN, text, textareaClass } from '@/features/admin/catalog/form';
+import { CategoryImageField } from '@/features/admin/catalog/CategoryImageField';
 
 export interface AdminCategoriesData {
   categories: AdminCategory[];
@@ -25,6 +33,9 @@ function CategoryForm({
 }) {
   const t = useT();
   const { msg, busy, run } = useAction();
+  const image = useAction();
+  /** Image picked in the creation form; uploaded right after the category is created. */
+  const [stagedImage, setStagedImage] = useState<File | null>(null);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -38,8 +49,9 @@ function CategoryForm({
       sortOrder: Math.max(0, Math.floor(Number(text(form, 'sortOrder')) || 0)),
       isActive: form.get('isActive') === 'on',
     };
+    let created: AdminCategory | undefined;
     const ok = await run(
-      () =>
+      async () =>
         category
           ? updateCategory(category.id, {
               ...base,
@@ -47,18 +59,33 @@ function CategoryForm({
               descriptionFr: descriptionFr || null,
               descriptionAr: descriptionAr || null,
             })
-          : createCategory({
+          : (created = await createCategory({
               ...base,
               ...(slug ? { slug } : {}),
               ...(descriptionFr ? { descriptionFr } : {}),
               ...(descriptionAr ? { descriptionAr } : {}),
-            }),
+            })),
       {
         success: t('admin', 'saved'),
         error: t('admin', 'saveError'),
         conflict: t('adminCatalog', 'slugConflict'),
       },
     );
+    if (ok && created && stagedImage) {
+      // The creation form closes next, so a failed upload is reported before it does;
+      // the category exists and its image can be added again from the edit form.
+      const newId = created.id;
+      try {
+        await uploadCategoryImage(newId, stagedImage);
+      } catch (err) {
+        window.alert(
+          t(
+            'adminCatalog',
+            err instanceof ApiError && err.status === 503 ? 'uploadsUnavailable' : 'imageInvalid',
+          ),
+        );
+      }
+    }
     if (ok) {
       onSaved();
       if (!category) onClose();
@@ -144,6 +171,20 @@ function CategoryForm({
           maxLength={2000}
         />
       </div>
+      <div className="sm:col-span-2">
+        <CategoryImageField
+          category={category}
+          staged={stagedImage}
+          onStage={setStagedImage}
+          onChanged={onSaved}
+          action={image}
+        />
+        {image.msg && (
+          <div className="mt-3">
+            <Notice kind={image.msg.kind}>{image.msg.text}</Notice>
+          </div>
+        )}
+      </div>
       <div className="flex flex-wrap items-center gap-6 sm:col-span-2">
         <Checkbox
           id="isActive"
@@ -228,10 +269,29 @@ export function AdminCategoriesPage() {
               {categories.map((c) => (
                 <tr key={c.id} className="hover:bg-ivory">
                   <td className="px-4 py-3">
-                    <span className="font-medium">{pick(c, 'name', locale)}</span>
-                    <span className="block text-xs text-muted" dir="ltr">
-                      {c.slug}
-                    </span>
+                    <div className="flex items-center gap-3">
+                      <span className="flex aspect-3/2 w-16 shrink-0 items-center justify-center overflow-hidden border border-line bg-ivory">
+                        {c.imageUrl ? (
+                          <img
+                            src={c.imageUrl}
+                            alt=""
+                            loading="lazy"
+                            className="size-full object-cover"
+                          />
+                        ) : (
+                          <ImageOff
+                            className="size-4 text-muted"
+                            aria-label={t('adminCatalog', 'categoryImageMissing')}
+                          />
+                        )}
+                      </span>
+                      <span>
+                        <span className="font-medium">{pick(c, 'name', locale)}</span>
+                        <span className="block text-xs text-muted" dir="ltr">
+                          {c.slug}
+                        </span>
+                      </span>
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-end tabular-nums">{c.sortOrder}</td>
                   <td className="px-4 py-3 text-end tabular-nums">{c._count.products}</td>

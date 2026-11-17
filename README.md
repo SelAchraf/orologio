@@ -28,4 +28,14 @@ pnpm test          # test all workspaces
 pnpm check         # lint + typecheck + test
 ```
 
+## Docs
+
+- `docs/PROJECT.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, `docs/DECISIONS.md` — product requirements, technical design, visual rules and accepted decisions.
+- `docs/TASKS.md`, `docs/PROGRESS.md` — implementation status.
+- `docs/catalog/categories.md` — the watch categories (FR/AR names, slugs, order, descriptions). Its seed data lives in `server/prisma/seeds/categories.json`; load it with `pnpm --filter server db:seed:categories` (idempotent, upsert by slug, never deletes).
+- `docs/catalog/attributes.md` — the filterable attributes (Genre, Mouvement…) and their values.
+- `docs/catalog/marques.md` — the brands, with the number of linked products.
+
+The three `docs/catalog/` files are generated from the database: run `pnpm docs:catalog` (or `npm run docs:catalog`) after catalog changes to keep them in sync. Edit the data in the admin or the seeds, not in these files.
+
 Read `AGENTS.md` and `docs/` before contributing.

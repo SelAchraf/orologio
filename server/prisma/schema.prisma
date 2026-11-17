@@ -159,11 +159,12 @@ model Product {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  brand      Brand?            @relation(fields: [brandId], references: [id], onDelete: SetNull)
-  categories ProductCategory[]
-  images     ProductImage[]
-  variants   ProductVariant[]
-  orderItems OrderItem[]
+  brand           Brand?                  @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  categories      ProductCategory[]
+  images          ProductImage[]
+  variants        ProductVariant[]
+  orderItems      OrderItem[]
+  attributeValues ProductAttributeValue[]
 
   @@index([isPublished, publishedAt])
   @@index([brandId])
@@ -181,6 +182,57 @@ model ProductCategory {
   @@id([productId, categoryId])
   @@index([categoryId])
   @@map("product_categories")
+}
+
+/// Filterable product attribute such as Gender or Movement (D-027). `name` is the French label.
+/// Attribute slugs are also storefront query keys (?movement=automatic), so they must not clash
+/// with the reserved catalog parameters.
+model Attribute {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  name          String
+  nameAr        String   @map("name_ar")
+  /// Whether a product may carry several values of this attribute (Gender: a watch can be Men + Unisex).
+  allowMultiple Boolean  @default(false) @map("allow_multiple")
+  sortOrder     Int      @default(0) @map("sort_order")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  values AttributeValue[]
+
+  @@map("attributes")
+}
+
+/// One option of an attribute; `label` is the French label.
+model AttributeValue {
+  id          String   @id @default(cuid())
+  attributeId String   @map("attribute_id")
+  slug        String
+  label       String
+  labelAr     String   @map("label_ar")
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  attribute Attribute               @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+  products  ProductAttributeValue[]
+
+  @@unique([attributeId, slug])
+  @@index([attributeId, sortOrder])
+  @@map("attribute_values")
+}
+
+/// Many-to-many Product <-> AttributeValue (D-027).
+model ProductAttributeValue {
+  productId        String @map("product_id")
+  attributeValueId String @map("attribute_value_id")
+
+  product        Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  attributeValue AttributeValue @relation(fields: [attributeValueId], references: [id], onDelete: Cascade)
+
+  @@id([productId, attributeValueId])
+  @@index([attributeValueId, productId])
+  @@map("product_attribute_values")
 }
 
 model ProductImage {

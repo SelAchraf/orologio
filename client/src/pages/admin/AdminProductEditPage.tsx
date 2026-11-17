@@ -5,8 +5,13 @@ import { pick, useLocale, useT } from '@/lib/i18n';
 import { adminPaths, paths } from '@/lib/paths';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { createProduct, deleteProduct, updateProduct } from '@/services/admin';
-import type { Gender } from '@/types/catalog';
-import type { AdminBrand, AdminCategory, AdminProduct, ProductInput } from '@/types/admin';
+import type {
+  AdminAttribute,
+  AdminBrand,
+  AdminCategory,
+  AdminProduct,
+  ProductInput,
+} from '@/types/admin';
 import { Button } from '@/components/ui/Button';
 import { Checkbox, Input, Label, Select } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
@@ -15,39 +20,45 @@ import { readVariant, SLUG_HTML_PATTERN, text, textareaClass } from '@/features/
 import { VariantFields } from '@/features/admin/catalog/VariantFields';
 import { VariantsEditor } from '@/features/admin/catalog/VariantsEditor';
 import { ImagesEditor } from '@/features/admin/catalog/ImagesEditor';
+import { attributeName, valueLabel } from '@/features/catalog/attribute-labels';
 
 export interface AdminProductEditData {
   /** null on the "new product" route. */
   product: AdminProduct | null;
   categories: AdminCategory[];
   brands: AdminBrand[];
+  attributes: AdminAttribute[];
 }
 
-function readProduct(form: FormData): ProductInput {
+/** Each attribute posts its value ids under `attr-<id>` (a select, or checkboxes when multiple). */
+function readProduct(form: FormData, attributes: AdminAttribute[]): ProductInput {
   return {
     nameFr: text(form, 'nameFr'),
     nameAr: text(form, 'nameAr'),
     descriptionFr: text(form, 'descriptionFr'),
     descriptionAr: text(form, 'descriptionAr'),
-    gender: text(form, 'gender') as Gender,
     brandId: text(form, 'brandId') || null,
     categoryIds: form.getAll('categoryIds').map(String),
+    attributeValueIds: attributes.flatMap((a) =>
+      form.getAll(`attr-${a.id}`).map(String).filter(Boolean),
+    ),
     isFeatured: form.get('isFeatured') === 'on',
   };
 }
 
-function DetailsForm({ product, categories, brands }: AdminProductEditData) {
+function DetailsForm({ product, categories, brands, attributes }: AdminProductEditData) {
   const { locale } = useLocale();
   const t = useT();
   const navigate = useNavigate();
   const revalidator = useRevalidator();
   const { msg, setMsg, busy, run } = useAction();
   const selected = new Set(product?.categories.map((c) => c.id));
+  const selectedValues = new Set(product?.attributeValues.map((v) => v.id));
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-    const input = readProduct(form);
+    const input = readProduct(form, attributes);
     const slug = text(form, 'slug');
     const text409 = {
       error: t('admin', 'saveError'),
@@ -152,15 +163,7 @@ function DetailsForm({ product, categories, brands }: AdminProductEditData) {
             maxLength={10000}
           />
         </div>
-        <div>
-          <Label htmlFor="gender">{t('adminCatalog', 'gender')}</Label>
-          <Select id="gender" name="gender" defaultValue={product?.gender ?? 'UNISEX'}>
-            <option value="MEN">{t('catalog', 'genderMen')}</option>
-            <option value="WOMEN">{t('catalog', 'genderWomen')}</option>
-            <option value="UNISEX">{t('catalog', 'genderUnisex')}</option>
-          </Select>
-        </div>
-        <div>
+        <div className="sm:col-span-2">
           <Label htmlFor="brandId">{t('adminCatalog', 'brand')}</Label>
           <Select id="brandId" name="brandId" defaultValue={product?.brand?.id ?? ''}>
             <option value="">{t('adminCatalog', 'noBrand')}</option>
@@ -191,6 +194,51 @@ function DetailsForm({ product, categories, brands }: AdminProductEditData) {
                 />
               ))}
             </div>
+          )}
+        </fieldset>
+        <fieldset className="grid gap-4 sm:col-span-2 sm:grid-cols-2 lg:grid-cols-3">
+          <legend className="mb-2 text-sm font-medium text-charcoal">
+            {t('adminCatalog', 'attributesTitle')}
+          </legend>
+          {attributes.length === 0 && (
+            <p className="text-sm text-muted">{t('adminCatalog', 'noAttributes')}</p>
+          )}
+          {attributes.map((a) =>
+            a.allowMultiple ? (
+              <fieldset key={a.id}>
+                <legend className="mb-1.5 text-sm font-medium text-charcoal">
+                  {attributeName(a, locale)}
+                </legend>
+                <div className="flex flex-wrap gap-x-5">
+                  {a.values.map((v) => (
+                    <Checkbox
+                      key={v.id}
+                      id={`attr-${a.id}-${v.id}`}
+                      name={`attr-${a.id}`}
+                      value={v.id}
+                      label={valueLabel(v, locale)}
+                      defaultChecked={selectedValues.has(v.id)}
+                    />
+                  ))}
+                </div>
+              </fieldset>
+            ) : (
+              <div key={a.id}>
+                <Label htmlFor={`attr-${a.id}`}>{attributeName(a, locale)}</Label>
+                <Select
+                  id={`attr-${a.id}`}
+                  name={`attr-${a.id}`}
+                  defaultValue={a.values.find((v) => selectedValues.has(v.id))?.id ?? ''}
+                >
+                  <option value="">{t('adminCatalog', 'notSpecified')}</option>
+                  {a.values.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {valueLabel(v, locale)}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            ),
           )}
         </fieldset>
         <div className="flex flex-wrap gap-x-8 gap-y-2 sm:col-span-2">

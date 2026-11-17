@@ -26,6 +26,7 @@ export function AdminLayout() {
     { to: adminPaths.products(locale), label: t('admin', 'navProducts') },
     { to: adminPaths.categories(locale), label: t('admin', 'navCategories') },
     { to: adminPaths.brands(locale), label: t('admin', 'navBrands') },
+    { to: adminPaths.attributes(locale), label: t('admin', 'navAttributes') },
     { to: adminPaths.inventory(locale), label: t('admin', 'navInventory') },
     { to: adminPaths.delivery(locale), label: t('admin', 'navDelivery') },
     { to: adminPaths.settings(locale), label: t('admin', 'navSettings') },

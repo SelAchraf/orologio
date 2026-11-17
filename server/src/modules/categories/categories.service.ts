@@ -1,6 +1,8 @@
 import { prisma } from '../../lib/prisma.js';
 import { AppError } from '../../lib/errors.js';
 import { slugify } from '../../lib/slug.js';
+import { logger } from '../../lib/logger.js';
+import * as cloudinary from '../../lib/cloudinary.js';
 import type { CreateCategoryInput, UpdateCategoryInput } from './categories.schemas.js';
 
 const adminSelect = {
@@ -105,5 +107,62 @@ export async function remove(id: string) {
       'Category has products; remove them from it or deactivate the category instead',
     );
   }
-  await prisma.category.delete({ where: { id } });
+  const deleted = await prisma.category.delete({ where: { id }, select: { imagePublicId: true } });
+  if (deleted.imagePublicId) await discardImage(deleted.imagePublicId);
+}
+
+// ---------------------------------------------------------------------------
+// Image: one picture per category, shown on the home Collections cards (same pipeline as D-026)
+// ---------------------------------------------------------------------------
+
+const CATEGORY_FOLDER = 'categories';
+
+function ensureUploadsEnabled() {
+  if (!cloudinary.isConfigured()) {
+    throw AppError.serviceUnavailable('Image uploads are not configured');
+  }
+}
+
+/** Deletes a file no longer referenced; the database change already succeeded, so failures are only logged. */
+async function discardImage(publicId: string) {
+  try {
+    await cloudinary.deleteImage(publicId);
+  } catch (err) {
+    logger.warn({ err, publicId }, 'Could not delete a replaced or removed category image');
+  }
+}
+
+/** Uploads the category image and points the category at it; the previous file is deleted afterwards. */
+export async function setImage(id: string, file: Buffer) {
+  ensureUploadsEnabled();
+  const existing = await prisma.category.findUnique({
+    where: { id },
+    select: { imagePublicId: true },
+  });
+  if (!existing) throw AppError.notFound('Category not found');
+
+  const uploaded = await cloudinary.uploadImage(file, CATEGORY_FOLDER);
+  const category = await prisma.category.update({
+    where: { id },
+    data: { imageUrl: uploaded.url, imagePublicId: uploaded.publicId },
+    select: adminSelect,
+  });
+  if (existing.imagePublicId) await discardImage(existing.imagePublicId);
+  return category;
+}
+
+export async function removeImage(id: string) {
+  const existing = await prisma.category.findUnique({
+    where: { id },
+    select: { imagePublicId: true },
+  });
+  if (!existing) throw AppError.notFound('Category not found');
+
+  const category = await prisma.category.update({
+    where: { id },
+    data: { imageUrl: null, imagePublicId: null },
+    select: adminSelect,
+  });
+  if (existing.imagePublicId) await discardImage(existing.imagePublicId);
+  return category;
 }

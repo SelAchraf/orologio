@@ -4,9 +4,11 @@ import { useT } from '@/lib/i18n';
 import type { Brand } from '@/types/catalog';
 import { Button } from '@/components/ui/Button';
 import { Checkbox, Input, Label, Select } from '@/components/ui/Field';
-import { hasActiveFilters } from './query';
-
-/** Filters are a plain form submitted to URL search params so they work without JS state. */
+/**
+ * Brand, price and stock: a plain form submitted to URL search params. Attribute filters
+ * (AttributeFilters) apply on change; "Clear all" lives with the active-filter chips.
+ * Keyed on its URL values by the caller so cleared filters also clear the fields.
+ */
 export function CatalogFilters({ brands }: { brands: Brand[] }) {
   const t = useT();
   const id = useId();
@@ -22,17 +24,10 @@ export function CatalogFilters({ brands }: { brands: Brand[] }) {
       else next.delete(key);
     };
     set('brand', form.get('brand'));
-    set('gender', form.get('gender'));
     set('min', form.get('min'));
     set('max', form.get('max'));
     set('stock', form.get('stock') ? '1' : null);
     next.delete('page');
-    setParams(next);
-  }
-
-  function clear() {
-    const next = new URLSearchParams(params);
-    for (const k of ['q', 'brand', 'gender', 'min', 'max', 'stock', 'page']) next.delete(k);
     setParams(next);
   }
 
@@ -51,16 +46,6 @@ export function CatalogFilters({ brands }: { brands: Brand[] }) {
           </Select>
         </div>
       )}
-
-      <div>
-        <Label htmlFor={`${id}-gender`}>{t('catalog', 'gender')}</Label>
-        <Select id={`${id}-gender`} name="gender" defaultValue={params.get('gender') ?? ''}>
-          <option value="">{t('catalog', 'genderAll')}</option>
-          <option value="MEN">{t('catalog', 'genderMen')}</option>
-          <option value="WOMEN">{t('catalog', 'genderWomen')}</option>
-          <option value="UNISEX">{t('catalog', 'genderUnisex')}</option>
-        </Select>
-      </div>
 
       <fieldset>
         <legend className="mb-1 text-sm font-medium text-charcoal">
@@ -97,16 +82,9 @@ export function CatalogFilters({ brands }: { brands: Brand[] }) {
         defaultChecked={params.get('stock') === '1'}
       />
 
-      <div className="flex flex-wrap gap-2 border-t border-line pt-6">
-        <Button type="submit" variant="secondary">
-          {t('catalog', 'apply')}
-        </Button>
-        {hasActiveFilters(params) && (
-          <Button type="button" variant="ghost" onClick={clear}>
-            {t('catalog', 'clearFilters')}
-          </Button>
-        )}
-      </div>
+      <Button type="submit" variant="secondary" className="w-full">
+        {t('catalog', 'apply')}
+      </Button>
     </form>
   );
 }

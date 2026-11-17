@@ -13,13 +13,14 @@ import {
 } from './products.schemas.js';
 import * as products from './products.service.js';
 import { adminProductImagesRouter } from './images.router.js';
+import { parseAttributeFilters } from '../attributes/attributes.schemas.js';
 
 export const publicProductsRouter = Router();
 
-publicProductsRouter.get('/', validate(publicListProductsSchema), async (_req, res, next) => {
+publicProductsRouter.get('/', validate(publicListProductsSchema), async (req, res, next) => {
   try {
     const { query } = getInput<typeof publicListProductsSchema>(res);
-    res.json(await products.listPublic(query));
+    res.json(await products.listPublic(query, parseAttributeFilters(req.query)));
   } catch (err) {
     next(err);
   }

@@ -19,6 +19,32 @@ export interface Category {
   sortOrder: number;
 }
 
+/** A filterable attribute such as Gender or Movement (D-027). `name`/`label` are French. */
+export interface AttributeRef {
+  id: string;
+  slug: string;
+  name: string;
+  nameAr: string;
+  sortOrder: number;
+}
+
+export interface AttributeValueRef {
+  id: string;
+  slug: string;
+  label: string;
+  labelAr: string;
+  sortOrder: number;
+}
+
+/** Attribute with its values and how many products each value would match (GET /attributes). */
+export interface AttributeFacet extends AttributeRef {
+  allowMultiple: boolean;
+  values: (AttributeValueRef & { count: number })[];
+}
+
+/** Attribute slug -> selected value slugs, e.g. { gender: ['men', 'unisex'] }. */
+export type AttributeFilters = Record<string, string[]>;
+
 export interface ProductImage {
   id: string;
   url: string;
@@ -51,6 +77,7 @@ export interface Product {
   publishedAt: string | null;
   brand: Brand | null;
   categories: Pick<Category, 'id' | 'slug' | 'nameAr' | 'nameFr'>[];
+  attributeValues: (AttributeValueRef & { attribute: AttributeRef })[];
   images: ProductImage[];
   variants: Variant[];
   priceFrom: string | null;
@@ -72,12 +99,13 @@ export interface ProductQuery {
   search?: string;
   category?: string;
   brand?: string;
-  gender?: Gender;
   minPrice?: string;
   maxPrice?: string;
   inStock?: boolean;
   featured?: boolean;
   sort?: SortOption;
+  /** Sent as one query parameter per attribute: ?gender=men,unisex (D-027). */
+  attributes?: AttributeFilters;
 }
 
 export interface StoreSettings {

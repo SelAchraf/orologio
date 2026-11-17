@@ -2,6 +2,7 @@ import { createBrowserRouter, redirect, type LoaderFunctionArgs } from 'react-ro
 import { DEFAULT_LOCALE, isLocale, type Locale } from '@/lib/i18n';
 import { LocaleBoundary } from './LocaleBoundary';
 import {
+  fetchAttributeFacets,
   fetchBrands,
   fetchCategories,
   fetchPage,
@@ -23,6 +24,7 @@ import { ApiError } from '@/services/api';
 import { adminPaths } from '@/lib/paths';
 import {
   adminMe,
+  fetchAdminAttributes,
   fetchAdminBrands,
   fetchAdminCategories,
   fetchAdminDeliveryRates,
@@ -52,6 +54,7 @@ import {
 } from '@/pages/admin/AdminProductEditPage';
 import { AdminCategoriesPage, type AdminCategoriesData } from '@/pages/admin/AdminCategoriesPage';
 import { AdminBrandsPage, type AdminBrandsData } from '@/pages/admin/AdminBrandsPage';
+import { AdminAttributesPage, type AdminAttributesData } from '@/pages/admin/AdminAttributesPage';
 import { AdminInventoryPage, type AdminInventoryData } from '@/pages/admin/AdminInventoryPage';
 import type { OrderSource, OrderStatus } from '@/types/admin';
 import { queryFromSearchParams } from '@/features/catalog/query';
@@ -108,11 +111,13 @@ async function catalogLoader({ params, request }: LoaderFunctionArgs): Promise<C
     url.searchParams,
     category ? { category: category.slug } : {},
   );
-  const [{ products, meta }, brands] = await Promise.all([
+  const [{ products, meta }, brands, facets] = await Promise.all([
     fetchProducts(query, request.signal),
     fetchBrands(request.signal),
+    // Attribute filters are optional: if their counts cannot load, the catalog still renders.
+    fetchAttributeFacets(query, request.signal).catch(() => []),
   ]);
-  return { products, meta, brands, category };
+  return { products, meta, brands, category, facets };
 }
 
 async function productLoader({ params, request }: LoaderFunctionArgs): Promise<ProductData> {
@@ -175,12 +180,13 @@ async function adminProductLoader({
   params,
   request,
 }: LoaderFunctionArgs): Promise<AdminProductEditData> {
-  const [product, categories, brands] = await Promise.all([
+  const [product, categories, brands, attributes] = await Promise.all([
     params.id ? fetchAdminProduct(params.id, request.signal) : null,
     fetchAdminCategories(request.signal),
     fetchAdminBrands(request.signal),
+    fetchAdminAttributes(request.signal),
   ]);
-  return { product, categories, brands };
+  return { product, categories, brands, attributes };
 }
 
 async function adminInventoryLoader({ request }: LoaderFunctionArgs): Promise<AdminInventoryData> {
@@ -243,6 +249,13 @@ const adminRoutes = [
         element: <AdminBrandsPage />,
         loader: async ({ request }: LoaderFunctionArgs): Promise<AdminBrandsData> => ({
           brands: await fetchAdminBrands(request.signal),
+        }),
+      },
+      {
+        path: 'attributes',
+        element: <AdminAttributesPage />,
+        loader: async ({ request }: LoaderFunctionArgs): Promise<AdminAttributesData> => ({
+          attributes: await fetchAdminAttributes(request.signal),
         }),
       },
       { path: 'inventory', element: <AdminInventoryPage />, loader: adminInventoryLoader },
