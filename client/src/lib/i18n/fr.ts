@@ -233,6 +233,7 @@ export const fr = {
   source: { WEBSITE: 'Site web', WHATSAPP: 'WhatsApp' },
   deliveryType: { HOME: 'À domicile', STOP_DESK: 'Point relais' },
   admin: {
+    cancel: 'Annuler',
     title: 'Administration',
     login: 'Connexion administrateur',
     email: 'E-mail',
@@ -364,6 +365,20 @@ export const fr = {
     stockLeft: 'Stock : {count}',
   },
   adminCatalog: {
+    backToCategories: 'Retour aux catégories',
+    backToBrands: 'Retour aux marques',
+    backToAttributes: 'Retour aux attributs',
+    attribute: 'Attribut',
+    valuesTitle: 'Valeurs',
+    valuesHint:
+      "L'ordre de la liste est celui des filtres de la boutique. Une valeur utilisée par des produits ne peut pas être retirée.",
+    slugAuto: 'Automatique',
+    moveValueUp: 'Monter la valeur {index}',
+    moveValueDown: 'Descendre la valeur {index}',
+    removeValue: 'Retirer la valeur {index}',
+    valueInUse: 'Utilisée par des produits : retirez-la de ces produits avant de la supprimer.',
+    valuesSaveError:
+      "L'attribut est créé, mais certaines valeurs n'ont pas pu être enregistrées (slug déjà utilisé ?). Vérifiez-les puis enregistrez à nouveau.",
     productsTitle: 'Produits',
     newProduct: 'Nouveau produit',
     search: 'Recherche',
@@ -385,7 +400,6 @@ export const fr = {
     stock: 'Stock',
     edit: 'Modifier',
     delete: 'Supprimer',
-    close: 'Fermer',
     confirmDelete: 'Supprimer définitivement ?',
     backToProducts: 'Retour aux produits',
     viewOnSite: 'Voir sur le site',
@@ -464,7 +478,6 @@ export const fr = {
       'Les catégories actives apparaissent dans la navigation du site, triées par ordre croissant. Une catégorie contenant des produits ne peut pas être supprimée.',
     category: 'Catégorie',
     newCategory: 'Nouvelle catégorie',
-    editCategory: 'Modifier la catégorie',
     noCategoriesYet: 'Aucune catégorie.',
     categoryDeleteBlocked:
       'Cette catégorie contient des produits : retirez-les ou désactivez la catégorie.',
@@ -485,7 +498,7 @@ export const fr = {
       'Les marques actives sont proposées comme filtre dans le catalogue. Une marque ayant des produits ne peut pas être supprimée.',
     brandName: 'Nom',
     newBrand: 'Nouvelle marque',
-    addBrand: 'Ajouter',
+    brandLogoMissing: 'Pas de logo',
     noBrands: 'Aucune marque.',
     brandConflict: 'Une marque avec ce nom ou ce slug existe déjà.',
     brandDeleteBlocked: 'Cette marque a des produits : réattribuez-les ou désactivez la marque.',
@@ -493,7 +506,6 @@ export const fr = {
     attributesHint:
       'Les attributs servent de filtres dans la boutique (Genre, Mouvement…). Une valeur qui ne correspond à aucun produit est masquée du filtre. Un attribut ou une valeur utilisés par des produits ne peuvent pas être supprimés.',
     newAttribute: 'Nouvel attribut',
-    editAttribute: "Modifier l'attribut",
     attributeConflict:
       'Ce slug est déjà utilisé, ou des produits ont plusieurs valeurs de cet attribut : gardez-en une par produit avant de passer en choix unique.',
     attributeSlugHintEdit:
@@ -501,19 +513,14 @@ export const fr = {
     allowMultiple: 'Plusieurs valeurs par produit',
     multiSelect: 'Choix multiple',
     singleSelect: 'Choix unique',
-    value: 'Valeur',
     newValue: 'Ajouter une valeur',
-    editValue: 'Modifier la valeur',
     valueLabelFr: 'Libellé (français)',
     valueLabelAr: 'Libellé (arabe)',
     noValues: 'Aucune valeur.',
     noAttributes: 'Aucun attribut.',
     notSpecified: 'Non précisé',
-    actions: 'Actions',
     attributeDeleteBlocked:
       'Des produits utilisent cet attribut : retirez-leur ses valeurs avant de le supprimer.',
-    valueDeleteBlocked:
-      'Des produits utilisent cette valeur : retirez-la de ces produits avant de la supprimer.',
     inventoryTitle: 'Stock',
     inventoryHint:
       'Saisissez une quantité positive pour une entrée de stock, négative pour une sortie. Chaque ajustement est enregistré avec son auteur.',

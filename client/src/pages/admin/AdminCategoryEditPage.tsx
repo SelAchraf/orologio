@@ -1,0 +1,220 @@
+import { useState, type FormEvent } from 'react';
+import { useLoaderData, useNavigate, useRevalidator } from 'react-router';
+import { pick, useLocale, useT } from '@/lib/i18n';
+import { adminPaths } from '@/lib/paths';
+import { usePageMeta } from '@/hooks/usePageMeta';
+import { createCategory, updateCategory, uploadCategoryImage } from '@/services/admin';
+import { ApiError } from '@/services/api';
+import type { AdminCategory } from '@/types/admin';
+import { Checkbox, Input, Label } from '@/components/ui/Field';
+import { Notice } from '@/components/admin/Notice';
+import { useAction } from '@/features/admin/useAction';
+import { SLUG_HTML_PATTERN, text, textareaClass } from '@/features/admin/catalog/form';
+import { CategoryImageField } from '@/features/admin/catalog/CategoryImageField';
+import {
+  AdminFormActions,
+  AdminFormHeader,
+  FlashNotice,
+  type FlashState,
+} from '@/features/admin/AdminFormPage';
+
+export interface AdminCategoryEditData {
+  /** null on the "new category" route. */
+  category: AdminCategory | null;
+}
+
+export function AdminCategoryEditPage() {
+  const { category } = useLoaderData() as AdminCategoryEditData;
+  const { locale } = useLocale();
+  const t = useT();
+  const navigate = useNavigate();
+  const revalidator = useRevalidator();
+  const { msg, busy, run } = useAction();
+  const image = useAction();
+  /** Image picked before the category exists; uploaded right after it is created. */
+  const [stagedImage, setStagedImage] = useState<File | null>(null);
+  const title = category ? pick(category, 'name', locale) : t('adminCatalog', 'newCategory');
+  usePageMeta(title);
+  const list = adminPaths.categories(locale);
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const slug = text(form, 'slug');
+    const descriptionFr = text(form, 'descriptionFr');
+    const descriptionAr = text(form, 'descriptionAr');
+    const base = {
+      nameFr: text(form, 'nameFr'),
+      nameAr: text(form, 'nameAr'),
+      sortOrder: Math.max(0, Math.floor(Number(text(form, 'sortOrder')) || 0)),
+      isActive: form.get('isActive') === 'on',
+    };
+    let created: AdminCategory | undefined;
+    const ok = await run(
+      async () => {
+        if (category) {
+          await updateCategory(category.id, {
+            ...base,
+            slug,
+            descriptionFr: descriptionFr || null,
+            descriptionAr: descriptionAr || null,
+          });
+          return;
+        }
+        created = await createCategory({
+          ...base,
+          ...(slug ? { slug } : {}),
+          ...(descriptionFr ? { descriptionFr } : {}),
+          ...(descriptionAr ? { descriptionAr } : {}),
+        });
+      },
+      {
+        error: t('admin', 'saveError'),
+        conflict: t('adminCatalog', 'slugConflict'),
+      },
+    );
+    if (!ok) return;
+
+    if (created && stagedImage) {
+      try {
+        await uploadCategoryImage(created.id, stagedImage);
+      } catch (err) {
+        // The category exists; open its edit page so the image can be added again.
+        const message =
+          err instanceof ApiError && err.status === 503
+            ? t('adminCatalog', 'uploadsUnavailable')
+            : t('adminCatalog', 'imageInvalid');
+        navigate(adminPaths.category(locale, created.id), {
+          replace: true,
+          state: { flash: { kind: 'error', text: message } } satisfies FlashState,
+        });
+        return;
+      }
+    }
+    navigate(list, {
+      state: { flash: { kind: 'success', text: t('admin', 'saved') } } satisfies FlashState,
+    });
+  }
+
+  return (
+    <div className="space-y-6">
+      <AdminFormHeader
+        backTo={list}
+        backLabel={t('adminCatalog', 'backToCategories')}
+        title={title}
+      />
+      <FlashNotice />
+      <form onSubmit={onSubmit} className="space-y-6">
+        <section className="grid gap-4 border border-line bg-white p-6 sm:grid-cols-2">
+          <h2 className="font-display text-2xl text-forest sm:col-span-2">
+            {t('adminCatalog', 'details')}
+          </h2>
+          <div>
+            <Label htmlFor="nameFr">{t('adminCatalog', 'nameFr')}</Label>
+            <Input
+              id="nameFr"
+              name="nameFr"
+              defaultValue={category?.nameFr ?? ''}
+              required
+              maxLength={120}
+            />
+          </div>
+          <div>
+            <Label htmlFor="nameAr">{t('adminCatalog', 'nameAr')}</Label>
+            <Input
+              id="nameAr"
+              name="nameAr"
+              dir="rtl"
+              defaultValue={category?.nameAr ?? ''}
+              required
+              maxLength={120}
+            />
+          </div>
+          <div>
+            <Label htmlFor="slug">{t('adminCatalog', 'slug')}</Label>
+            <Input
+              id="slug"
+              name="slug"
+              dir="ltr"
+              defaultValue={category?.slug ?? ''}
+              required={Boolean(category)}
+              maxLength={80}
+              pattern={SLUG_HTML_PATTERN}
+              aria-describedby="slug-hint"
+            />
+            <p id="slug-hint" className="mt-1 text-xs text-muted">
+              {t('adminCatalog', category ? 'slugHintEdit' : 'slugHint')}
+            </p>
+          </div>
+          <div>
+            <Label htmlFor="sortOrder">{t('adminCatalog', 'sortOrder')}</Label>
+            <Input
+              id="sortOrder"
+              name="sortOrder"
+              type="number"
+              min={0}
+              max={10000}
+              step={1}
+              dir="ltr"
+              defaultValue={category?.sortOrder ?? 0}
+              required
+            />
+          </div>
+          <div>
+            <Label htmlFor="descriptionFr">{t('adminCatalog', 'descriptionFr')}</Label>
+            <textarea
+              id="descriptionFr"
+              name="descriptionFr"
+              rows={4}
+              className={textareaClass}
+              defaultValue={category?.descriptionFr ?? ''}
+              maxLength={2000}
+            />
+          </div>
+          <div>
+            <Label htmlFor="descriptionAr">{t('adminCatalog', 'descriptionAr')}</Label>
+            <textarea
+              id="descriptionAr"
+              name="descriptionAr"
+              rows={4}
+              dir="rtl"
+              className={textareaClass}
+              defaultValue={category?.descriptionAr ?? ''}
+              maxLength={2000}
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <Checkbox
+              id="isActive"
+              name="isActive"
+              label={t('adminCatalog', 'activeOnSite')}
+              defaultChecked={category?.isActive ?? true}
+            />
+          </div>
+        </section>
+
+        <section className="border border-line bg-white p-6">
+          <CategoryImageField
+            category={category}
+            staged={stagedImage}
+            onStage={setStagedImage}
+            onChanged={() => revalidator.revalidate()}
+            action={image}
+          />
+          {image.msg && (
+            <div className="mt-3">
+              <Notice kind={image.msg.kind}>{image.msg.text}</Notice>
+            </div>
+          )}
+        </section>
+
+        <AdminFormActions
+          busy={busy}
+          cancelTo={list}
+          msg={msg}
+          submitLabel={category ? undefined : t('adminCatalog', 'create')}
+        />
+      </form>
+    </div>
+  );
+}

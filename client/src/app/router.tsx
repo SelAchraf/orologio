@@ -24,9 +24,11 @@ import { ApiError } from '@/services/api';
 import { adminPaths } from '@/lib/paths';
 import {
   adminMe,
+  fetchAdminAttribute,
   fetchAdminAttributes,
   fetchAdminBrands,
   fetchAdminCategories,
+  fetchAdminCategory,
   fetchAdminDeliveryRates,
   fetchAdminOrder,
   fetchAdminOrders,
@@ -55,6 +57,15 @@ import {
 import { AdminCategoriesPage, type AdminCategoriesData } from '@/pages/admin/AdminCategoriesPage';
 import { AdminBrandsPage, type AdminBrandsData } from '@/pages/admin/AdminBrandsPage';
 import { AdminAttributesPage, type AdminAttributesData } from '@/pages/admin/AdminAttributesPage';
+import {
+  AdminCategoryEditPage,
+  type AdminCategoryEditData,
+} from '@/pages/admin/AdminCategoryEditPage';
+import { AdminBrandEditPage, type AdminBrandEditData } from '@/pages/admin/AdminBrandEditPage';
+import {
+  AdminAttributeEditPage,
+  type AdminAttributeEditData,
+} from '@/pages/admin/AdminAttributeEditPage';
 import { AdminInventoryPage, type AdminInventoryData } from '@/pages/admin/AdminInventoryPage';
 import type { OrderSource, OrderStatus } from '@/types/admin';
 import { queryFromSearchParams } from '@/features/catalog/query';
@@ -189,6 +200,36 @@ async function adminProductLoader({
   return { product, categories, brands, attributes };
 }
 
+// Category, brand and attribute forms serve both the "new" route (no id) and the edit route.
+async function adminCategoryLoader({
+  params,
+  request,
+}: LoaderFunctionArgs): Promise<AdminCategoryEditData> {
+  return {
+    category: params.id ? await fetchAdminCategory(params.id, request.signal) : null,
+  };
+}
+
+/** The API has no single-brand read, so the brand is picked from the list. */
+async function adminBrandLoader({
+  params,
+  request,
+}: LoaderFunctionArgs): Promise<AdminBrandEditData> {
+  if (!params.id) return { brand: null };
+  const brand = (await fetchAdminBrands(request.signal)).find((b) => b.id === params.id);
+  if (!brand) throw new Response('Not found', { status: 404 });
+  return { brand };
+}
+
+async function adminAttributeLoader({
+  params,
+  request,
+}: LoaderFunctionArgs): Promise<AdminAttributeEditData> {
+  return {
+    attribute: params.id ? await fetchAdminAttribute(params.id, request.signal) : null,
+  };
+}
+
 async function adminInventoryLoader({ request }: LoaderFunctionArgs): Promise<AdminInventoryData> {
   const p = new URL(request.url).searchParams;
   const [stock, movements] = await Promise.all([
@@ -244,6 +285,8 @@ const adminRoutes = [
           categories: await fetchAdminCategories(request.signal),
         }),
       },
+      { path: 'categories/new', element: <AdminCategoryEditPage />, loader: adminCategoryLoader },
+      { path: 'categories/:id', element: <AdminCategoryEditPage />, loader: adminCategoryLoader },
       {
         path: 'brands',
         element: <AdminBrandsPage />,
@@ -251,6 +294,8 @@ const adminRoutes = [
           brands: await fetchAdminBrands(request.signal),
         }),
       },
+      { path: 'brands/new', element: <AdminBrandEditPage />, loader: adminBrandLoader },
+      { path: 'brands/:id', element: <AdminBrandEditPage />, loader: adminBrandLoader },
       {
         path: 'attributes',
         element: <AdminAttributesPage />,
@@ -258,6 +303,8 @@ const adminRoutes = [
           attributes: await fetchAdminAttributes(request.signal),
         }),
       },
+      { path: 'attributes/new', element: <AdminAttributeEditPage />, loader: adminAttributeLoader },
+      { path: 'attributes/:id', element: <AdminAttributeEditPage />, loader: adminAttributeLoader },
       { path: 'inventory', element: <AdminInventoryPage />, loader: adminInventoryLoader },
       {
         path: 'delivery',

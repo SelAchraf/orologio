@@ -305,6 +305,16 @@ export async function fetchAdminCategories(signal?: AbortSignal): Promise<AdminC
   });
   return data.categories;
 }
+export async function fetchAdminCategory(
+  categoryId: string,
+  signal?: AbortSignal,
+): Promise<AdminCategory> {
+  const { data } = await api.get<{ category: AdminCategory }>(`${A}/categories/${id(categoryId)}`, {
+    ...opts,
+    signal,
+  });
+  return data.category;
+}
 export async function createCategory(input: CategoryInput): Promise<AdminCategory> {
   const { data } = await api.post<{ category: AdminCategory }>(`${A}/categories`, input, opts);
   return data.category;
@@ -361,6 +371,16 @@ export async function fetchAdminAttributes(signal?: AbortSignal): Promise<AdminA
     signal,
   });
   return data.attributes;
+}
+export async function fetchAdminAttribute(
+  attributeId: string,
+  signal?: AbortSignal,
+): Promise<AdminAttribute> {
+  const { data } = await api.get<{ attribute: AdminAttribute }>(
+    `${A}/attributes/${id(attributeId)}`,
+    { ...opts, signal },
+  );
+  return data.attribute;
 }
 export async function createAttribute(input: AttributeInput): Promise<AdminAttribute> {
   const { data } = await api.post<{ attribute: AdminAttribute }>(`${A}/attributes`, input, opts);
