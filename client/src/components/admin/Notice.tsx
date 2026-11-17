@@ -7,13 +7,13 @@ export function Notice({
 }) {
   const tone =
     kind === 'success'
-      ? 'border-success/40 text-success'
+      ? 'border-success/40 border-s-success text-success'
       : kind === 'error'
-        ? 'border-danger/40 text-danger'
+        ? 'border-danger/40 border-s-danger text-danger'
         : 'border-line text-muted';
   return (
     <p
-      className={`border bg-white px-4 py-3 text-sm ${tone}`}
+      className={`border border-s-2 bg-white px-4 py-3 text-sm ${tone}`}
       role={kind === 'error' ? 'alert' : 'status'}
     >
       {children}

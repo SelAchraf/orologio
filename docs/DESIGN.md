@@ -42,6 +42,8 @@ Rules:
 - Use uppercase and letter spacing sparingly for short Latin labels.
 - Avoid tiny text for important product information.
 
+Implemented scale (`client/src/styles/index.css`): `text-display-1` (hero) to `text-display-4` (card and block titles) for serif headings, fluid between phone and desktop; display figures use lining numerals.
+
 ## 4. Layout and composition
 
 - Generous but purposeful whitespace.
@@ -52,6 +54,8 @@ Rules:
 - Use consistent image ratios within a product collection.
 - Keep navigation, filters, cart, and checkout immediately understandable.
 - Avoid excessive cards, heavy shadows, glass effects, gradients, and ornamental decoration.
+
+Implemented rhythm: `py-section` between home sections, `pt-page` at the top of a page, and the layout adds the space above the footer (a page ending on a full-bleed band sets `data-flush-end`). One soft shadow token, `shadow-lift`, is used only on hovered cards.
 
 ## 5. Components
 

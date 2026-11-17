@@ -108,14 +108,14 @@ export function MobileNav({
                   end={item.end}
                   onClick={onClose}
                   className={({ isActive }) =>
-                    `border-b py-3 font-display text-2xl text-forest ${isActive ? 'border-forest' : 'border-line'}`
+                    `flex min-h-14 items-center border-b font-display text-2xl text-forest transition-colors hover:border-forest ${isActive ? 'border-forest' : 'border-line'}`
                   }
                 >
                   {item.label}
                 </NavLink>
               ))}
             </nav>
-            <div className="mt-auto">
+            <div className="mt-auto border-t border-line pt-6">
               <LanguageSwitcher />
             </div>
           </motion.div>

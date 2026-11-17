@@ -83,14 +83,17 @@ async function layoutLoader({ params, request }: LoaderFunctionArgs): Promise<La
 }
 
 async function homeLoader({ request }: LoaderFunctionArgs): Promise<HomeData> {
-  const [featured, newest] = await Promise.all([
+  const [featured, newest, brands] = await Promise.all([
     fetchProducts({ featured: true, pageSize: 8 }, request.signal),
     fetchProducts({ sort: 'newest', pageSize: 8 }, request.signal),
+    // The brand band is optional: if brands cannot load, the home page still renders without it.
+    fetchBrands(request.signal).catch((): Awaited<ReturnType<typeof fetchBrands>> => []),
   ]);
   const featuredIds = new Set(featured.products.map((p) => p.id));
   return {
     featured: featured.products,
     newArrivals: newest.products.filter((p) => !featuredIds.has(p.id)).slice(0, 4),
+    brands: brands.filter((b): b is HomeData['brands'][number] => Boolean(b.imageUrl)),
   };
 }
 

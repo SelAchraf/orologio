@@ -287,7 +287,7 @@ export function AdminProductEditPage() {
         {t('adminCatalog', 'backToProducts')}
       </Link>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-display text-3xl text-forest sm:text-4xl">{title}</h1>
+        <h1 className="font-display text-display-3 text-forest">{title}</h1>
         {product?.isPublished && (
           <Link
             to={paths.product(locale, product.slug)}

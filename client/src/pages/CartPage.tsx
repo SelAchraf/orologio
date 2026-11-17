@@ -72,15 +72,18 @@ export function CartPage() {
     : null;
 
   return (
-    <Container className="py-10 sm:py-14">
+    <Container className="pt-page">
       <Link
         to={paths.shop(locale)}
-        className="inline-flex items-center gap-2 text-sm text-muted hover:text-forest"
+        className="group inline-flex min-h-11 items-center gap-2 text-sm text-muted transition-colors hover:text-forest"
       >
-        <ArrowLeft className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+        <ArrowLeft
+          className="size-4 transition-transform duration-300 group-hover:-translate-x-0.5 motion-reduce:transform-none rtl:-scale-x-100 rtl:group-hover:translate-x-0.5"
+          aria-hidden="true"
+        />
         {t('cart', 'continueShopping')}
       </Link>
-      <h1 className="mt-4 font-display text-4xl text-forest sm:text-5xl">{t('cart', 'title')}</h1>
+      <h1 className="mt-2 font-display text-display-2 text-forest">{t('cart', 'title')}</h1>
 
       {items.length === 0 ? (
         <div className="mt-10">
@@ -122,9 +125,9 @@ export function CartPage() {
           </section>
 
           <aside className="lg:col-span-4">
-            <div className="border border-line bg-white p-6">
+            <div className="border border-line bg-white p-6 sm:p-8 lg:sticky lg:top-28">
               <h2 className="text-sm font-semibold text-forest">{t('cart', 'subtotal')}</h2>
-              <p className="mt-2 font-display text-3xl text-forest tabular-nums">
+              <p className="mt-2 font-display text-[2.25rem] leading-tight text-forest tabular-nums">
                 {formatPrice(subtotal, locale)}
               </p>
               <p className="mt-3 text-sm text-muted">{t('cart', 'deliveryNote')}</p>

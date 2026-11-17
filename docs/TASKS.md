@@ -77,6 +77,7 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [x] Implement public store settings. `DONE` 2026-11-15 — `GET/PUT /admin/settings` (validated: E.164 WhatsApp number, e-mail, URLs; unknown keys refused) + settings screen; `GET /admin/pages`, `PUT /admin/pages/:key` + pages editor (about, FAQ, policies; publish toggle).
 - [x] Implement homepage content management if required. `DONE` 2026-11-16 — not required: the owner confirmed homepage copy stays in the FR/AR dictionaries (D-025). Nothing to build.
 - [x] Implement admin catalog management screens (products, variants, images, categories, brands, inventory adjustments). `DONE` 2026-11-16 — full scope approved (D-025): product list (search, status filter), product create/edit (details, categories, brand, feature, publish, delete), variants editor, images editor, categories, brands, inventory with adjustments and recent movements; FR/AR. Verified end to end in headless Chrome against the local API. Not verified: a successful image upload (Cloudinary credentials still missing — the 503 path is verified; real upload stays on the Phase 7 checklist).
+- [x] Brand logos (admin) and home brand marquee. `DONE` 2026-11-17 — D-026: migration, `PUT`/`DELETE /admin/brands/:id/image`, logo well on the Marques page (drop/click, preview, replace, remove), "Nos marques" band on the home page. 6 new server tests. Real Cloudinary upload of a logo not yet tried (tests mock Cloudinary).
 
 ## Phase 7 — Quality and launch
 

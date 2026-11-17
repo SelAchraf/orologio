@@ -14,7 +14,7 @@ const dot: Record<OrderStatus, string> = {
 export function StatusBadge({ status }: { status: OrderStatus }) {
   const t = useT();
   return (
-    <span className="inline-flex items-center gap-2 text-sm whitespace-nowrap">
+    <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-2.5 py-0.5 text-sm whitespace-nowrap">
       <span className={`size-2 rounded-full ${dot[status]}`} aria-hidden="true" />
       {t('status', status)}
     </span>

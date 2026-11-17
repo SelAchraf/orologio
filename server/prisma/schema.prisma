@@ -111,13 +111,16 @@ model Session {
 // ---------------------------------------------------------------------------
 
 model Brand {
-  id        String    @id @default(cuid())
-  slug      String    @unique
-  name      String    @unique
-  isActive  Boolean   @default(true)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  products  Product[]
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  name          String    @unique
+  /// Logo shown on the storefront; both fields are null until an image is uploaded.
+  imageUrl      String?
+  imagePublicId String?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  products      Product[]
 
   @@map("brands")
 }

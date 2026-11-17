@@ -6,8 +6,9 @@ import type {
 } from 'react';
 
 // 16px on phones so iOS Safari does not zoom the page when a field takes focus.
+// One height for every single-line control so fields, selects and buttons line up in a row.
 const control =
-  'w-full border border-line bg-white px-3 py-2.5 text-base text-charcoal placeholder:text-muted focus-visible:border-forest sm:text-sm';
+  'min-h-11 w-full border border-line bg-white px-3.5 py-2.5 text-base text-charcoal transition-colors duration-200 placeholder:text-muted hover:border-charcoal/30 focus-visible:border-forest disabled:cursor-not-allowed disabled:bg-ivory disabled:text-muted sm:text-sm';
 
 export function Label({ htmlFor, children }: { htmlFor: string; children: ReactNode }) {
   return (
@@ -43,8 +44,8 @@ export function Checkbox({
   ...rest
 }: InputHTMLAttributes<HTMLInputElement> & { id: string; label: string }) {
   return (
-    <label htmlFor={id} className="flex cursor-pointer items-center gap-2 py-1 text-sm">
-      <input id={id} type="checkbox" className="size-4 accent-forest" {...rest} />
+    <label htmlFor={id} className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm">
+      <input id={id} type="checkbox" className="size-[1.125rem] shrink-0 accent-forest" {...rest} />
       {label}
     </label>
   );

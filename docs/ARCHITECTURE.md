@@ -264,7 +264,7 @@ Potential admin endpoints:
 
 These are proposed contracts. Define request/response schemas, authorization, pagination, filtering, and error formats before implementation.
 
-Implemented so far (2026-11-15): public `GET /categories`, `GET /brands`, `GET /products`, `GET /products/:slug`, `GET /settings`, `GET /pages/:key`, `GET /delivery-rates`, `POST /orders/quote`, `POST /orders`; admin `/admin/auth/*`, `/admin/categories`, `/admin/brands`, `/admin/products` (+ variants, images), `/admin/inventory`, `/admin/delivery-rates`, `/admin/orders` (list, manual WhatsApp order, detail, internal note, `PATCH /:id/status`), `/admin/settings`, `/admin/pages`, `/admin/dashboard`. Errors use `{ error: { code, message, details? } }`; money is serialized as decimal strings.
+Implemented so far (2026-11-15): public `GET /categories`, `GET /brands`, `GET /products`, `GET /products/:slug`, `GET /settings`, `GET /pages/:key`, `GET /delivery-rates`, `POST /orders/quote`, `POST /orders`; admin `/admin/auth/*`, `/admin/categories`, `/admin/brands` (+ `PUT`/`DELETE /:id/image` for the logo, 2026-11-17), `/admin/products` (+ variants, images), `/admin/inventory`, `/admin/delivery-rates`, `/admin/orders` (list, manual WhatsApp order, detail, internal note, `PATCH /:id/status`), `/admin/settings`, `/admin/pages`, `/admin/dashboard`. Errors use `{ error: { code, message, details? } }`; money is serialized as decimal strings.
 
 ## 8. WhatsApp integration boundary
 

@@ -37,7 +37,7 @@ export function CatalogFilters({ brands }: { brands: Brand[] }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5" aria-label={t('catalog', 'filters')}>
+    <form onSubmit={onSubmit} className="space-y-6" aria-label={t('catalog', 'filters')}>
       {brands.length > 0 && (
         <div>
           <Label htmlFor={`${id}-brand`}>{t('catalog', 'brand')}</Label>
@@ -97,7 +97,7 @@ export function CatalogFilters({ brands }: { brands: Brand[] }) {
         defaultChecked={params.get('stock') === '1'}
       />
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 border-t border-line pt-6">
         <Button type="submit" variant="secondary">
           {t('catalog', 'apply')}
         </Button>

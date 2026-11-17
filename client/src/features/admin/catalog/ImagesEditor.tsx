@@ -13,12 +13,10 @@ import { Button } from '@/components/ui/Button';
 import { Input, Label } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '../useAction';
-import { text } from './form';
+import { MAX_BYTES, TYPES, text } from './form';
 
 /** Mirrors the server limits (D-012); the server validates again, including file content. */
 const MAX_IMAGES = 12;
-const MAX_BYTES = 5 * 1024 * 1024;
-const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 
 function ImageRow({
   product,

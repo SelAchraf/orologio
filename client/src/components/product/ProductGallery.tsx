@@ -34,7 +34,7 @@ export function ProductGallery({
         />
       </div>
       {images.length > 1 && (
-        <ul className="flex gap-2 overflow-x-auto pb-1">
+        <ul className="flex gap-3 overflow-x-auto pb-1">
           {images.map((img, i) => (
             <li key={img.id} className="shrink-0">
               <button
@@ -42,7 +42,7 @@ export function ProductGallery({
                 onClick={() => setIndex(i)}
                 aria-label={t('product', 'imageOf', { index: i + 1, total: images.length })}
                 aria-current={i === index ? 'true' : undefined}
-                className={`block size-20 overflow-hidden border bg-white ${i === index ? 'border-forest' : 'border-line hover:border-muted'}`}
+                className={`block size-20 overflow-hidden border bg-white transition-[border-color,opacity] duration-200 ${i === index ? 'border-forest ring-1 ring-forest' : 'border-line opacity-75 hover:border-muted hover:opacity-100'}`}
               >
                 <img src={img.url} alt="" className="size-full object-cover" loading="lazy" />
               </button>

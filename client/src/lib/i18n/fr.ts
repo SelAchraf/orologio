@@ -25,6 +25,7 @@ export const fr = {
     featured: 'Sélection',
     newArrivals: 'Nouveautés',
     collections: 'Collections',
+    brands: 'Nos marques',
     viewAll: 'Voir tout',
     storyTitle: 'La maison OROLOGIO',
     storyText:
@@ -428,6 +429,15 @@ export const fr = {
     imageLimit: "Nombre maximal d'images atteint.",
     uploadsUnavailable:
       "L'envoi d'images n'est pas encore configuré sur le serveur (identifiants Cloudinary manquants).",
+    brandLogo: 'Logo',
+    brandLogoPick: 'Choisir ou déposer un logo',
+    brandLogoHint: 'Glissez une image ou cliquez. JPEG, PNG, WebP ou AVIF, 5 Mo maximum.',
+    brandLogoReplace: 'Remplacer le logo',
+    brandLogoRemove: 'Retirer le logo',
+    brandLogoConfirmRemove: 'Retirer le logo de cette marque ?',
+    brandLogoSaved: 'Logo enregistré.',
+    brandLogoRemoved: 'Logo retiré.',
+    brandLogoPending: 'Le logo sera envoyé après la création de la marque.',
     moveUp: "Monter l'image",
     moveDown: "Descendre l'image",
     deleteProduct: 'Supprimer le produit',

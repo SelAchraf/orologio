@@ -33,38 +33,41 @@ export function CatalogPage() {
   usePageMeta(title, description ?? t('meta', 'tagline'));
 
   return (
-    <Container className="py-10 sm:py-14">
-      <header className="mb-8">
+    <Container className="pt-page">
+      <header className="mb-10">
         <div className="md:grid md:grid-cols-12 md:items-end md:gap-10">
-          <div className="md:col-span-5">
-            <h1 className="font-display text-4xl text-forest sm:text-5xl">{title}</h1>
+          <div className={category ? 'md:col-span-5' : 'md:col-span-12'}>
+            <h1 className="font-display text-display-2 text-forest">{title}</h1>
             {description && <p className="mt-3 max-w-2xl text-muted">{description}</p>}
           </div>
-          {/* key: the picture is replaced, and revealed again, when the visitor changes category */}
-          <ImageReveal
-            key={category?.id ?? 'all'}
-            className="hidden aspect-5/2 overflow-hidden bg-forest md:col-span-7 md:block"
-          >
-            {category?.imageUrl ? (
-              <img
-                src={category.imageUrl}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="size-full object-cover"
-              />
-            ) : (
-              <SiteImage
-                name={category ? 'collection-fallback' : 'shop-banner'}
-                alt=""
-                sizes="(min-width: 1280px) 720px, 55vw"
-                className="size-full object-cover"
-              />
-            )}
-          </ImageReveal>
+          {/* Category pages only; the all-watches view has no banner.
+              key: the picture is replaced, and revealed again, when the visitor changes category. */}
+          {category && (
+            <ImageReveal
+              key={category.id}
+              className="hidden aspect-5/2 overflow-hidden bg-forest md:col-span-7 md:block"
+            >
+              {category.imageUrl ? (
+                <img
+                  src={category.imageUrl}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="size-full object-cover"
+                />
+              ) : (
+                <SiteImage
+                  name="collection-fallback"
+                  alt=""
+                  sizes="(min-width: 1280px) 720px, 55vw"
+                  className="size-full object-cover"
+                />
+              )}
+            </ImageReveal>
+          )}
         </div>
         {categories.length > 0 && (
-          <nav className="mt-6 flex flex-wrap gap-2" aria-label={t('catalog', 'category')}>
+          <nav className="mt-8 flex flex-wrap gap-2" aria-label={t('catalog', 'category')}>
             <CategoryChip
               to={`/${locale}/shop`}
               active={!category}
@@ -84,8 +87,8 @@ export function CatalogPage() {
 
       <CatalogToolbar total={meta.total} />
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-12">
-        <aside className="lg:col-span-3">
+      <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-12">
+        <aside className="lg:sticky lg:top-28 lg:col-span-3 lg:self-start">
           <button
             type="button"
             className="mb-4 flex min-h-11 items-center gap-2 text-sm font-medium text-forest lg:hidden"
@@ -122,7 +125,7 @@ function CategoryChip({ to, active, label }: { to: string; active: boolean; labe
     <a
       href={to}
       aria-current={active ? 'page' : undefined}
-      className={`inline-flex min-h-11 items-center border px-4 text-sm transition-colors ${active ? 'border-forest bg-forest text-ivory' : 'border-line bg-white text-charcoal hover:border-forest'}`}
+      className={`inline-flex min-h-11 items-center border px-4 text-sm transition-colors ${active ? 'border-forest bg-forest text-ivory' : 'border-line bg-white text-charcoal hover:border-forest hover:text-forest'}`}
     >
       {label}
     </a>

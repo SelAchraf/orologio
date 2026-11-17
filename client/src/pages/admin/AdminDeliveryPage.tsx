@@ -138,9 +138,7 @@ export function AdminDeliveryPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl text-forest sm:text-4xl">
-        {t('adminDelivery', 'title')}
-      </h1>
+      <h1 className="font-display text-display-3 text-forest">{t('adminDelivery', 'title')}</h1>
       <p className="max-w-3xl text-sm text-muted">{t('adminDelivery', 'hint')}</p>
       <p className="text-sm" aria-live="polite">
         {t('adminDelivery', 'configured', { count: configured, total: wilayas.length })}

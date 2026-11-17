@@ -3,8 +3,9 @@ import { Link } from 'react-router';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'whatsapp';
 
+// Hover lifts the button by a pixel and a press settles it back; both are dropped under reduced motion.
 const base =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-none border px-6 py-3 text-sm font-medium tracking-wide transition-colors disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-none border px-6 py-3 text-sm font-medium tracking-wide transition-[background-color,border-color,color,transform] duration-200 ease-out hover:-translate-y-px active:translate-y-0 active:duration-75 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 motion-reduce:transform-none';
 const variants: Record<Variant, string> = {
   primary: 'border-forest bg-forest text-ivory hover:bg-forest-deep',
   secondary: 'border-forest bg-transparent text-forest hover:bg-forest hover:text-ivory',

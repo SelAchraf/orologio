@@ -25,9 +25,7 @@ export function AdminDashboardPage() {
 
   return (
     <div className="space-y-10">
-      <h1 className="font-display text-3xl text-forest sm:text-4xl">
-        {t('adminDashboard', 'title')}
-      </h1>
+      <h1 className="font-display text-display-3 text-forest">{t('adminDashboard', 'title')}</h1>
 
       <section aria-labelledby="by-status">
         <h2 id="by-status" className="mb-3 text-sm font-semibold text-forest">

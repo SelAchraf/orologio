@@ -47,7 +47,7 @@ export function ProductActions({ product, variant }: { product: Product; variant
   return (
     <div className="space-y-4">
       {!outOfStock && (
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <label htmlFor="quantity" className="text-sm font-medium text-charcoal">
             {t('product', 'quantity')}
           </label>
@@ -93,7 +93,10 @@ export function ProductActions({ product, variant }: { product: Product; variant
         {added && (
           <>
             <span className="text-success">{t('product', 'addedToCart')}.</span>{' '}
-            <Link to={paths.cart(locale)} className="underline underline-offset-4">
+            <Link
+              to={paths.cart(locale)}
+              className="font-medium text-forest underline decoration-champagne decoration-2 underline-offset-4 hover:decoration-forest"
+            >
               {t('product', 'viewCart')}
             </Link>
           </>

@@ -22,8 +22,6 @@ IMAGES = {
     "story-atelier": ("story-atelier.jpg", 3 / 2, [640, 1200, 1800], None),
     # Supplied at 2:1. Trim the curtain edge on the left and keep all three straps inside 21:9.
     "divider-strap": ("divider-strap.jpg", 21 / 9, [800, 1600, 2400], (0.05, 0.12, 1.0, 0.955)),
-    # Supplied at 2:1. 5:2 keeps the whole watch roll and its cord in frame.
-    "shop-banner": ("shop-banner.jpg", 5 / 2, [640, 1200, 1800], (0.0, 0.12, 1.0, 0.93)),
     "collection-fallback": ("collection-fallback.jpg", 3 / 2, [600, 1200], None),
     "about-header": ("about-header.jpeg", 16 / 9, [640, 1280, 1920], None),
     "empty-tray": ("empty-tray.jpeg", 4 / 3, [400, 800], None),

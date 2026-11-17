@@ -30,7 +30,7 @@ export function AdminProductsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="font-display text-3xl text-forest sm:text-4xl">
+        <h1 className="font-display text-display-3 text-forest">
           {t('adminCatalog', 'productsTitle')}
         </h1>
         <ButtonLink to={adminPaths.newProduct(locale)}>

@@ -39,7 +39,8 @@ export function QuantityStepper({
         value={value}
         onChange={(e) => onChange(clamp(Number(e.target.value) || 1))}
         aria-label={label}
-        className="h-11 w-12 border-x border-line bg-white text-center text-base tabular-nums sm:text-sm"
+        // The browser's own spin arrows are hidden; the − and + buttons beside the field replace them.
+        className="h-11 w-12 [appearance:textfield] border-x border-line bg-white text-center text-base tabular-nums sm:text-sm [&::-webkit-inner-spin-button]:m-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:m-0 [&::-webkit-outer-spin-button]:appearance-none"
       />
       <button
         type="button"

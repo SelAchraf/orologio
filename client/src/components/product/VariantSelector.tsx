@@ -31,7 +31,7 @@ export function VariantSelector({
               role="radio"
               aria-checked={selected}
               onClick={() => onSelect(v.id)}
-              className={`min-h-11 border px-4 py-2 text-sm transition-colors ${selected ? 'border-forest bg-forest text-ivory' : 'border-line bg-white text-charcoal hover:border-forest'} ${out ? 'line-through opacity-70' : ''}`}
+              className={`min-h-11 border px-4 py-2 text-sm transition-colors duration-200 ${selected ? 'border-forest bg-forest text-ivory' : 'border-line bg-white text-charcoal hover:border-forest'} ${out ? 'line-through opacity-70' : ''}`}
             >
               <span>{pick(v, 'name', locale)}</span>
               <span className="ms-2 tabular-nums opacity-80">{formatPrice(v.price, locale)}</span>

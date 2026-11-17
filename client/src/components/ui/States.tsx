@@ -21,9 +21,12 @@ export function Spinner({ label }: { label?: string }) {
 export function ErrorState({ onRetry, message }: { onRetry?: () => void; message?: string }) {
   const t = useT();
   return (
-    <div className="border border-line bg-white px-6 py-12 text-center" role="alert">
-      <p className="font-display text-2xl text-forest">{t('states', 'error')}</p>
-      <p className="mt-2 text-muted">{message ?? t('states', 'errorDetail')}</p>
+    <div
+      className="border border-line border-t-danger bg-white px-6 py-14 text-center"
+      role="alert"
+    >
+      <p className="font-display text-display-4 text-forest">{t('states', 'error')}</p>
+      <p className="mx-auto mt-3 max-w-md text-muted">{message ?? t('states', 'errorDetail')}</p>
       {onRetry && (
         <Button variant="secondary" className="mt-6" onClick={onRetry}>
           {t('states', 'retry')}
@@ -44,7 +47,7 @@ export function EmptyState({
   illustrated?: boolean;
 }) {
   return (
-    <div className="border border-dashed border-line px-6 py-16 text-center">
+    <div className="border border-line bg-white/60 px-6 py-16 text-center sm:py-20">
       {illustrated && (
         <SiteImage
           name="empty-tray"
@@ -53,19 +56,30 @@ export function EmptyState({
           className="mx-auto mb-8 h-auto w-full max-w-72"
         />
       )}
-      <p className="font-display text-2xl text-forest">{title}</p>
-      {children && <div className="mt-4">{children}</div>}
+      <p className="mx-auto max-w-xl font-display text-display-4 text-forest">{title}</p>
+      {children && <div className="mt-6">{children}</div>}
     </div>
   );
 }
 
-export function SectionHeading({ title, action }: { title: string; action?: ReactNode }) {
+export function SectionHeading({
+  title,
+  action,
+  id,
+}: {
+  title: string;
+  action?: ReactNode;
+  /** Lets the surrounding section point at its heading with aria-labelledby. */
+  id?: string;
+}) {
   // The heading row is observed, not the rule: a rule scaled to zero width has no area to observe.
   const ref = useRef<HTMLDivElement>(null);
   const seen = useInView(ref, IN_VIEW);
   return (
-    <div ref={ref} className="relative mb-8 flex items-end justify-between gap-4 pb-4">
-      <h2 className="font-display text-3xl text-forest sm:text-4xl">{title}</h2>
+    <div ref={ref} className="relative mb-10 flex items-end justify-between gap-6 pb-5">
+      <h2 id={id} className="font-display text-display-3 text-forest">
+        {title}
+      </h2>
       {action}
       {/* The rule draws in from the reading-start edge the first time the heading is seen. */}
       <motion.span

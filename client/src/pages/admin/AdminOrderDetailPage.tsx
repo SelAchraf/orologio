@@ -84,7 +84,7 @@ export function AdminOrderDetailPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl text-forest sm:text-4xl" dir="ltr">
+          <h1 className="font-display text-display-3 text-forest" dir="ltr">
             {order.orderNumber}
           </h1>
           <p className="mt-1 text-sm text-muted">

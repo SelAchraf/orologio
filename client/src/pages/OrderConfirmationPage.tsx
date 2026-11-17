@@ -16,12 +16,10 @@ export function OrderConfirmationPage() {
   const stored = loadLastOrder(orderNumber);
 
   return (
-    <Container className="py-12 sm:py-16">
+    <Container className="pt-page">
       <div className="mx-auto max-w-2xl text-center">
         <CheckCircle2 className="mx-auto size-10 text-success" aria-hidden="true" />
-        <h1 className="mt-4 font-display text-4xl text-forest sm:text-5xl">
-          {t('order', 'title')}
-        </h1>
+        <h1 className="mt-5 font-display text-display-2 text-forest">{t('order', 'title')}</h1>
         <p className="mt-6 text-sm text-muted">{t('order', 'reference')}</p>
         <p className="mt-1 font-display text-3xl text-forest" dir="ltr">
           {orderNumber}
@@ -45,7 +43,7 @@ export function OrderConfirmationPage() {
       </div>
 
       {stored && (
-        <div className="mx-auto mt-12 grid max-w-3xl gap-8 border border-line bg-white p-6 sm:grid-cols-2">
+        <div className="mx-auto mt-12 grid max-w-3xl gap-10 border border-line bg-white p-6 sm:grid-cols-2 sm:p-8">
           <section>
             <h2 className="text-sm font-semibold text-forest">{t('order', 'deliveryTo')}</h2>
             <address className="mt-3 text-sm not-italic">

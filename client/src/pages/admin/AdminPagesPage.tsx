@@ -121,7 +121,7 @@ export function AdminPagesPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl text-forest sm:text-4xl">{t('adminPages', 'title')}</h1>
+      <h1 className="font-display text-display-3 text-forest">{t('adminPages', 'title')}</h1>
       <p className="max-w-3xl text-sm text-muted">{t('adminPages', 'hint')}</p>
       <div className="flex flex-wrap gap-2" role="tablist" aria-label={t('adminPages', 'select')}>
         {pages.map((p) => (

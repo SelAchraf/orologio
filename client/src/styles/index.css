@@ -18,6 +18,30 @@
   --font-display: 'Cormorant Garamond', Georgia, serif;
   --font-body: 'Inter', system-ui, sans-serif;
   --font-arabic: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', system-ui, sans-serif;
+
+  /*
+   * Display type scale (serif headings). Fluid between phone and desktop, so a page never
+   * picks its own heading sizes: text-display-1 hero, -2 page titles, -3 section headings,
+   * -4 card and block titles.
+   */
+  --text-display-1: clamp(2.75rem, 1.9rem + 3.6vw, 5rem);
+  --text-display-1--line-height: 1.02;
+  --text-display-1--letter-spacing: -0.01em;
+  --text-display-2: clamp(2.25rem, 1.8rem + 1.9vw, 3.5rem);
+  --text-display-2--line-height: 1.06;
+  --text-display-3: clamp(1.875rem, 1.6rem + 1.1vw, 2.625rem);
+  --text-display-3--line-height: 1.1;
+  --text-display-4: clamp(1.375rem, 1.3rem + 0.35vw, 1.625rem);
+  --text-display-4--line-height: 1.2;
+
+  /* Vertical rhythm: py-section between home sections, py-page at the top and bottom of a page. */
+  --spacing-section: clamp(4rem, 2.6rem + 5vw, 7.5rem);
+  --spacing-page: clamp(2.5rem, 1.9rem + 2.4vw, 4.5rem);
+
+  /* One soft lift for hovered cards; the only shadow on the storefront. */
+  --shadow-lift: 0 18px 40px -24px rgb(13 45 30 / 0.35);
+
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html {
@@ -76,6 +100,50 @@ body {
   outline-offset: 0;
 }
 
+/* On forest surfaces a forest ring would vanish; champagne keeps keyboard focus visible there. */
+:is(.bg-forest, .bg-forest-deep) :focus-visible {
+  outline-color: var(--color-champagne);
+}
+
+/* Fields marked invalid by their page get the danger border; the message itself stays as text. */
+:is(input, select, textarea)[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+/* One select arrow everywhere, drawn in forest, on the inline-end side in both directions. */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230d2d1e' stroke-width='1.5'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 1rem;
+  background-position: right 0.75rem center;
+  padding-inline-end: 2.5rem;
+}
+
+[dir='rtl'] select:not([multiple]):not([size]) {
+  background-position: left 0.75rem center;
+}
+
+/* Text links that draw their underline from the reading-start edge on hover and focus. */
+.link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  padding-bottom: 2px;
+  transition: background-size 350ms var(--ease-out-soft);
+}
+
+[dir='rtl'] .link-draw {
+  background-position: right bottom;
+}
+
+.link-draw:hover,
+.link-draw:focus-visible,
+.link-draw[aria-current='page'] {
+  background-size: 100% 1px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -95,5 +163,127 @@ body {
   .animate-spin {
     animation-iteration-count: infinite !important;
     animation-duration: 1.6s !important;
+  }
+}
+
+/* Inside a linked card, the title's underline draws when the whole card is hovered or focused. */
+.group:hover .link-draw,
+.group:focus-visible .link-draw,
+.group:focus-within .link-draw {
+  background-size: 100% 1px;
+}
+
+/* Cormorant defaults to old-style figures; prices and references read better with lining numerals. */
+.font-display {
+  font-variant-numeric: lining-nums;
+}
+
+/* Admin data tables: a quiet header band, hairline rows and a hover tint, shared by every list page. */
+.admin-shell table thead {
+  background-color: color-mix(in srgb, var(--color-ivory) 70%, white);
+}
+
+.admin-shell table th {
+  font-weight: 500;
+}
+
+.admin-shell table tbody tr {
+  border-top: 1px solid var(--color-line);
+  transition: background-color 150ms ease-out;
+}
+
+.admin-shell table tbody tr:hover {
+  background-color: var(--color-ivory);
+}
+
+/*
+ * Brand marquee (home). Each track holds the same set twice and slides by exactly half its
+ * width, so the end of one pass lines up with the start of the next. Transform only.
+ * --marquee-items (set inline) times --marquee-step gives the same pace at any brand count.
+ */
+.marquee {
+  --marquee-step: 4.6s;
+  --marquee-gap: 2.5rem;
+}
+
+@media (min-width: 640px) {
+  .marquee {
+    --marquee-step: 5.4s;
+    --marquee-gap: 3.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .marquee {
+    --marquee-step: 6.2s;
+    --marquee-gap: 4.5rem;
+  }
+}
+
+.marquee-row {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-slide calc(var(--marquee-items) * var(--marquee-step)) linear infinite;
+  will-change: transform;
+}
+
+.marquee-row[data-reverse] .marquee-track {
+  animation-direction: reverse;
+}
+
+.marquee-set {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--marquee-gap);
+  padding-inline-end: var(--marquee-gap);
+}
+
+.marquee-row:hover .marquee-track,
+.marquee-row:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Logos rest muted and come to full colour on hover or keyboard focus. */
+.marquee-logo {
+  filter: grayscale(1);
+  opacity: 0.55;
+  transition:
+    filter 400ms var(--ease-out-soft),
+    opacity 400ms var(--ease-out-soft);
+}
+
+.marquee-item:hover .marquee-logo,
+.marquee-item:focus-visible .marquee-logo {
+  filter: none;
+  opacity: 1;
+}
+
+.marquee-static {
+  display: none;
+}
+
+/* Reduced motion: no movement at all; the brands sit in one wrapped, centred grid instead. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-rows {
+    display: none;
+  }
+
+  .marquee-static {
+    display: flex;
   }
 }

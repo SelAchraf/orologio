@@ -49,7 +49,7 @@ export function AdminLayout() {
           end={item.end}
           onClick={() => setOpen(false)}
           className={({ isActive }) =>
-            `px-3 py-2 text-sm ${isActive ? 'bg-forest text-ivory' : 'text-charcoal hover:bg-line/60'}`
+            `flex min-h-10 items-center border-s-2 px-3 text-sm transition-colors duration-200 ${isActive ? 'border-champagne bg-forest text-ivory' : 'border-transparent text-charcoal hover:border-line hover:bg-ivory'}`
           }
         >
           {item.label}
@@ -57,7 +57,7 @@ export function AdminLayout() {
       ))}
       <Link
         to={paths.home(locale)}
-        className="mt-4 px-3 py-2 text-sm text-muted underline-offset-4 hover:underline"
+        className="mt-4 self-start px-3 py-2 text-sm text-muted transition-colors hover:text-forest"
       >
         {t('admin', 'navStorefront')}
       </Link>
@@ -65,8 +65,8 @@ export function AdminLayout() {
   );
 
   return (
-    <div className="flex min-h-dvh flex-col bg-ivory lg:flex-row">
-      <aside className="border-b border-line bg-white lg:w-64 lg:shrink-0 lg:border-e lg:border-b-0">
+    <div className="admin-shell flex min-h-dvh flex-col bg-ivory lg:flex-row">
+      <aside className="border-b border-line bg-white lg:sticky lg:top-0 lg:h-dvh lg:w-64 lg:shrink-0 lg:overflow-y-auto lg:border-e lg:border-b-0">
         <div className="flex items-center justify-between px-4 py-4 lg:block lg:px-6 lg:py-6">
           <div>
             <p className="font-display text-xl tracking-[0.2em] text-forest" dir="ltr">
@@ -99,7 +99,7 @@ export function AdminLayout() {
               <button
                 type="button"
                 onClick={logout}
-                className="inline-flex items-center gap-1 text-sm text-muted hover:text-danger"
+                className="inline-flex min-h-10 items-center gap-1.5 text-sm text-muted transition-colors hover:text-danger"
               >
                 <LogOut className="size-4 rtl:-scale-x-100" aria-hidden="true" />
                 {t('admin', 'logout')}

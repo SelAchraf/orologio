@@ -132,9 +132,7 @@ export function AdminNewOrderPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl text-forest sm:text-4xl">
-        {t('adminNewOrder', 'title')}
-      </h1>
+      <h1 className="font-display text-display-3 text-forest">{t('adminNewOrder', 'title')}</h1>
       <p className="max-w-3xl text-sm text-muted">{t('adminNewOrder', 'hint')}</p>
 
       <form onSubmit={onSubmit} noValidate className="grid gap-8 lg:grid-cols-5">

@@ -13,7 +13,7 @@ export function LanguageSwitcher({ className = '' }: { className?: string }) {
       lang={target}
       hrefLang={target}
       aria-label={`${t('nav', 'language')}: ${t('nav', 'switchTo')}`}
-      className={`text-sm font-medium text-forest underline-offset-4 hover:underline ${className}`}
+      className={`link-draw text-sm font-medium text-forest ${className}`}
     >
       {t('nav', 'switchTo')}
     </Link>

@@ -13,11 +13,11 @@ export function Pagination({ meta }: { meta: PageMeta }) {
     return `?${next.toString()}`;
   };
   const cls =
-    'inline-flex min-h-11 items-center border border-line bg-white px-4 text-sm transition-colors hover:border-forest aria-disabled:pointer-events-none aria-disabled:opacity-40';
+    'inline-flex min-h-11 items-center border border-line bg-white px-5 text-sm text-forest transition-colors hover:border-forest aria-disabled:pointer-events-none aria-disabled:opacity-40';
 
   return (
     <nav
-      className="mt-12 flex items-center justify-center gap-4"
+      className="mt-16 flex items-center justify-center gap-4 border-t border-line pt-8"
       aria-label={t('catalog', 'pagination')}
     >
       <Link to={link(meta.page - 1)} aria-disabled={meta.page <= 1} className={cls} rel="prev">

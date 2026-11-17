@@ -65,9 +65,7 @@ export function AdminSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-3xl text-forest sm:text-4xl">
-        {t('adminSettings', 'title')}
-      </h1>
+      <h1 className="font-display text-display-3 text-forest">{t('adminSettings', 'title')}</h1>
       <p className="max-w-3xl text-sm text-muted">{t('adminSettings', 'hint')}</p>
       <form
         onSubmit={onSubmit}

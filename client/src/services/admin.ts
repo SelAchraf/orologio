@@ -351,6 +351,25 @@ export async function deleteBrand(brandId: string): Promise<void> {
   await api.delete(`${A}/brands/${id(brandId)}`, opts);
 }
 
+/** Uploads or replaces a brand logo (validated server-side, stored in Cloudinary). */
+export async function uploadBrandImage(brandId: string, file: File): Promise<AdminBrand> {
+  const form = new FormData();
+  form.append('image', file);
+  const { data } = await api.put<{ brand: AdminBrand }>(`${A}/brands/${id(brandId)}/image`, form, {
+    ...opts,
+    timeout: 60_000,
+  });
+  return data.brand;
+}
+
+export async function removeBrandImage(brandId: string): Promise<AdminBrand> {
+  const { data } = await api.delete<{ brand: AdminBrand }>(
+    `${A}/brands/${id(brandId)}/image`,
+    opts,
+  );
+  return data.brand;
+}
+
 // Inventory
 export async function fetchInventory(
   query: InventoryQuery,

@@ -220,6 +220,7 @@ export interface AdminBrand {
   id: string;
   slug: string;
   name: string;
+  imageUrl: string | null;
   isActive: boolean;
   updatedAt: string;
   _count: { products: number };

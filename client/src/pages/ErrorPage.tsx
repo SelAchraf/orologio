@@ -28,7 +28,7 @@ function ErrorContent() {
     (error instanceof ApiError && error.status === 404);
 
   return (
-    <Container className="py-24 text-center">
+    <Container className="py-page text-center">
       {notFound && (
         <SiteImage
           name="empty-tray"
@@ -37,10 +37,10 @@ function ErrorContent() {
           className="mx-auto mb-10 h-auto w-full max-w-72"
         />
       )}
-      <h1 className="font-display text-4xl text-forest sm:text-5xl">
+      <h1 className="font-display text-display-2 text-forest">
         {notFound ? t('states', 'notFound') : t('states', 'error')}
       </h1>
-      <p className="mt-4 text-muted">
+      <p className="mx-auto mt-4 max-w-md text-muted">
         {notFound ? t('states', 'notFoundText') : t('states', 'errorDetail')}
       </p>
       <ButtonLink to={paths.home(locale)} variant="secondary" className="mt-8">

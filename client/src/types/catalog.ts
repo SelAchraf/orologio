@@ -4,6 +4,8 @@ export interface Brand {
   id: string;
   slug: string;
   name: string;
+  /** Logo URL; null until the store uploads one. */
+  imageUrl: string | null;
 }
 
 export interface Category {

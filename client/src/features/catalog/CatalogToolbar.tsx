@@ -27,7 +27,7 @@ export function CatalogToolbar({ total }: { total: number }) {
   }
 
   return (
-    <div className="flex flex-col gap-4 border-b border-line pb-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex flex-col gap-4 border-b border-line pb-5 lg:flex-row lg:items-center lg:justify-between">
       <form role="search" onSubmit={onSearch} className="flex w-full max-w-md items-stretch">
         <label htmlFor={`${id}-q`} className="sr-only">
           {t('catalog', 'search')}
@@ -42,15 +42,15 @@ export function CatalogToolbar({ total }: { total: number }) {
         />
         <button
           type="submit"
-          className="border border-line bg-white px-3 text-forest hover:bg-ivory"
+          className="flex min-w-11 items-center justify-center border border-forest bg-forest px-3 text-ivory transition-colors hover:bg-forest-deep"
           aria-label={t('catalog', 'search')}
         >
           <Search className="size-4" aria-hidden="true" />
         </button>
       </form>
 
-      <div className="flex items-center justify-between gap-4 sm:justify-end">
-        <p className="text-sm text-muted" aria-live="polite">
+      <div className="flex items-center justify-between gap-4 lg:justify-end">
+        <p className="text-sm whitespace-nowrap text-muted" aria-live="polite">
           {t('catalog', total === 1 ? 'results' : 'resultsPlural', { count: total })}
         </p>
         <div className="flex items-center gap-2">

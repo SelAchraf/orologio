@@ -23,10 +23,15 @@ export function CartLine({
 
   return (
     <li className={`flex gap-4 py-6 ${unavailable ? 'opacity-70' : ''}`}>
-      <Link to={paths.product(locale, item.slug)} className="block w-24 shrink-0 sm:w-28">
+      <Link to={paths.product(locale, item.slug)} className="group block w-24 shrink-0 sm:w-28">
         <div className="aspect-4/5 overflow-hidden bg-white">
           {item.imageUrl ? (
-            <img src={item.imageUrl} alt="" className="size-full object-cover" loading="lazy" />
+            <img
+              src={item.imageUrl}
+              alt=""
+              className="size-full object-cover transition-transform duration-500 ease-out-soft group-hover:scale-[1.03] motion-reduce:transform-none"
+              loading="lazy"
+            />
           ) : (
             <div className="flex size-full items-center justify-center text-xs text-muted">
               {t('product', 'noImage')}
@@ -40,7 +45,7 @@ export function CartLine({
           <div className="min-w-0">
             <Link
               to={paths.product(locale, item.slug)}
-              className="font-display text-xl leading-tight text-forest hover:underline"
+              className="link-draw font-display text-xl leading-tight text-forest"
             >
               {name}
             </Link>

@@ -24,3 +24,7 @@ export function readVariant(form: FormData): (VariantInput & { stockQuantity: nu
     isDefault: false,
   };
 }
+
+/** Upload limits mirrored from the server's image middleware (checked again there). */
+export const MAX_BYTES = 5 * 1024 * 1024;
+export const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];

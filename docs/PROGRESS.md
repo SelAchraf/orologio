@@ -216,3 +216,35 @@
 ## Next action
 
 Phase 7: responsive/RTL/accessibility QA on real devices, security review, SEO, production configuration. Owner: enter categories, brands, and products at http://localhost:5173/fr/admin (dev admin `admin@orologio.local`). Recommended first engineering step: make the server tests deterministic (serial files or per-file data isolation).
+
+### 2026-11-17 — Scroll-linked motion
+
+- Library: stays on Framer Motion per D-007 (owner chose this over adding GSAP ScrollTrigger); no new dependency.
+- `components/motion/Parallax.tsx`: the picture sits in a layer 8% taller than its frame at top and bottom and drifts with the scroll (`useScroll` + `useTransform`, transform only, no pinning) while the frame crosses the viewport. Static and exactly fitted under `prefers-reduced-motion`.
+- Applied to: home hero image (strength 4), home divider band (6), home story image (5), About header (4). The home hero copy lifts up to 48 px and dims to 25% opacity as the hero scrolls away (off under reduced motion).
+- Verified: `pnpm typecheck`, `pnpm lint`, `pnpm test` (5 files / 16 tests), `pnpm build`; headless Chrome over CDP on home at 1280 px and 390 px (FR, AR): parallax translateY changes with scroll position, no frame edge exposed in screenshots, hero opacity measured 1 → 0.86 → 0.62, no horizontal overflow, and no parallax layers when reduced motion is emulated.
+- Not done / caveats: the About page has no published content locally, so its header parallax was not viewed; not yet watched on a real phone for smoothness.
+
+### 2026-11-17 — Shop banner removed
+
+- At the owner's request, the all-watches page (`/:locale/shop`) no longer shows a header banner; the title block spans the full width. Category pages keep their own image or the collection fallback.
+- Deleted `client/image-sources/shop-banner.jpg` and `client/public/images/shop-banner-{640,1200,1800}.webp`; removed the entry from `lib/site-images.ts` and `scripts/optimize-images.py`; `IMAGE_PLAN.md` marks image 4 as removed (and was reformatted by Prettier).
+- Verified: typecheck, lint, test (16), build, Prettier; headless Chrome screenshot of `/fr/shop` at 1280 px — no banner, no horizontal overflow, no remaining `shop-banner` references.
+
+### 2026-11-17 — Visual polish pass (storefront and admin)
+
+- UI-only: no change to logic, routes, API calls, validation, handlers, props, ids, data or aria attributes; same palette (opacity and existing tokens only) and same copy. No new dependency.
+- Foundations (`styles/index.css`): fluid display type scale, section/page spacing tokens, `shadow-lift`, champagne focus ring on forest surfaces (verified by keyboard Tab: 2px champagne on the hero button), danger border on `aria-invalid` fields, one drawn select arrow (RTL-aware), `link-draw` underline, lining numerals for the display face, admin table rows.
+- Components: buttons lift 1px on hover and settle on press; fields share one 44px height with hover/disabled states; header nav underline draws, champagne cart badge; footer regrid with the language switch in the bottom bar and the empty column removed; product and collection cards lift with a soft shadow and underline the title; empty/error states without the dashed box.
+- Pages: home hero, trust strip, sections and story band (no ivory gap above the footer); catalog toolbar, sticky filters and pagination; product page with a sticky buying column; cart and checkout summaries; confirmation, info and error pages; admin shell (sticky sidebar, active rail), metric cards, notices, status pills, 12 page titles.
+- Verified: typecheck, lint, test (16), build, Prettier; headless Chrome at 1440, 1024, 768 and 390 px (FR and AR home, shop, product, filled cart, checkout, admin login); no horizontal overflow at 320 px on seven pages.
+- Not done / caveats: signed-in admin pages were not viewed (no admin session in this check); hover and press motion was checked in code, not watched; only the demo product exists locally, so dense grids were not seen.
+
+### 2026-11-17 — Brand logos and home brand marquee (D-026)
+
+- Server: `Brand.imageUrl` / `imagePublicId` (nullable) via migration `20261117090951_brand_image` (additive, applied with `prisma migrate deploy`); `brands.service` `setImage` / `removeImage`, old file deleted on replace and on brand delete; routes `PUT`/`DELETE /admin/brands/:id/image` reusing `singleImage` + `verifyImageContent`; `imageUrl` in admin and public lists. New `brand-image.test.ts` (6 tests, Cloudinary mocked): upload, public exposure, replace deletes old file, remove, brand delete removes file, storage delete failure tolerated, non-image/SVG/missing/unknown rejected, 401 and 503.
+- Admin: `features/admin/catalog/BrandImageField.tsx` — logo well per brand row (drop or click, instant preview, replace, remove with confirm, monogram placeholder); on the creation row the file is staged and uploaded right after the brand is created. Upload limits moved to `catalog/form.ts` and shared with `ImagesEditor`.
+- Home: `components/home/BrandMarquee.tsx` + marquee CSS in `styles/index.css`; loader fetches brands (failure tolerated) and keeps those with a logo. Also fixed a pre-existing horizontal overflow: the enlarged reveal of the full-bleed strap band widened the page until it scrolled into view (now clipped by a wrapper).
+- Verified: server 20 files / 73 tests, server build; client typecheck, lint, 16 tests, build, Prettier. Headless Chrome with mocked brand responses: both copies of each track equal width, seam offset 0, set 2 at loop end lands exactly where set 1 starts, set wider than the viewport at 1440/768/390 and with a single brand, opposite directions, pause button pauses both rows, Arabic page scrolls the same way, reduced motion shows the static grid, no logos → no section, no horizontal overflow; admin Marques page renders the logo wells and a file upload shows "Logo enregistré.".
+- Not done / caveats: no real Cloudinary upload of a logo in this session (tests mock it); the signed-in admin page was checked with a mocked session; visual speed judged from computed durations (about 30–37 px/s), not watched on a device.
+- 2026-11-17 follow-up: pause/play button removed from the "Nos marques" band at the owner's request (component, CSS and the two FR/AR strings). Rows still pause on hover and keyboard focus; reduced motion still shows the static grid. Client typecheck, lint, tests and build pass.

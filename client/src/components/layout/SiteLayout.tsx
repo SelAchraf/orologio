@@ -43,7 +43,13 @@ export function SiteLayout() {
         className={`h-0.5 bg-champagne transition-opacity ${busy ? 'opacity-100' : 'opacity-0'}`}
         aria-hidden="true"
       />
-      <main ref={mainRef} id="main" className="flex-1" aria-busy={busy}>
+      {/* Bottom space before the footer; a page that ends on a full-bleed band opts out with data-flush-end. */}
+      <main
+        ref={mainRef}
+        id="main"
+        className="flex-1 pb-16 has-[>[data-flush-end]:last-child]:pb-0 sm:pb-24"
+        aria-busy={busy}
+      >
         <Outlet />
       </main>
       <Footer settings={settings} />

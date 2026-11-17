@@ -200,3 +200,10 @@ Record accepted decisions here. Add new decisions with date, context, decision, 
 - Context:
 - Decision:
 - Consequences:
+
+## D-026 — Brand logos and the home brand band
+
+- Status: Accepted (owner, 2026-11-17)
+- Decision: Brands get an optional logo (`imageUrl`, `imagePublicId`, both nullable; migration `20261117090951_brand_image`). Logos reuse the product image pipeline: multipart field `image`, JPEG/PNG/WebP/AVIF only, 5 MB, content sniffed server-side, stored in Cloudinary under `brands/`. They are set through dedicated routes, `PUT /admin/brands/:id/image` and `DELETE /admin/brands/:id/image`; brand create/update stay JSON. Replacing a logo or deleting a brand deletes the old file; a failed Cloudinary delete is logged and does not fail the request. `imageUrl` is added to the admin and public brand lists.
+- SVG logos are not accepted: they can carry script and cannot be content-checked with the current middleware. Revisit only with server-side sanitisation (new dependency, needs approval).
+- Home page: a "Nos marques" band between "Nouveautés" and the story section shows active brands that have a logo, in two CSS-only marquee rows (opposite directions, duplicated track, transform only), pausing on hover/focus. The pause button was removed at the owner's request (2026-11-17); touch users therefore have no way to stop the motion (WCAG 2.2.2 gap, accepted by the owner). Under reduced motion it is a static wrapped grid. Each logo links to the shop filtered by that brand (`?brand=<slug>`). Without any logo the band is not rendered.
