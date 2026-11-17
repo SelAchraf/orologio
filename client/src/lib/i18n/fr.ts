@@ -82,6 +82,8 @@ export const fr = {
     related: 'Vous aimerez aussi',
     gallery: 'Galerie photos',
     imageOf: 'Image {index} sur {total}',
+    previousImage: 'Image précédente',
+    nextImage: 'Image suivante',
     noImage: 'Photo à venir',
     backToShop: 'Retour à la boutique',
     reference: 'Référence',

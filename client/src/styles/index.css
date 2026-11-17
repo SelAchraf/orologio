@@ -287,3 +287,13 @@ select:not([multiple]):not([size]) {
     display: flex;
   }
 }
+
+/* Product gallery: a short cross-fade when the main picture changes. */
+@keyframes gallery-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

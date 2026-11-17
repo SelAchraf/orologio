@@ -82,6 +82,8 @@ export const ar: Dictionary = {
     related: 'قد يعجبك أيضاً',
     gallery: 'معرض الصور',
     imageOf: 'صورة {index} من {total}',
+    previousImage: 'الصورة السابقة',
+    nextImage: 'الصورة التالية',
     noImage: 'الصورة قريباً',
     backToShop: 'العودة إلى المتجر',
     reference: 'المرجع',
