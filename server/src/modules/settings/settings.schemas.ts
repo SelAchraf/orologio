@@ -13,6 +13,12 @@ const optionalUrl = z
   .transform((v) => (v === '' ? null : v))
   .nullable();
 
+/** Only http(s) links: the value becomes a clickable href on the storefront. */
+const optionalHttpUrl = z
+  .union([z.literal(''), z.url({ protocol: /^https?$/, error: 'Use an http(s) link' }).max(500)])
+  .transform((v) => (v === '' ? null : v))
+  .nullable();
+
 /** Public store values only — never secrets (D-021). */
 export const updateSettingsSchema = {
   body: z
@@ -37,6 +43,7 @@ export const updateSettingsSchema = {
         .nullable(),
       addressAr: optionalText(300),
       addressFr: optionalText(300),
+      addressMapsUrl: optionalHttpUrl,
       instagramUrl: optionalUrl,
       facebookUrl: optionalUrl,
       tiktokUrl: optionalUrl,

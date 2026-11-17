@@ -13,15 +13,32 @@ export interface AdminSettingsData {
   settings: AdminSettings;
 }
 
-type Field = Exclude<keyof AdminSettings, 'updatedAt'>;
-const FIELDS: { name: Field; type?: string; dir?: 'ltr' | 'rtl'; hint?: boolean }[] = [
+// contactPhone stays in the database but is no longer edited or shown; the update is partial,
+// so leaving it out of the form keeps whatever is stored.
+type Field = Exclude<keyof AdminSettings, 'updatedAt' | 'contactPhone'>;
+const FIELDS: {
+  name: Field;
+  type?: string;
+  dir?: 'ltr' | 'rtl';
+  hint?: 'whatsappHint' | 'addressMapsUrlHint';
+  /** Spans both columns of the form. */
+  wide?: boolean;
+  placeholder?: string;
+}[] = [
   { name: 'storeNameFr' },
   { name: 'storeNameAr', dir: 'rtl' },
-  { name: 'whatsappNumber', type: 'tel', dir: 'ltr', hint: true },
-  { name: 'contactPhone', type: 'tel', dir: 'ltr' },
+  { name: 'whatsappNumber', type: 'tel', dir: 'ltr', hint: 'whatsappHint' },
   { name: 'contactEmail', type: 'email', dir: 'ltr' },
   { name: 'addressFr' },
   { name: 'addressAr', dir: 'rtl' },
+  {
+    name: 'addressMapsUrl',
+    type: 'url',
+    dir: 'ltr',
+    hint: 'addressMapsUrlHint',
+    wide: true,
+    placeholder: 'https://maps.app.goo.gl/…',
+  },
   { name: 'instagramUrl', type: 'url', dir: 'ltr' },
   { name: 'facebookUrl', type: 'url', dir: 'ltr' },
   { name: 'tiktokUrl', type: 'url', dir: 'ltr' },
@@ -72,7 +89,7 @@ export function AdminSettingsPage() {
         className="grid max-w-3xl gap-4 border border-line bg-white p-6 sm:grid-cols-2"
       >
         {FIELDS.map((f) => (
-          <div key={f.name}>
+          <div key={f.name} className={f.wide ? 'sm:col-span-2' : undefined}>
             <Label htmlFor={f.name}>{t('adminSettings', f.name)}</Label>
             <Input
               id={f.name}
@@ -80,10 +97,14 @@ export function AdminSettingsPage() {
               type={f.type ?? 'text'}
               dir={f.dir}
               defaultValue={settings[f.name] ?? ''}
+              placeholder={f.placeholder}
+              aria-describedby={f.hint ? `${f.name}-hint` : undefined}
               aria-invalid={Boolean(fieldErrors[f.name])}
             />
             {f.hint && (
-              <p className="mt-1 text-xs text-muted">{t('adminSettings', 'whatsappHint')}</p>
+              <p id={`${f.name}-hint`} className="mt-1 text-xs text-muted">
+                {t('adminSettings', f.hint)}
+              </p>
             )}
             {fieldErrors[f.name] && (
               <p className="mt-1 text-sm text-danger">{fieldErrors[f.name]}</p>

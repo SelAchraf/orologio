@@ -174,6 +174,7 @@ export interface AdminSettings {
   contactEmail: string | null;
   addressAr: string | null;
   addressFr: string | null;
+  addressMapsUrl: string | null;
   instagramUrl: string | null;
   facebookUrl: string | null;
   tiktokUrl: string | null;

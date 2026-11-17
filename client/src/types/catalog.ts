@@ -17,6 +17,8 @@ export interface Category {
   descriptionFr: string | null;
   imageUrl: string | null;
   sortOrder: number;
+  /** Published products in the category (public list only). */
+  productCount: number;
 }
 
 /** A filterable attribute such as Gender or Movement (D-027). `name`/`label` are French. */
@@ -116,6 +118,8 @@ export interface StoreSettings {
   contactEmail: string | null;
   addressAr: string | null;
   addressFr: string | null;
+  /** Google Maps link for the address; null means the footer searches Maps for the address. */
+  addressMapsUrl: string | null;
   instagramUrl: string | null;
   facebookUrl: string | null;
   tiktokUrl: string | null;

@@ -9,6 +9,7 @@ const publicSelect = {
   contactEmail: true,
   addressAr: true,
   addressFr: true,
+  addressMapsUrl: true,
   instagramUrl: true,
   facebookUrl: true,
   tiktokUrl: true,

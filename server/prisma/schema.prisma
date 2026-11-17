@@ -421,6 +421,8 @@ model StoreSetting {
   contactEmail   String?
   addressAr      String?
   addressFr      String?
+  /// Google Maps link the footer address opens; null falls back to a search for the address.
+  addressMapsUrl String?  @map("address_maps_url")
   instagramUrl   String?
   facebookUrl    String?
   tiktokUrl      String?

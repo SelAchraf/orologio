@@ -58,6 +58,21 @@ describe('admin settings', () => {
     const pub = await request(app).get('/api/v1/settings');
     expect(pub.body.settings.whatsappNumber).toBe('+213550000000');
   });
+
+  it('accepts only http(s) Google Maps links and clears an empty one', async () => {
+    for (const bad of ['javascript:alert(1)', 'ftp://maps.example/x', 'not a link']) {
+      const res = await admin.put('/api/v1/admin/settings').send({ addressMapsUrl: bad });
+      expect(res.status).toBe(400);
+    }
+    const url = 'https://maps.app.goo.gl/AbCdEf123';
+    const ok = await admin.put('/api/v1/admin/settings').send({ addressMapsUrl: url });
+    expect(ok.status).toBe(200);
+    expect(ok.body.settings.addressMapsUrl).toBe(url);
+    expect((await request(app).get('/api/v1/settings')).body.settings.addressMapsUrl).toBe(url);
+
+    const cleared = await admin.put('/api/v1/admin/settings').send({ addressMapsUrl: '' });
+    expect(cleared.body.settings.addressMapsUrl).toBeNull();
+  });
 });
 
 describe('admin pages', () => {

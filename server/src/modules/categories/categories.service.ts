@@ -61,12 +61,17 @@ export function listAdmin() {
   });
 }
 
-export function listPublic() {
-  return prisma.category.findMany({
+/** Active categories in display order, each with its number of published products. */
+export async function listPublic() {
+  const rows = await prisma.category.findMany({
     where: { isActive: true },
-    select: publicSelect,
+    select: {
+      ...publicSelect,
+      _count: { select: { products: { where: { product: { isPublished: true } } } } },
+    },
     orderBy: [{ sortOrder: 'asc' }, { nameFr: 'asc' }],
   });
+  return rows.map(({ _count, ...category }) => ({ ...category, productCount: _count.products }));
 }
 
 export async function getAdmin(id: string) {

@@ -279,3 +279,25 @@ Phase 7: responsive/RTL/accessibility QA on real devices, security review, SEO, 
 - Admin: `features/admin/catalog/CategoryImageField.tsx` (3:2 well, click or drop, preview, replace, remove) in the category form; on a new category the file is staged and uploaded right after creation (failure reported by an alert). Thumbnail column in the category list. FR/AR strings.
 - Storefront: unchanged — the home Collections cards already show `imageUrl` and fall back to the default picture.
 - Verified: server typecheck, lint, tests; client typecheck, lint, 20 tests, build. Not verified: the signed-in admin form in a browser, and a real Cloudinary upload.
+
+### 2026-11-17 — Home Collections 3D ring (D-028)
+
+- Client: new `components/home/CollectionsRing.tsx` replaces the Collections grid in `HomePage.tsx`; FR/AR strings for the count, CTA, controls and hint; `Category.productCount`. Server: `categories.service` `listPublic` adds `productCount` (published products only), asserted in `products.test.ts`.
+- Verified: client typecheck, lint, 20 tests, build; server 86 tests. Headless Chrome over CDP (16 checks): the ring renders and turns, side and back cards are blurred, hover stops it fully, the front card tilts, leaving resumes, a drag spins it without opening a card, focus and ArrowRight bring the focused card to the front and hold it, Enter and click open `/fr/shop/<slug>`, it rests off-screen, reduced motion shows the static row, no horizontal overflow at 390 px in Arabic. Screenshots at 1440 (FR) and 390 (AR).
+- Not verified: frame rate on a real device (headless rendering is software-only); a touch swipe on a real phone (the drag path is shared with the mouse); exactly 3 or 12 categories (the local database has 10 active); no category has an image yet, so every card shows the fallback photograph.
+
+### 2026-11-17 — Collections ring: card gap and ground
+
+- `components/home/ring-geometry.ts`: placement maths shared by the animation and a radius solver (bisection over the on-screen gap, after perspective, scale and side turn, sampled across a whole step of the turn, for cards within 60° of the front). Gap 20 px, 16 px under 640 px. The old radius capped at 42% of the stage width, so neighbouring cards could overlap. `ring-geometry.test.ts` checks 3–12 cards at phone and desktop widths.
+- Section ground `forest-deep` → `champagne-soft`; heading and buttons in forest; side-card dimming now fades towards the ground. Animation and behaviour unchanged.
+- Verified: client typecheck, lint, 22 tests, build; in headless Chrome the smallest gap between front-arc cards measured over 6 s is 20.5 px at 1440, 20.1 px at 1024 and 16 px at 390 (Arabic); the 16 behaviour checks still pass.
+- 2026-11-17 follow-up: pause button removed from the Collections ring at the owner's request (component state, button and the two FR/AR strings). Hover and focus still stop the ring; previous/next stay. Client typecheck, lint and tests pass.
+- 2026-11-17 follow-up: Collections ring ground changed to white at the owner's request (section, side-card fade and focus-ring offset). Screenshot at 1440 checked; card gap still 20.5 px; typecheck and lint pass.
+- 2026-11-17 follow-up: the owner set the ring gap to 0 (`GAP`, `GAP_PHONE`); front cards now meet edge to edge without overlapping. Comment and D-028 updated; typecheck, lint and 22 tests pass.
+- 2026-11-17 follow-up: more space between the two brand marquee rows (`.marquee-rows` row-gap 1.5rem / 2rem from 640 px / 2.5rem from 1024 px). Measured in headless Chrome: 64 px between logo rows at 1440, 48 px at 390. The reduced-motion grid is unchanged.
+
+### 2026-11-17 — Store phone hidden, footer address links to Google Maps
+
+- The contact phone is no longer edited in the admin store settings or shown in the footer. The `contactPhone` column stays, and saving the settings leaves it untouched (partial update). The public settings API still returns it.
+- New setting "Lien Google Maps": column `address_maps_url` (`StoreSetting.addressMapsUrl`, migration `20261117145231_store_address_maps_url`), validated as an http(s) URL (`javascript:`, `ftp:` and non-URLs are refused; an empty value clears it). The admin field sits under the address, full width, with a hint. The footer address links to it in a new tab (`noopener noreferrer`), falling back to `https://www.google.com/maps/search/?api=1&query=<address>` in the current language. No icon; hover matches the other footer links.
+- Verified: server typecheck, lint, 87 tests (new: http(s)-only validation, public exposure, clearing); client typecheck, lint, 22 tests; headless Chrome footer in FR and AR (fallback link, new tab, no icon, no `tel:` link, WhatsApp kept). Not verified in a browser: the footer with a saved Maps link (the local database has none) and the signed-in admin form.

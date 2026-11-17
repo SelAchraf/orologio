@@ -237,6 +237,14 @@ describe('public products', () => {
     const byCategory = await request(app).get(`/api/v1/products?category=${PREFIX}-category`);
     expect(byCategory.body.products.map((p: { slug: string }) => p.slug)).toContain(publishedSlug);
 
+    // The public category list counts the same published products.
+    const categories = await request(app).get('/api/v1/categories');
+    const listed = categories.body.categories.find(
+      (c: { slug: string }) => c.slug === `${PREFIX}-category`,
+    );
+    expect(listed.productCount).toBe(byCategory.body.meta.total);
+    expect(listed).not.toHaveProperty('_count');
+
     const byBrand = await request(app).get(`/api/v1/products?brand=${PREFIX}-brand&gender=MEN`);
     expect(byBrand.body.products.map((p: { slug: string }) => p.slug)).toContain(publishedSlug);
 

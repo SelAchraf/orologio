@@ -273,6 +273,24 @@ select:not([multiple]):not([size]) {
   opacity: 1;
 }
 
+/* Space between the two rows, growing with the screen like the logo gap. */
+.marquee-rows {
+  display: grid;
+  row-gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .marquee-rows {
+    row-gap: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .marquee-rows {
+    row-gap: 2.5rem;
+  }
+}
+
 .marquee-static {
   display: none;
 }

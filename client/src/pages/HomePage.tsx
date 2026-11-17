@@ -15,15 +15,13 @@ import { EASE_OUT } from '@/components/motion/ease';
 import { ImageReveal, Reveal } from '@/components/motion/Reveal';
 import { Parallax } from '@/components/motion/Parallax';
 import { BrandMarquee } from '@/components/home/BrandMarquee';
+import { CollectionsRing } from '@/components/home/CollectionsRing';
 
 // Hero entrance: headline, sentence, then the button, each rising into place in reading order.
 const heroSequence = {
   hidden: {},
   shown: { transition: { staggerChildren: 0.11, delayChildren: 0.1 } },
 };
-// Collection tile pictures share one hover: a slow, eased zoom inside the frame.
-const tileImage =
-  'size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none';
 
 const heroLine = {
   hidden: { opacity: 0, y: 20 },
@@ -187,54 +185,7 @@ export function HomePage() {
         </ImageReveal>
       </div>
 
-      {categories.length > 0 && (
-        <section className="bg-white">
-          <Container className="py-section">
-            <SectionHeading title={t('home', 'collections')} />
-            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-              {categories.map((c, i) => (
-                <li key={c.id}>
-                  <Link
-                    to={paths.category(locale, c.slug)}
-                    className="group block border border-line bg-ivory transition-[transform,box-shadow,border-color] duration-500 ease-out-soft hover:-translate-y-0.5 hover:border-champagne-soft hover:shadow-lift motion-reduce:transform-none"
-                  >
-                    <div className="aspect-3/2 overflow-hidden bg-white">
-                      <ImageReveal order={i % 3} className="size-full">
-                        {c.imageUrl ? (
-                          <img
-                            src={c.imageUrl}
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                            className={tileImage}
-                          />
-                        ) : (
-                          <SiteImage
-                            name="collection-fallback"
-                            alt=""
-                            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                            className={tileImage}
-                          />
-                        )}
-                      </ImageReveal>
-                    </div>
-                    <div className="p-6">
-                      <h3 className="font-display text-display-4 text-forest">
-                        <span className="link-draw">{pick(c, 'name', locale)}</span>
-                      </h3>
-                      {pick(c, 'description', locale) && (
-                        <p className="mt-1 line-clamp-2 text-sm text-muted">
-                          {pick(c, 'description', locale)}
-                        </p>
-                      )}
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Container>
-        </section>
-      )}
+      <CollectionsRing categories={categories} />
 
       {newArrivals.length > 0 && (
         <section>

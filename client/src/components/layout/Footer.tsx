@@ -12,15 +12,19 @@ export function Footer({ settings }: { settings: StoreSettings | null }) {
   const t = useT();
   const storeName = settings ? pick(settings, 'storeName', locale) : 'OROLOGIO';
   const address = settings ? pick(settings, 'address', locale) : null;
+  // The owner's own Maps link when set, otherwise a Maps search for the address in this language.
+  const mapsUrl =
+    settings?.addressMapsUrl ||
+    (address
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
+      : null);
   const socials = [
     { label: 'Instagram', href: settings?.instagramUrl },
     { label: 'Facebook', href: settings?.facebookUrl },
     { label: 'TikTok', href: settings?.tiktokUrl },
   ].filter((s): s is { label: string; href: string } => Boolean(s.href));
 
-  const hasContact = Boolean(
-    settings?.whatsappNumber || settings?.contactPhone || settings?.contactEmail || address,
-  );
+  const hasContact = Boolean(settings?.whatsappNumber || settings?.contactEmail || address);
 
   const linkClass = 'link-draw text-charcoal transition-colors hover:text-forest';
 
@@ -53,13 +57,6 @@ export function Footer({ settings }: { settings: StoreSettings | null }) {
                     </a>
                   </li>
                 )}
-                {settings?.contactPhone && (
-                  <li>
-                    <a href={`tel:${settings.contactPhone}`} className={linkClass} dir="ltr">
-                      {settings.contactPhone}
-                    </a>
-                  </li>
-                )}
                 {settings?.contactEmail && (
                   <li>
                     <a href={`mailto:${settings.contactEmail}`} className={linkClass} dir="ltr">
@@ -67,7 +64,19 @@ export function Footer({ settings }: { settings: StoreSettings | null }) {
                     </a>
                   </li>
                 )}
-                {address && <li className="leading-relaxed text-muted">{address}</li>}
+                {address && mapsUrl && (
+                  <li>
+                    <a
+                      href={mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${address} — ${t('footer', 'openInMaps')}`}
+                      className={`${linkClass} leading-relaxed`}
+                    >
+                      {address}
+                    </a>
+                  </li>
+                )}
               </ul>
             </div>
           )}
