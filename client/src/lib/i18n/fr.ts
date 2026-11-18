@@ -418,6 +418,9 @@ export const fr = {
     isFeatured: "Mettre en avant sur la page d'accueil",
     isPublished: 'Publié sur le site',
     create: 'Créer le produit',
+    createCategory: 'Créer la catégorie',
+    createBrand: 'Créer la marque',
+    createAttribute: "Créer l'attribut",
     draftHint:
       'Le produit est créé en brouillon. Publiez-le une fois ses images et son prix vérifiés.',
     createProductTitle: 'Créer un produit',

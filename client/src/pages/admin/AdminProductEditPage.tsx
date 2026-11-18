@@ -12,11 +12,10 @@ import type {
   AdminProduct,
   ProductInput,
 } from '@/types/admin';
-import { Button, ButtonLink } from '@/components/ui/Button';
 import { Checkbox, Input, Label, Select } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
-import { FlashNotice, type FlashState } from '@/features/admin/AdminFormPage';
+import { AdminFormActions, FlashNotice, type FlashState } from '@/features/admin/AdminFormPage';
 import { readVariant, SLUG_HTML_PATTERN, text, textareaClass } from '@/features/admin/catalog/form';
 import {
   collectFieldErrors,
@@ -179,9 +178,14 @@ function ProductEditor({ product, categories, brands, attributes }: AdminProduct
             slug,
             isPublished: form.get('isPublished') === 'on',
           }),
-        { ...text409, success: t('admin', 'saved') },
+        text409,
       );
-      if (ok) onChanged();
+      // Like the category and brand pages: a successful save returns to the list with a notice.
+      if (ok) {
+        navigate(adminPaths.products(locale), {
+          state: { flash: { kind: 'success', text: t('admin', 'saved') } } satisfies FlashState,
+        });
+      }
       return;
     }
 
@@ -485,46 +489,18 @@ function ProductEditor({ product, categories, brands, attributes }: AdminProduct
         </div>
       </div>
 
-      {/* Sticky action bar; it is the product form itself. */}
-      <form
-        id={FORM_ID}
-        noValidate
-        onSubmit={onSubmit}
-        className="sticky bottom-0 z-10 -mx-4 -mb-6 border-t border-line bg-white px-4 py-3 sm:-mx-6 sm:px-6 lg:-mx-10 lg:-mb-10 lg:px-10"
-      >
-        <div className="flex flex-wrap items-center gap-3">
-          <div
-            className={`min-w-0 flex-1 basis-64 ${msg ? '' : 'hidden sm:block'}`}
-            aria-live="polite"
-          >
-            {msg ? (
-              <Notice kind={msg.kind}>{msg.text}</Notice>
-            ) : (
-              <p className="text-sm text-muted">
-                {t('adminCatalog', product ? 'editBarHint' : 'createBarHint')}
-              </p>
-            )}
-          </div>
-          <div className="flex w-full gap-3 sm:w-auto">
-            <ButtonLink
-              to={adminPaths.products(locale)}
-              variant="ghost"
-              className="flex-1 sm:flex-none"
-            >
-              {t('admin', 'cancel')}
-            </ButtonLink>
-            <Button type="submit" loading={saving} className="flex-1 sm:flex-none">
-              {progress
-                ? t('adminCatalog', 'uploadingImages', progress)
-                : saving
-                  ? t('admin', 'saving')
-                  : product
-                    ? t('admin', 'save')
-                    : t('adminCatalog', 'create')}
-            </Button>
-          </div>
-        </div>
-      </form>
+      {/* The product form has no visible content: every field and the bar's Save button join it
+          through the `form` attribute. */}
+      <form id={FORM_ID} noValidate onSubmit={onSubmit} className="hidden" />
+      <AdminFormActions
+        form={FORM_ID}
+        busy={saving}
+        cancelTo={adminPaths.products(locale)}
+        msg={msg}
+        submitLabel={product ? undefined : t('adminCatalog', 'create')}
+        busyLabel={progress ? t('adminCatalog', 'uploadingImages', progress) : undefined}
+        hint={t('adminCatalog', product ? 'editBarHint' : 'createBarHint')}
+      />
     </>
   );
 }
@@ -576,7 +552,7 @@ export function AdminProductEditPage() {
   usePageMeta(product ? `${title} · ${pick(product, 'name', locale)}` : title);
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-1 flex-col space-y-6">
       <Link
         to={adminPaths.products(locale)}
         className="inline-flex items-center gap-2 text-sm text-muted hover:text-forest"

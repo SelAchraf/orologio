@@ -97,14 +97,14 @@ export function AdminCategoryEditPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-1 flex-col space-y-6">
       <AdminFormHeader
         backTo={list}
         backLabel={t('adminCatalog', 'backToCategories')}
         title={title}
       />
       <FlashNotice />
-      <form onSubmit={onSubmit} className="space-y-6">
+      <form onSubmit={onSubmit} className="flex flex-1 flex-col space-y-6">
         <section className="grid gap-4 border border-line bg-white p-6 sm:grid-cols-2">
           <h2 className="font-display text-2xl text-forest sm:col-span-2">
             {t('adminCatalog', 'details')}
@@ -212,7 +212,7 @@ export function AdminCategoryEditPage() {
           busy={busy}
           cancelTo={list}
           msg={msg}
-          submitLabel={category ? undefined : t('adminCatalog', 'create')}
+          submitLabel={category ? undefined : t('adminCatalog', 'createCategory')}
         />
       </form>
     </div>

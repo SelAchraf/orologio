@@ -61,7 +61,7 @@ export function AdminAttributeEditPage() {
   usePageMeta(title);
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-1 flex-col space-y-6">
       <AdminFormHeader
         backTo={adminPaths.attributes(locale)}
         backLabel={t('adminCatalog', 'backToAttributes')}
@@ -188,7 +188,7 @@ function AttributeForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
+    <form onSubmit={onSubmit} className="flex flex-1 flex-col space-y-6">
       <section className="grid gap-4 border border-line bg-white p-6 sm:grid-cols-2">
         <h2 className="font-display text-2xl text-forest sm:col-span-2">
           {t('adminCatalog', 'details')}
@@ -369,7 +369,7 @@ function AttributeForm({
         busy={busy}
         cancelTo={list}
         msg={msg}
-        submitLabel={attribute ? undefined : t('adminCatalog', 'create')}
+        submitLabel={attribute ? undefined : t('adminCatalog', 'createAttribute')}
       />
     </form>
   );
