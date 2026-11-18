@@ -10,10 +10,24 @@ import type {
 const control =
   'min-h-11 w-full border border-line bg-white px-3.5 py-2.5 text-base text-charcoal transition-colors duration-200 placeholder:text-muted hover:border-charcoal/30 focus-visible:border-forest disabled:cursor-not-allowed disabled:bg-ivory disabled:text-muted sm:text-sm';
 
-export function Label({ htmlFor, children }: { htmlFor: string; children: ReactNode }) {
+/** `required` only adds the visual marker; the control's own `required` attribute is what screen readers announce. */
+export function Label({
+  htmlFor,
+  required,
+  children,
+}: {
+  htmlFor: string;
+  required?: boolean;
+  children: ReactNode;
+}) {
   return (
     <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-charcoal">
       {children}
+      {required && (
+        <span className="ms-0.5 text-danger" aria-hidden="true">
+          *
+        </span>
+      )}
     </label>
   );
 }
@@ -45,7 +59,7 @@ export function Checkbox({
 }: InputHTMLAttributes<HTMLInputElement> & { id: string; label: string }) {
   return (
     <label htmlFor={id} className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm">
-      <input id={id} type="checkbox" className="size-[1.125rem] shrink-0 accent-forest" {...rest} />
+      <input id={id} type="checkbox" className="size-4.5 shrink-0 accent-forest" {...rest} />
       {label}
     </label>
   );

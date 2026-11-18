@@ -114,7 +114,7 @@ describe('admin attributes', () => {
     );
     for (const slug of ['gender', 'movement', 'display', 'strap', 'case-size', 'water-resistance'])
       expect(bySlug[slug]).toBeDefined();
-    expect(bySlug.gender.allowMultiple).toBe(true);
+    expect(bySlug.gender.allowMultiple).toBe(false);
     expect(bySlug.gender.values.map((v: { slug: string }) => v.slug)).toEqual([
       'men',
       'women',

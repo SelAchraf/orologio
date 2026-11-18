@@ -1,6 +1,8 @@
-import type { FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Plus } from 'lucide-react';
 import { Link } from 'react-router';
-import { useLocale, useT } from '@/lib/i18n';
+import { pick, useLocale, useT } from '@/lib/i18n';
+import { formatPrice } from '@/lib/format';
 import { adminPaths } from '@/lib/paths';
 import { addVariant, deleteVariant, updateVariant } from '@/services/admin';
 import type { Variant } from '@/types/catalog';
@@ -11,8 +13,11 @@ import { useAction } from '../useAction';
 import { readVariant } from './form';
 import { VariantFields } from './VariantFields';
 
-const grid = 'grid gap-3 sm:grid-cols-2 lg:grid-cols-4';
+// Container queries: the card sits in the main column of the product page, whose width varies.
+const grid = 'grid gap-3 @md:grid-cols-2 @3xl:grid-cols-4';
+const COLUMNS = 5;
 
+/** One version as a table row; "Edit" unfolds its form in a full-width row underneath. */
 function VariantRow({
   product,
   variant,
@@ -25,10 +30,24 @@ function VariantRow({
   const { locale } = useLocale();
   const t = useT();
   const { msg, setMsg, busy, run } = useAction();
+  const [editing, setEditing] = useState(false);
+  const editButton = useRef<HTMLButtonElement>(null);
+  const prefix = `v-${variant.id}`;
+  const formId = `${prefix}-form`;
   const errors = {
     error: t('admin', 'saveError'),
     conflict: t('adminCatalog', 'variantConflict'),
   };
+
+  // Opening moves focus to the first field; closing returns it to the Edit button.
+  useEffect(() => {
+    if (editing) document.getElementById(`${prefix}-sku`)?.focus();
+  }, [editing, prefix]);
+
+  function close() {
+    setEditing(false);
+    requestAnimationFrame(() => editButton.current?.focus());
+  }
 
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -44,7 +63,10 @@ function VariantRow({
         updateVariant(product.id, variant.id, { sku, nameFr, nameAr, price, sortOrder, isActive }),
       { ...errors, success: t('admin', 'saved') },
     );
-    if (ok) onChanged();
+    if (ok) {
+      close();
+      onChanged();
+    }
   }
 
   async function makeDefault() {
@@ -59,25 +81,28 @@ function VariantRow({
   }
 
   return (
-    <li className="py-5">
-      <form onSubmit={save} className={grid}>
-        <VariantFields prefix={`v-${variant.id}`} variant={variant} />
-        <div className="self-end pb-2 text-sm">
-          <span className="text-muted">{t('adminCatalog', 'stock')}: </span>
-          <span className="font-medium tabular-nums">{variant.stockQuantity}</span>{' '}
-          <Link
-            to={`${adminPaths.inventory(locale)}?productId=${encodeURIComponent(product.id)}`}
-            className="underline underline-offset-4"
-          >
-            {t('adminCatalog', 'adjustStock')}
-          </Link>
-        </div>
-        <div className="flex flex-wrap items-center gap-4 sm:col-span-2 lg:col-span-4">
-          <Button type="submit" variant="secondary" loading={busy} className="px-4 py-2">
-            {t('admin', 'save')}
-          </Button>
+    <>
+      <tr className={editing ? 'bg-ivory' : 'hover:bg-ivory'}>
+        <td className="px-4 py-3">
+          <span className="font-medium">{pick(variant, 'name', locale)}</span>
+          <span className="block text-xs whitespace-nowrap text-muted" dir="ltr">
+            {variant.sku}
+          </span>
+        </td>
+        <td className="px-4 py-3 text-end whitespace-nowrap tabular-nums">
+          {formatPrice(variant.price, locale)}
+        </td>
+        <td className="px-4 py-3 text-end tabular-nums">{variant.stockQuantity}</td>
+        <td className="px-4 py-3">
+          <span className="inline-flex items-center gap-2 whitespace-nowrap">
+            <span
+              className={`size-2 rounded-full ${variant.isActive ? 'bg-success' : 'bg-muted'}`}
+              aria-hidden="true"
+            />
+            {t('adminCatalog', variant.isActive ? 'active' : 'inactive')}
+          </span>
           {variant.isDefault ? (
-            <span className="border border-line px-2 py-1 text-xs tracking-wider text-muted uppercase">
+            <span className="block text-xs whitespace-nowrap text-muted">
               {t('adminCatalog', 'default')}
             </span>
           ) : (
@@ -85,31 +110,92 @@ function VariantRow({
               type="button"
               onClick={makeDefault}
               disabled={busy}
-              className="text-sm underline underline-offset-4 disabled:opacity-50"
+              className="block text-xs whitespace-nowrap text-muted underline underline-offset-4 hover:text-forest disabled:opacity-50"
             >
               {t('adminCatalog', 'setDefault')}
             </button>
           )}
-          {product.variants.length > 1 && (
+        </td>
+        <td className="px-4 py-3">
+          <div className="flex justify-end gap-4 whitespace-nowrap">
             <button
+              ref={editButton}
               type="button"
-              onClick={remove}
-              disabled={busy}
-              className="text-sm text-muted hover:text-danger disabled:opacity-50"
+              onClick={() => {
+                setMsg(null);
+                if (editing) close();
+                else setEditing(true);
+              }}
+              aria-expanded={editing}
+              aria-controls={formId}
+              className="underline underline-offset-4"
             >
-              {t('adminCatalog', 'delete')}
+              {t('adminCatalog', 'edit')}
             </button>
-          )}
-          {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
-        </div>
-      </form>
-    </li>
+            {product.variants.length > 1 && (
+              <button
+                type="button"
+                onClick={remove}
+                disabled={busy}
+                className="text-muted hover:text-danger disabled:opacity-50"
+              >
+                {t('adminCatalog', 'delete')}
+              </button>
+            )}
+          </div>
+        </td>
+      </tr>
+      {editing && (
+        <tr className="bg-ivory">
+          <td colSpan={COLUMNS} className="px-4 pt-1 pb-5">
+            <form id={formId} onSubmit={save} className={`${grid} border border-line bg-white p-5`}>
+              <VariantFields prefix={prefix} variant={variant} />
+              <div className="flex flex-wrap items-center gap-4 @md:col-span-2 @3xl:col-span-4">
+                <Button type="submit" loading={busy} className="px-4 py-2">
+                  {t('admin', 'save')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="px-4 py-2"
+                  onClick={close}
+                  disabled={busy}
+                >
+                  {t('admin', 'cancel')}
+                </Button>
+                {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
+              </div>
+            </form>
+          </td>
+        </tr>
+      )}
+      {msg && !editing && (
+        <tr>
+          <td colSpan={COLUMNS} className="px-4 pb-3">
+            <Notice kind={msg.kind}>{msg.text}</Notice>
+          </td>
+        </tr>
+      )}
+    </>
   );
 }
 
 function AddVariantForm({ product, onChanged }: { product: AdminProduct; onChanged: () => void }) {
   const t = useT();
   const { msg, setMsg, busy, run } = useAction();
+  // The form stays folded behind one button until the admin asks for it.
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+
+  // Opening moves focus to the first field; closing returns it to the button.
+  useEffect(() => {
+    if (open) document.getElementById('v-new-sku')?.focus();
+  }, [open]);
+
+  function close() {
+    setOpen(false);
+    requestAnimationFrame(() => toggle.current?.focus());
+  }
 
   async function add(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -126,19 +212,50 @@ function AddVariantForm({ product, onChanged }: { product: AdminProduct; onChang
     });
     if (ok) {
       form.reset();
+      close();
       onChanged();
     }
   }
 
+  if (!open) {
+    return (
+      <div className="mt-4 flex flex-wrap items-center gap-4">
+        <Button
+          ref={toggle}
+          type="button"
+          variant="secondary"
+          className="px-4 py-2"
+          aria-expanded={false}
+          aria-controls="add-variant-form"
+          onClick={() => {
+            setMsg(null);
+            setOpen(true);
+          }}
+        >
+          <Plus className="size-4" aria-hidden="true" />
+          {t('adminCatalog', 'addVariant')}
+        </Button>
+        {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
+      </div>
+    );
+  }
+
   return (
-    <form onSubmit={add} className={`${grid} border-t border-line pt-5`}>
-      <h3 className="text-sm font-semibold text-forest sm:col-span-2 lg:col-span-4">
-        {t('adminCatalog', 'addVariant')}
+    <form
+      id="add-variant-form"
+      onSubmit={add}
+      className={`${grid} mt-4 border border-line bg-ivory/50 p-5`}
+    >
+      <h3 className="text-sm font-semibold text-forest @md:col-span-2 @3xl:col-span-4">
+        {t('adminCatalog', 'newVariantTitle')}
       </h3>
       <VariantFields prefix="v-new" withStock />
-      <div className="flex flex-wrap items-center gap-4 sm:col-span-2 lg:col-span-4">
-        <Button type="submit" variant="secondary" loading={busy} className="px-4 py-2">
+      <div className="flex flex-wrap items-center gap-4 @md:col-span-2 @3xl:col-span-4">
+        <Button type="submit" loading={busy} className="px-4 py-2">
           {t('adminCatalog', 'addVariant')}
+        </Button>
+        <Button type="button" variant="ghost" className="px-4 py-2" onClick={close} disabled={busy}>
+          {t('admin', 'cancel')}
         </Button>
         {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
       </div>
@@ -154,18 +271,43 @@ export function VariantsEditor({
   product: AdminProduct;
   onChanged: () => void;
 }) {
+  const { locale } = useLocale();
   const t = useT();
   return (
-    <section className="border border-line bg-white p-6" aria-labelledby="variants-title">
+    <section
+      className="@container border border-line bg-white p-6"
+      aria-labelledby="variants-title"
+    >
       <h2 id="variants-title" className="font-display text-2xl text-forest">
-        {t('adminCatalog', 'variants')}
+        {t('adminCatalog', 'variantsTitle')}
       </h2>
-      <p className="mt-1 max-w-3xl text-sm text-muted">{t('adminCatalog', 'variantsHint')}</p>
-      <ul className="mt-2 divide-y divide-line">
-        {product.variants.map((v) => (
-          <VariantRow key={v.id} product={product} variant={v} onChanged={onChanged} />
-        ))}
-      </ul>
+      <p className="mt-1 max-w-3xl text-sm text-muted">
+        {t('adminCatalog', 'variantsHint')}{' '}
+        <Link
+          to={`${adminPaths.inventory(locale)}?productId=${encodeURIComponent(product.id)}`}
+          className="whitespace-nowrap text-forest underline underline-offset-4"
+        >
+          {t('adminCatalog', 'adjustStock')}
+        </Link>
+      </p>
+      <div className="mt-5 overflow-x-auto border border-line bg-white">
+        <table className="w-full text-sm">
+          <thead className="text-xs tracking-wider text-muted uppercase">
+            <tr className="border-b border-line">
+              <th className="px-4 py-3 text-start">{t('adminCatalog', 'variantColumn')}</th>
+              <th className="px-4 py-3 text-end">{t('adminCatalog', 'priceColumn')}</th>
+              <th className="px-4 py-3 text-end">{t('adminCatalog', 'stock')}</th>
+              <th className="px-4 py-3 text-start">{t('adminCatalog', 'status')}</th>
+              <th className="px-4 py-3" />
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {product.variants.map((v) => (
+              <VariantRow key={v.id} product={product} variant={v} onChanged={onChanged} />
+            ))}
+          </tbody>
+        </table>
+      </div>
       <AddVariantForm product={product} onChanged={onChanged} />
     </section>
   );

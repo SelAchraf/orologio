@@ -1,13 +1,17 @@
-import { Form, Link, useLoaderData, useSearchParams } from 'react-router';
+import { Form, Link, useLoaderData, useRevalidator, useSearchParams } from 'react-router';
 import { pick, useLocale, useT } from '@/lib/i18n';
 import { formatPrice } from '@/lib/format';
 import { adminPaths } from '@/lib/paths';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { deleteProduct } from '@/services/admin';
 import type { PageMeta } from '@/types/catalog';
 import type { AdminProduct } from '@/types/admin';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Input, Label, Select } from '@/components/ui/Field';
+import { Notice } from '@/components/admin/Notice';
 import { Pagination } from '@/features/catalog/Pagination';
+import { useAction } from '@/features/admin/useAction';
+import { FlashNotice } from '@/features/admin/AdminFormPage';
 
 export interface AdminProductsData {
   products: AdminProduct[];
@@ -26,6 +30,17 @@ export function AdminProductsPage() {
   const { locale } = useLocale();
   const t = useT();
   usePageMeta(t('adminCatalog', 'productsTitle'));
+  const revalidator = useRevalidator();
+  const { msg, busy, run } = useAction();
+
+  async function remove(product: AdminProduct) {
+    if (!window.confirm(t('adminCatalog', 'confirmDelete'))) return;
+    const ok = await run(() => deleteProduct(product.id), {
+      error: t('admin', 'saveError'),
+      conflict: t('adminCatalog', 'deleteProductBlocked'),
+    });
+    if (ok) revalidator.revalidate();
+  }
 
   return (
     <div className="space-y-6">
@@ -37,6 +52,9 @@ export function AdminProductsPage() {
           {t('adminCatalog', 'newProduct')}
         </ButtonLink>
       </div>
+
+      <FlashNotice />
+      {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
 
       <Form method="get" className="grid gap-3 border border-line bg-white p-4 sm:grid-cols-4">
         <div className="sm:col-span-2">
@@ -92,6 +110,7 @@ export function AdminProductsPage() {
                 <th className="px-4 py-3 text-end">{t('adminCatalog', 'priceFrom')}</th>
                 <th className="px-4 py-3 text-end">{t('adminCatalog', 'stock')}</th>
                 <th className="px-4 py-3 text-start">{t('adminCatalog', 'status')}</th>
+                <th className="px-4 py-3" />
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -114,12 +133,7 @@ export function AdminProductsPage() {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <Link
-                            to={adminPaths.product(locale, p.id)}
-                            className="font-medium underline-offset-4 hover:underline"
-                          >
-                            {pick(p, 'name', locale)}
-                          </Link>
+                          <span className="font-medium">{pick(p, 'name', locale)}</span>
                           <span className="block text-xs text-muted">
                             {t('adminCatalog', 'variantsCount', { count: p.variants.length })}
                           </span>
@@ -144,6 +158,24 @@ export function AdminProductsPage() {
                           {t('adminCatalog', 'featured')}
                         </span>
                       )}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-4">
+                        <Link
+                          to={adminPaths.product(locale, p.id)}
+                          className="underline underline-offset-4"
+                        >
+                          {t('adminCatalog', 'edit')}
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => remove(p)}
+                          disabled={busy}
+                          className="text-muted hover:text-danger disabled:opacity-50"
+                        >
+                          {t('adminCatalog', 'delete')}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );

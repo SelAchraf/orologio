@@ -59,73 +59,82 @@ function RateRow({ wilaya, onChanged }: { wilaya: AdminWilaya; onChanged: () => 
   }
 
   const id = `w${wilaya.code}`;
+  const formId = `${id}-form`;
   return (
-    <form
-      onSubmit={save}
-      className="grid items-center gap-3 border-b border-line py-3 sm:grid-cols-12"
-    >
-      <div className="sm:col-span-3">
-        <span className="font-medium">
-          {String(wilaya.code).padStart(2, '0')} — {pick(wilaya, 'name', locale)}
-        </span>
-        {!rate && (
-          <span className="block text-xs text-muted">{t('adminDelivery', 'notConfigured')}</span>
-        )}
-      </div>
-      <div className="sm:col-span-2">
-        <label htmlFor={`${id}-home`} className="sr-only">
-          {t('adminDelivery', 'homeFee')}
-        </label>
-        <Input
-          id={`${id}-home`}
-          name="homeFee"
-          inputMode="decimal"
-          dir="ltr"
-          defaultValue={rate?.homeFee ?? ''}
-          required
-        />
-      </div>
-      <div className="sm:col-span-2">
-        <label htmlFor={`${id}-stop`} className="sr-only">
-          {t('adminDelivery', 'stopDeskFee')}
-        </label>
-        <Input
-          id={`${id}-stop`}
-          name="stopDeskFee"
-          inputMode="decimal"
-          dir="ltr"
-          defaultValue={rate?.stopDeskFee ?? ''}
-        />
-      </div>
-      <div className="sm:col-span-2">
-        <Checkbox
-          id={`${id}-active`}
-          name="isActive"
-          label={t('adminDelivery', 'active')}
-          defaultChecked={rate ? rate.isActive : true}
-        />
-      </div>
-      <div className="flex gap-2 sm:col-span-3 sm:justify-end">
-        <Button type="submit" variant="secondary" loading={busy} className="px-4 py-2">
-          {t('adminDelivery', 'save')}
-        </Button>
-        {rate && (
-          <button
-            type="button"
-            onClick={remove}
-            disabled={busy}
-            className="text-sm text-muted hover:text-danger"
-          >
-            {t('adminDelivery', 'delete')}
-          </button>
-        )}
-      </div>
+    <>
+      <tr className="hover:bg-ivory">
+        <td className="px-4 py-3">
+          <span className="font-medium">
+            {String(wilaya.code).padStart(2, '0')} — {pick(wilaya, 'name', locale)}
+          </span>
+          {!rate && (
+            <span className="block text-xs text-muted">{t('adminDelivery', 'notConfigured')}</span>
+          )}
+        </td>
+        <td className="px-4 py-3">
+          <label htmlFor={`${id}-home`} className="sr-only">
+            {t('adminDelivery', 'homeFee')}
+          </label>
+          <Input
+            id={`${id}-home`}
+            form={formId}
+            name="homeFee"
+            inputMode="decimal"
+            dir="ltr"
+            defaultValue={rate?.homeFee ?? ''}
+            required
+            className="w-32"
+          />
+        </td>
+        <td className="px-4 py-3">
+          <label htmlFor={`${id}-stop`} className="sr-only">
+            {t('adminDelivery', 'stopDeskFee')}
+          </label>
+          <Input
+            id={`${id}-stop`}
+            form={formId}
+            name="stopDeskFee"
+            inputMode="decimal"
+            dir="ltr"
+            defaultValue={rate?.stopDeskFee ?? ''}
+            className="w-32"
+          />
+        </td>
+        <td className="px-4 py-3">
+          <Checkbox
+            id={`${id}-active`}
+            form={formId}
+            name="isActive"
+            label={t('adminDelivery', 'active')}
+            defaultChecked={rate ? rate.isActive : true}
+          />
+        </td>
+        <td className="px-4 py-3">
+          <form id={formId} onSubmit={save} className="flex items-center justify-end gap-4">
+            <Button type="submit" variant="secondary" loading={busy} className="px-4 py-2">
+              {t('adminDelivery', 'save')}
+            </Button>
+            {rate && (
+              <button
+                type="button"
+                onClick={remove}
+                disabled={busy}
+                className="whitespace-nowrap text-muted hover:text-danger disabled:opacity-50"
+              >
+                {t('adminDelivery', 'delete')}
+              </button>
+            )}
+          </form>
+        </td>
+      </tr>
       {msg && (
-        <div className="sm:col-span-12">
-          <Notice kind={msg.kind}>{msg.text}</Notice>
-        </div>
+        <tr>
+          <td colSpan={5} className="px-4 pb-3">
+            <Notice kind={msg.kind}>{msg.text}</Notice>
+          </td>
+        </tr>
       )}
-    </form>
+    </>
   );
 }
 
@@ -143,20 +152,27 @@ export function AdminDeliveryPage() {
       <p className="text-sm" aria-live="polite">
         {t('adminDelivery', 'configured', { count: configured, total: wilayas.length })}
       </p>
-      <div className="border border-line bg-white px-4">
-        <div className="hidden gap-3 border-b border-line py-2 text-xs tracking-wider text-muted uppercase sm:grid sm:grid-cols-12">
-          <span className="sm:col-span-3">{t('adminDelivery', 'wilaya')}</span>
-          <span className="sm:col-span-2">{t('adminDelivery', 'homeFee')}</span>
-          <span className="sm:col-span-2">{t('adminDelivery', 'stopDeskFee')}</span>
-          <span className="sm:col-span-2">{t('adminDelivery', 'active')}</span>
-        </div>
-        {wilayas.map((w) => (
-          <RateRow
-            key={`${w.code}-${w.rate?.updatedAt ?? 'none'}`}
-            wilaya={w}
-            onChanged={() => revalidator.revalidate()}
-          />
-        ))}
+      <div className="overflow-x-auto border border-line bg-white">
+        <table className="w-full text-sm">
+          <thead className="text-xs tracking-wider text-muted uppercase">
+            <tr className="border-b border-line">
+              <th className="px-4 py-3 text-start">{t('adminDelivery', 'wilaya')}</th>
+              <th className="px-4 py-3 text-start">{t('adminDelivery', 'homeFee')}</th>
+              <th className="px-4 py-3 text-start">{t('adminDelivery', 'stopDeskFee')}</th>
+              <th className="px-4 py-3 text-start">{t('adminDelivery', 'active')}</th>
+              <th className="px-4 py-3" />
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {wilayas.map((w) => (
+              <RateRow
+                key={`${w.code}-${w.rate?.updatedAt ?? 'none'}`}
+                wilaya={w}
+                onChanged={() => revalidator.revalidate()}
+              />
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );
