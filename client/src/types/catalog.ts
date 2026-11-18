@@ -53,6 +53,11 @@ export interface ProductImage {
   altAr: string | null;
   altFr: string | null;
   sortOrder: number;
+  /**
+   * Variant this image shows; null = shared by every variant (D-029). Sent on product detail
+   * responses only, so it is absent on list and card data.
+   */
+  variantId?: string | null;
 }
 
 export interface Variant {

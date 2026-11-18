@@ -175,7 +175,8 @@ export function ProductGallery({
               className="absolute inset-e-3 bottom-3 bg-ivory/90 px-2 py-0.5 text-xs text-charcoal tabular-nums"
               aria-live="polite"
             >
-              <span aria-hidden="true">
+              {/* LTR so Arabic reads "1 / 3", not the mirrored "3 / 1". */}
+              <span aria-hidden="true" dir="ltr">
                 {index + 1} / {count}
               </span>
               <span className="sr-only">

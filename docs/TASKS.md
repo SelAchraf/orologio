@@ -80,6 +80,7 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [x] Brand logos (admin) and home brand marquee. `DONE` 2026-11-17 — D-026: migration, `PUT`/`DELETE /admin/brands/:id/image`, logo well on the Marques page (drop/click, preview, replace, remove), "Nos marques" band on the home page. 6 new server tests. Real Cloudinary upload of a logo not yet tried (tests mock Cloudinary).
 
 - [x] Filterable product attributes. `DONE` 2026-11-17 — D-027: `attributes`, `attribute_values`, `product_attribute_values` (migration with seed and Gender backfill); admin Attributs page (CRUD for attributes and values) and one select per attribute in the product form (checkboxes for multi-value Gender); `GET /products` attribute filters (OR within, AND across), `attributeValues` on every product, `GET /attributes` with per-value counts; shop sidebar groups with counts, chips, Clear all, URL state, mobile drawer. 10 new server tests, 4 new client tests.
+- [x] Variant-linked product images. `DONE` 2026-11-18 — D-029: nullable `ProductImage.variantId` (SetNull), upload/PATCH accept `variantId` (400 for another product's variant), `variantId` on admin and public detail only; admin "Cette photo montre" select and version tag per image; the storefront gallery shows the selected version's images, then shared ones, and restarts on its first image; the cart line takes the version's first image. 3 server tests, 4 client tests.
 
 ## Phase 7 — Quality and launch
 

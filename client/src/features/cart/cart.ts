@@ -1,5 +1,6 @@
 import type { Product, Variant } from '@/types/catalog';
 import type { Quote } from '@/types/order';
+import { imagesForVariant } from '@/features/catalog/variant-images';
 
 /** Per-line cap in the browser; the server enforces its own limits and stock. */
 export const MAX_QUANTITY = 10;
@@ -58,7 +59,8 @@ export function cartReducer(items: CartItem[], action: CartAction): CartItem[] {
           variantNameAr: variant.nameAr,
           variantNameFr: variant.nameFr,
           sku: variant.sku,
-          imageUrl: product.images[0]?.url ?? null,
+          // The selected variant's first image (D-029).
+          imageUrl: imagesForVariant(product.images, variant.id)[0]?.url ?? null,
           price: variant.price,
           quantity: clampQuantity(action.quantity),
         },

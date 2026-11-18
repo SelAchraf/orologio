@@ -240,12 +240,13 @@ export async function deleteVariant(productId: string, variantId: string): Promi
 export async function uploadProductImage(
   productId: string,
   file: File,
-  alt: { altFr?: string; altAr?: string },
+  input: { altFr?: string; altAr?: string; variantId?: string | null },
 ): Promise<AdminProduct> {
   const form = new FormData();
   form.append('image', file);
-  if (alt.altFr) form.append('altFr', alt.altFr);
-  if (alt.altAr) form.append('altAr', alt.altAr);
+  if (input.altFr) form.append('altFr', input.altFr);
+  if (input.altAr) form.append('altAr', input.altAr);
+  if (input.variantId) form.append('variantId', input.variantId);
   const { data } = await api.post<{ product: AdminProduct }>(
     `${A}/products/${id(productId)}/images`,
     form,
@@ -256,7 +257,7 @@ export async function uploadProductImage(
 export async function updateProductImage(
   productId: string,
   imageId: string,
-  input: { altFr: string | null; altAr: string | null },
+  input: { altFr?: string | null; altAr?: string | null; variantId?: string | null },
 ): Promise<AdminProduct> {
   const { data } = await api.patch<{ product: AdminProduct }>(
     `${A}/products/${id(productId)}/images/${id(imageId)}`,

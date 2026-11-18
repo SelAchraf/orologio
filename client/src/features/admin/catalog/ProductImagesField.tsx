@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState, type DragEvent, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type DragEvent } from 'react';
 import { ArrowLeft, ArrowRight, ImagePlus, X } from 'lucide-react';
-import { useT } from '@/lib/i18n';
+import { pick, useLocale, useT } from '@/lib/i18n';
 import {
   deleteProductImage,
   reorderProductImages,
@@ -8,11 +8,10 @@ import {
   uploadProductImage,
 } from '@/services/admin';
 import type { AdminProduct } from '@/types/admin';
-import { Button } from '@/components/ui/Button';
-import { Input, Label } from '@/components/ui/Field';
+import { Label, Select } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '../useAction';
-import { MAX_BYTES, TYPES, text } from './form';
+import { MAX_BYTES, TYPES } from './form';
 
 /** Mirrors the server limits (D-012); the server validates again, including file content. */
 export const MAX_IMAGES = 12;
@@ -23,15 +22,13 @@ export interface StagedImage {
   file: File;
   /** Object URL for the preview; revoked when the image is removed or the page closes. */
   url: string;
-  altFr: string;
-  altAr: string;
 }
 
 interface Tile {
   key: string;
   url: string;
-  altFr: string;
-  altAr: string;
+  /** Saved images only: the variant the image shows, null when shared (D-029). */
+  variantId?: string | null;
 }
 
 function move<T>(list: T[], from: number, to: number) {
@@ -46,7 +43,7 @@ const tileButton =
 
 /**
  * Product images: drop or pick files, thumbnails, drag (or arrow buttons) to reorder, remove,
- * and alt texts for the selected image.
+ * and the variant the selected image shows (D-029).
  *
  * With a `product`, every change is sent at once through the image endpoints. Without one (create
  * page) the files are only staged in `staged`; the page uploads them in this order after creating
@@ -63,6 +60,7 @@ export function ProductImagesField({
   onStagedChange: (images: StagedImage[]) => void;
   onChanged: () => void;
 }) {
+  const { locale } = useLocale();
   const t = useT();
   const inputId = useId();
   const { msg, setMsg, busy, run } = useAction();
@@ -93,8 +91,7 @@ export function ProductImagesField({
     tiles = images.map((i) => ({
       key: i.id,
       url: i.url,
-      altFr: i.altFr ?? '',
-      altAr: i.altAr ?? '',
+      variantId: i.variantId ?? null,
     }));
   } else {
     tiles = staged;
@@ -126,8 +123,6 @@ export function ProductImagesField({
           key: crypto.randomUUID(),
           file,
           url: URL.createObjectURL(file),
-          altFr: '',
-          altAr: '',
         })),
       ]);
       return;
@@ -136,8 +131,6 @@ export function ProductImagesField({
     const previews = accepted.map((file) => ({
       key: crypto.randomUUID(),
       url: URL.createObjectURL(file),
-      altFr: '',
-      altAr: '',
     }));
     setUploading(previews);
     const keepMsg = accepted.length < files.length;
@@ -185,24 +178,20 @@ export function ProductImagesField({
     if (await run(() => deleteProductImage(product.id, tile.key), errors)) onChanged();
   }
 
-  function setStagedAlt(key: string, field: 'altFr' | 'altAr', value: string) {
-    onStagedChange(staged.map((s) => (s.key === key ? { ...s, [field]: value } : s)));
-  }
-
-  async function saveAlt(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  /** Links the selected image to one saved variant, or back to every variant (D-029). */
+  async function saveVariant(variantId: string | null) {
     if (!product || !selectedTile) return;
-    const form = new FormData(e.currentTarget);
-    const ok = await run(
-      () =>
-        updateProductImage(product.id, selectedTile.key, {
-          altFr: text(form, 'altFr') || null,
-          altAr: text(form, 'altAr') || null,
-        }),
-      { ...errors, success: t('admin', 'saved') },
-    );
+    const ok = await run(() => updateProductImage(product.id, selectedTile.key, { variantId }), {
+      ...errors,
+      success: t('admin', 'saved'),
+    });
     if (ok) onChanged();
   }
+
+  const variantName = (id: string | null | undefined) => {
+    const variant = id ? product?.variants.find((v) => v.id === id) : undefined;
+    return variant ? pick(variant, 'name', locale) : null;
+  };
 
   // Files dropped anywhere on the card are added; tiles dragged within the grid are reordered.
   function hasFiles(e: DragEvent) {
@@ -285,9 +274,11 @@ export function ProductImagesField({
                 <button
                   type="button"
                   onClick={() => setSelected(isSelected ? null : tile.key)}
-                  aria-pressed={isSelected}
+                  // Selecting opens the version link, which needs a saved product.
+                  disabled={!product}
+                  aria-pressed={product ? isSelected : undefined}
                   aria-label={t('adminCatalog', 'imageSelect', { n: index + 1 })}
-                  className="relative block aspect-4/5 w-full overflow-hidden bg-ivory"
+                  className="relative block aspect-4/5 w-full overflow-hidden bg-ivory disabled:cursor-[inherit]"
                 >
                   <img
                     src={tile.url}
@@ -299,6 +290,11 @@ export function ProductImagesField({
                   {index === 0 && (
                     <span className="absolute inset-s-2 top-2 bg-forest px-2 py-0.5 text-[11px] tracking-wider text-ivory uppercase">
                       {t('adminCatalog', 'imageMain')}
+                    </span>
+                  )}
+                  {variantName(tile.variantId) && (
+                    <span className="absolute inset-x-2 bottom-2 truncate border border-line bg-white/95 px-2 py-0.5 text-start text-[11px] text-charcoal">
+                      {variantName(tile.variantId)}
                     </span>
                   )}
                 </button>
@@ -389,74 +385,37 @@ export function ProductImagesField({
         </div>
       )}
 
-      {selectedTile && (
+      {product && selectedTile && (
         <div className="mt-4 border-t border-line pt-4">
           <h3 className="text-sm font-semibold text-forest">
             {t('adminCatalog', 'imageAltTitle', { n: selectedIndex + 1 })}
           </h3>
-          <p className="mt-1 text-xs text-muted">{t('adminCatalog', 'imageAltHint')}</p>
-          {product ? (
-            <form key={selectedTile.key} onSubmit={saveAlt} className="mt-3 grid gap-3">
-              <AltInputs tile={selectedTile} />
-              <div>
-                <Button type="submit" variant="secondary" loading={busy} className="px-4 py-2">
-                  {t('adminCatalog', 'imageAltSave')}
-                </Button>
-              </div>
-            </form>
-          ) : (
-            <div className="mt-3 grid gap-3">
-              <AltInputs
-                tile={selectedTile}
-                onChange={(field, value) => setStagedAlt(selectedTile.key, field, value)}
-              />
-            </div>
-          )}
+          <div className="mt-3">
+            <Label htmlFor={`image-variant-${selectedTile.key}`}>
+              {t('adminCatalog', 'imageVariant')}
+            </Label>
+            <Select
+              key={`${selectedTile.key}-${selectedTile.variantId ?? ''}`}
+              id={`image-variant-${selectedTile.key}`}
+              defaultValue={selectedTile.variantId ?? ''}
+              disabled={busy}
+              aria-describedby={`image-variant-${selectedTile.key}-hint`}
+              onChange={(e) => void saveVariant(e.currentTarget.value || null)}
+            >
+              <option value="">{t('adminCatalog', 'imageVariantAll')}</option>
+              {product.variants.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {pick(v, 'name', locale)}
+                  {v.isActive ? '' : ` (${t('adminCatalog', 'inactive')})`}
+                </option>
+              ))}
+            </Select>
+            <p id={`image-variant-${selectedTile.key}-hint`} className="mt-1 text-xs text-muted">
+              {t('adminCatalog', 'imageVariantHint')}
+            </p>
+          </div>
         </div>
       )}
     </section>
-  );
-}
-
-/** Alt text inputs: uncontrolled for a saved image (sent by its form), controlled for a staged one. */
-function AltInputs({
-  tile,
-  onChange,
-}: {
-  tile: Tile;
-  onChange?: (field: 'altFr' | 'altAr', value: string) => void;
-}) {
-  const t = useT();
-  const value = (field: 'altFr' | 'altAr') =>
-    onChange
-      ? {
-          value: tile[field],
-          onChange: (e: { target: { value: string } }) => onChange(field, e.target.value),
-        }
-      : { defaultValue: tile[field] };
-  return (
-    <>
-      <div>
-        <Label htmlFor={`alt-fr-${tile.key}`}>{t('adminCatalog', 'altFr')}</Label>
-        <Input
-          id={`alt-fr-${tile.key}`}
-          name="altFr"
-          maxLength={200}
-          placeholder={t('adminCatalog', 'altFrPlaceholder')}
-          {...value('altFr')}
-        />
-      </div>
-      <div>
-        <Label htmlFor={`alt-ar-${tile.key}`}>{t('adminCatalog', 'altAr')}</Label>
-        <Input
-          id={`alt-ar-${tile.key}`}
-          name="altAr"
-          dir="rtl"
-          maxLength={200}
-          placeholder={t('adminCatalog', 'altArPlaceholder')}
-          {...value('altAr')}
-        />
-      </div>
-    </>
   );
 }

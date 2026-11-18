@@ -5,7 +5,7 @@
 - Project stage: Requirements confirmed; setup in progress.
 - Implementation status: Backend APIs complete for catalog, orders, delivery, settings, pages, and dashboard; public storefront with cart, COD checkout, and product- and cart-level WhatsApp ordering; admin UI for sign-in, dashboard, orders, WhatsApp order entry, catalog (products, variants, images, categories, brands, inventory), delivery fees, store settings, and pages.
 - Current phase: Phases 0–6 implemented; Phase 7 — Quality and launch is next.
-- Last updated: 2026-11-16.
+- Last updated: 2026-11-18.
 
 ## Confirmed
 
@@ -313,3 +313,12 @@ Phase 7: responsive/RTL/accessibility QA on real devices, security review, SEO, 
 - The list pages lost their inline forms; "Nouveau…" and "Modifier" are links. The attributes page is now a table (attribute, values, single or multiple choice, product count, actions). The attribute form edits its values in place (add, remove, move up/down; order = position). Saving calls the existing endpoints in order (attribute, removed values, changed values, new values). A value used by products cannot be removed. After a partly failed save the page reloads its data so a retry never repeats an operation; a new attribute whose values failed continues on its edit page.
 - The API is unchanged. The brand page picks the brand from `GET /admin/brands` (there is no single-brand read). An image or logo upload that fails right after creating opens the new item's edit page with the error.
 - Verified: client typecheck, lint, 22 tests, build. Headless Chrome with a mocked admin API recording each write (15 checks): new and edit pages open from the list buttons, forms prefilled, POST/PATCH sent then redirected to the list with the message, Annuler returns to the list, the attribute value add/remove/reorder sends PATCH attribute, DELETE removed, POST new, PATCH moved, a value in use cannot be removed, no overflow at 390 px in Arabic. Not verified against the real API with a signed-in session.
+
+### 2026-11-18 — Variant-linked product images (D-029)
+
+- Schema: `ProductImage.variantId` (nullable FK to `ProductVariant`, `onDelete: SetNull`, index), migration `20261118131644_variant_images`; existing images stay shared (`null`).
+- API: `POST /admin/products/:id/images` (multipart `variantId`, empty = shared) and `PATCH …/images/:imageId` (`variantId` cuid or `null`) link an image; a variant of another product or an unknown id answers 400. Admin and public product detail return `images[].variantId`; the admin and public lists use a separate select and keep their image fields, so the card image is still the first by `sortOrder`.
+- Admin: the selected image's panel ("Image N") has a "Cette photo montre" select (Toutes les versions or a saved version), saved at once through PATCH with the usual spinner and messages; linked thumbnails carry the version name. The create page has no select, since its version is not saved yet.
+- Storefront: `imagesForVariant` (`features/catalog/variant-images.ts`) orders the gallery: the selected version's images, then shared ones, never other versions'; falls back to shared, then to all. The gallery is keyed by version, so a change restarts on the first image; magnifier, arrows, swipe and reduced motion are unchanged. A new cart line stores the version's first image. The order confirmation image is unchanged (server-side, product's first image).
+- Verified: `pnpm --filter server db:generate`, `pnpm lint`, `pnpm typecheck`, `pnpm test` (client 26, server 90, including 3 new server and 4 new client tests), all passing. Headless Chrome with mocked API data: FR at 1440 and AR at 390, gallery per version (other version hidden, reset from image 2 to image 1 on switch, no page overflow); admin select prefilled with the linked version and the thumbnail tag. Not verified against the real API in a browser (no admin credentials in this session).
+- Follow-up fix: the gallery counter read "3 / 1" in Arabic (the page direction mirrored "1 / 3"); the visible counter is now `dir="ltr"` (`ProductGallery.tsx`), checked at 390 px in AR.

@@ -8,6 +8,7 @@ import type { Product } from '@/types/catalog';
 import { Container } from '@/components/ui/Container';
 import { SectionHeading } from '@/components/ui/States';
 import { ProductGallery } from '@/components/product/ProductGallery';
+import { imagesForVariant } from '@/features/catalog/variant-images';
 import { ProductGrid } from '@/components/product/ProductGrid';
 import { PriceTag } from '@/components/product/PriceTag';
 import { StockBadge } from '@/components/product/StockBadge';
@@ -46,7 +47,12 @@ export function ProductPage() {
 
       <div className="mt-4 grid gap-10 lg:grid-cols-12 lg:gap-16 xl:gap-20">
         <div className="lg:col-span-7">
-          <ProductGallery key={product.id} images={product.images} productName={name} />
+          {/* Keyed by variant so a change of version starts again on its first image. */}
+          <ProductGallery
+            key={`${product.id}-${variant?.id ?? ''}`}
+            images={imagesForVariant(product.images, variant?.id)}
+            productName={name}
+          />
         </div>
 
         {/* The buying column stays in view while a tall gallery scrolls past it on desktop. */}

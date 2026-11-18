@@ -96,6 +96,7 @@ The authoritative schema is `server/prisma/schema.prisma`; migrations live in `s
 - Localized text uses explicit `nameAr`/`nameFr`, `descriptionAr`/`descriptionFr` columns.
 - `User` (admins now, `CUSTOMER` role reserved), `Brand`, `Category`, `Product`, `ProductCategory` (many-to-many), `ProductImage` (Cloudinary `publicId`), `ProductVariant`, `StockMovement`, `DeliveryRate`, `Order`, `OrderItem`, `OrderStatusHistory`, `StoreSetting` (single row), `Page` (about, FAQ, policies).
 - Every product has at least one variant. Price (`Decimal(12,2)`) and `stockQuantity` live on the variant only. Variants are labelled (`nameAr`/`nameFr`) rather than modelled as structured option/value tables; add option tables only if the catalog proves to need them.
+- `ProductImage.variantId` (nullable, `onDelete: SetNull`, indexed) links an image to the variant it shows; `null` means shared by every variant, and deleting a variant leaves its images as shared images (D-029, migration `20261118131644_variant_images`). Images always stay on the product.
 - `StockMovement` is a signed ledger with `@@unique([orderId, variantId, type])`, which makes confirmation decrements and cancellation restores idempotent.
 - `Order` snapshots customer, delivery (`wilayaCode`, `wilayaName`, `commune`, `address`, `deliveryType`), and money (`subtotal`, `deliveryFee`, `total`). `OrderItem` snapshots product and variant names, SKU, and unit price.
 - `DeliveryRate` has one row per wilaya with `homeFee` and nullable `stopDeskFee`.

@@ -243,11 +243,15 @@ model ProductImage {
   altAr     String?
   altFr     String?
   sortOrder Int      @default(0)
+  /// Variant this image shows; null = shared by every variant (D-029). Deleting the variant makes it shared.
+  variantId String?
   createdAt DateTime @default(now())
 
-  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
 
   @@index([productId, sortOrder])
+  @@index([variantId])
   @@map("product_images")
 }
 
@@ -271,6 +275,7 @@ model ProductVariant {
   product        Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
   orderItems     OrderItem[]
   stockMovements StockMovement[]
+  images         ProductImage[]
 
   @@index([productId, sortOrder])
   @@map("product_variants")

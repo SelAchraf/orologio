@@ -125,6 +125,78 @@ describe('product images', () => {
     expect(mocks.del).toHaveBeenCalledWith(`${PREFIX}/2`);
   });
 
+  it('links an image to a variant of the same product, clears it, and refuses other variants (D-029)', async () => {
+    const product = (await admin.get(`/api/v1/admin/products/${productId}`)).body.product;
+    const variantId = product.variants[0].id as string;
+    const other = await admin.post('/api/v1/admin/products').send({
+      nameAr: 'ساعة',
+      nameFr: `${PREFIX} Autre`,
+      descriptionAr: 'وصف',
+      descriptionFr: 'Description',
+      variants: [{ sku: 'IMGTEST-B', nameAr: 'b', nameFr: 'b', price: 1000 }],
+    });
+    const foreignVariantId = other.body.product.variants[0].id as string;
+
+    // Upload straight onto a variant (multipart field), then clear and re-link through PATCH.
+    const uploaded = await admin
+      .post(url())
+      .field('variantId', variantId)
+      .attach('image', PNG, 'strap.png');
+    expect(uploaded.status).toBe(201);
+    const image = uploaded.body.product.images.at(-1);
+    expect(image.variantId).toBe(variantId);
+
+    const cleared = await admin.patch(`${url()}/${image.id}`).send({ variantId: null });
+    expect(cleared.status).toBe(200);
+    expect(
+      cleared.body.product.images.find((i: { id: string }) => i.id === image.id).variantId,
+    ).toBeNull();
+
+    const linked = await admin.patch(`${url()}/${image.id}`).send({ variantId });
+    expect(
+      linked.body.product.images.find((i: { id: string }) => i.id === image.id).variantId,
+    ).toBe(variantId);
+
+    // A variant of another product, an unknown id, or a malformed id are all refused.
+    const foreign = await admin.patch(`${url()}/${image.id}`).send({ variantId: foreignVariantId });
+    expect(foreign.status).toBe(400);
+    const foreignUpload = await admin
+      .post(url())
+      .field('variantId', foreignVariantId)
+      .attach('image', PNG, 'other.png');
+    expect(foreignUpload.status).toBe(400);
+    const malformed = await admin.patch(`${url()}/${image.id}`).send({ variantId: 'nope' });
+    expect(malformed.status).toBe(400);
+
+    // An empty multipart field uploads a shared image.
+    const shared = await admin.post(url()).field('variantId', '').attach('image', PNG, 'box.png');
+    expect(shared.status).toBe(201);
+    expect(shared.body.product.images.at(-1).variantId).toBeNull();
+  });
+
+  it('keeps the images of a deleted variant as shared images (D-029)', async () => {
+    const added = await admin.post(`/api/v1/admin/products/${productId}/variants`).send({
+      sku: 'IMGTEST-C',
+      nameAr: 'c',
+      nameFr: 'c',
+      price: 1200,
+    });
+    expect(added.status).toBe(201);
+    const variant = added.body.product.variants.find((v: { sku: string }) => v.sku === 'IMGTEST-C');
+    const image = (
+      await admin.post(url()).field('variantId', variant.id).attach('image', PNG, 'c.png')
+    ).body.product.images.at(-1);
+    expect(image.variantId).toBe(variant.id);
+
+    const removed = await admin.delete(
+      `/api/v1/admin/products/${productId}/variants/${variant.id}`,
+    );
+    expect(removed.status).toBe(200);
+    const kept = removed.body.product.images.find((i: { id: string }) => i.id === image.id);
+    expect(kept).toBeDefined();
+    expect(kept.variantId).toBeNull();
+  });
+
   it('returns 503 when Cloudinary is not configured', async () => {
     mocks.configured = false;
     const res = await admin.post(url()).attach('image', PNG, 'front.png');

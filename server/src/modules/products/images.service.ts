@@ -6,6 +6,16 @@ import type { UpdateImageInput } from './images.schemas.js';
 
 const MAX_IMAGES_PER_PRODUCT = 12;
 
+/** A linked variant must belong to the same product (D-029); null (shared) is always allowed. */
+async function ensureVariantOfProduct(productId: string, variantId: string | null | undefined) {
+  if (!variantId) return;
+  const variant = await prisma.productVariant.findFirst({
+    where: { id: variantId, productId },
+    select: { id: true },
+  });
+  if (!variant) throw AppError.badRequest('variantId must be a variant of this product');
+}
+
 function ensureUploadsEnabled() {
   if (!cloudinary.isConfigured()) {
     throw AppError.serviceUnavailable('Image uploads are not configured');
@@ -15,7 +25,7 @@ function ensureUploadsEnabled() {
 export async function upload(
   productId: string,
   file: Buffer,
-  alt: { altAr?: string; altFr?: string },
+  input: { altAr?: string; altFr?: string; variantId?: string | null },
 ) {
   ensureUploadsEnabled();
   const product = await prisma.product.findUnique({
@@ -30,6 +40,7 @@ export async function upload(
   if (product._count.images >= MAX_IMAGES_PER_PRODUCT) {
     throw AppError.conflict(`A product can have at most ${MAX_IMAGES_PER_PRODUCT} images`);
   }
+  await ensureVariantOfProduct(productId, input.variantId);
 
   const uploaded = await cloudinary.uploadImage(file, productId);
   const nextSort = (product.images[0]?.sortOrder ?? -1) + 1;
@@ -38,8 +49,9 @@ export async function upload(
       productId,
       url: uploaded.url,
       publicId: uploaded.publicId,
-      altAr: alt.altAr ?? null,
-      altFr: alt.altFr ?? null,
+      altAr: input.altAr ?? null,
+      altFr: input.altFr ?? null,
+      variantId: input.variantId ?? null,
       sortOrder: nextSort,
     },
   });
@@ -52,6 +64,7 @@ export async function update(productId: string, imageId: string, input: UpdateIm
     select: { id: true },
   });
   if (!image) throw AppError.notFound('Image not found');
+  await ensureVariantOfProduct(productId, input.variantId);
   await prisma.productImage.update({ where: { id: imageId }, data: input });
   return getAdmin(productId);
 }

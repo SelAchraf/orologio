@@ -40,6 +40,11 @@ const variantSelect = {
 } as const;
 
 const imageSelect = { id: true, url: true, altAr: true, altFr: true, sortOrder: true } as const;
+/** Detail responses also say which variant each image shows (D-029); list responses do not. */
+const detailImages = {
+  select: { ...imageSelect, variantId: true },
+  orderBy: { sortOrder: 'asc' },
+} satisfies Prisma.Product$imagesArgs;
 const brandSelect = { id: true, slug: true, name: true } as const;
 const categorySelect = { id: true, slug: true, nameAr: true, nameFr: true } as const;
 
@@ -63,7 +68,7 @@ const attributeValuesSelect = {
   ],
 } satisfies Prisma.Product$attributeValuesArgs;
 
-const adminProductSelect = {
+const adminListSelect = {
   id: true,
   slug: true,
   nameAr: true,
@@ -83,7 +88,7 @@ const adminProductSelect = {
   variants: { select: variantSelect, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] },
 } satisfies Prisma.ProductSelect;
 
-const publicProductSelect = {
+const publicListSelect = {
   id: true,
   slug: true,
   nameAr: true,
@@ -104,8 +109,18 @@ const publicProductSelect = {
   },
 } satisfies Prisma.ProductSelect;
 
-type AdminProductRow = Prisma.ProductGetPayload<{ select: typeof adminProductSelect }>;
-type PublicProductRow = Prisma.ProductGetPayload<{ select: typeof publicProductSelect }>;
+const adminProductSelect = {
+  ...adminListSelect,
+  images: detailImages,
+} satisfies Prisma.ProductSelect;
+const publicProductSelect = {
+  ...publicListSelect,
+  images: detailImages,
+} satisfies Prisma.ProductSelect;
+
+// List rows are the narrower shape; detail rows add `images[].variantId` and pass through as is.
+type AdminProductRow = Prisma.ProductGetPayload<{ select: typeof adminListSelect }>;
+type PublicProductRow = Prisma.ProductGetPayload<{ select: typeof publicListSelect }>;
 
 function flattenCategories<
   T extends { categories: { category: unknown }[]; attributeValues: { attributeValue: unknown }[] },
@@ -118,12 +133,12 @@ function flattenCategories<
   };
 }
 
-function toAdminProduct(row: AdminProductRow) {
+function toAdminProduct<T extends AdminProductRow>(row: T) {
   return flattenCategories(row);
 }
 
 /** Public shape adds derived `priceFrom` and `inStock` from active variants. */
-function toPublicProduct(row: PublicProductRow) {
+function toPublicProduct<T extends PublicProductRow>(row: T) {
   const prices = row.variants.map((v) => v.price);
   const priceFrom = prices.length ? prices.reduce((min, p) => (p.lessThan(min) ? p : min)) : null;
   const inStock = row.variants.some((v) => v.stockQuantity > 0);
@@ -315,7 +330,7 @@ export async function listAdmin(query: AdminListProductsQuery) {
   const [rows, total] = await prisma.$transaction([
     prisma.product.findMany({
       where,
-      select: adminProductSelect,
+      select: adminListSelect,
       orderBy: { createdAt: 'desc' },
       ...paginate(query),
     }),
@@ -587,7 +602,7 @@ export async function listPublic(query: PublicListProductsQuery, filters: Attrib
       : [{ publishedAt: 'desc' }, { createdAt: 'desc' }];
 
   const [rows, total] = await prisma.$transaction([
-    prisma.product.findMany({ where, select: publicProductSelect, orderBy, ...paginate(query) }),
+    prisma.product.findMany({ where, select: publicListSelect, orderBy, ...paginate(query) }),
     prisma.product.count({ where }),
   ]);
 

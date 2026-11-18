@@ -202,10 +202,7 @@ function ProductEditor({ product, categories, brands, attributes }: AdminProduct
       setProgress({ done: 0, total: staged.length });
       for (const [i, image] of staged.entries()) {
         try {
-          await uploadProductImage(created.id, image.file, {
-            altFr: image.altFr.trim(),
-            altAr: image.altAr.trim(),
-          });
+          await uploadProductImage(created.id, image.file, {});
         } catch {
           failed += 1;
         }

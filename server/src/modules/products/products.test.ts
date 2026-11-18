@@ -265,6 +265,42 @@ describe('public products', () => {
     expect(inStock.body.products).toHaveLength(1);
   });
 
+  it('exposes variantId on the product detail only (D-029)', async () => {
+    const product = await prisma.product.findUniqueOrThrow({
+      where: { slug: publishedSlug },
+      select: { id: true, variants: { select: { id: true }, orderBy: { sortOrder: 'asc' } } },
+    });
+    const variantId = product.variants[0]!.id;
+    await prisma.productImage.createMany({
+      data: [
+        {
+          productId: product.id,
+          url: 'https://res.example/v.png',
+          publicId: `${PREFIX}/v`,
+          variantId,
+          sortOrder: 0,
+        },
+        {
+          productId: product.id,
+          url: 'https://res.example/s.png',
+          publicId: `${PREFIX}/s`,
+          sortOrder: 1,
+        },
+      ],
+    });
+
+    const detail = await request(app).get(`/api/v1/products/${publishedSlug}`);
+    expect(
+      detail.body.product.images.map((i: { variantId: string | null }) => i.variantId),
+    ).toEqual([variantId, null]);
+
+    // List and card responses keep their image fields; the card image is still the first by sortOrder.
+    const list = await request(app).get(`/api/v1/products?search=${PREFIX}`);
+    const item = list.body.products.find((p: { slug: string }) => p.slug === publishedSlug);
+    expect(item.images[0].url).toBe('https://res.example/v.png');
+    expect(item.images[0]).not.toHaveProperty('variantId');
+  });
+
   it('returns a published product by slug and 404 for unpublished or unknown', async () => {
     const ok = await request(app).get(`/api/v1/products/${publishedSlug}`);
     expect(ok.status).toBe(200);
