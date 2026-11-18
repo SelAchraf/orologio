@@ -338,3 +338,7 @@ Phase 7: responsive/RTL/accessibility QA on real devices, security review, SEO, 
 - Verified: `pnpm check` passes. Headless Chrome (mocked API with 8 products so the page has its real length) at 375×812, 768×1024 and 1440×900 in FR and AR: the story section is hidden until scrolled into view, its copy never shows before the photograph is at opacity 1 and scale 1, no horizontal overflow, reduced motion shows it at rest at once; the hero checks from D-030 still pass and its button opens `/fr/shop`. Contrast against the brightest pixel behind each line: story title ≥ 5.6:1, text ≥ 4.8:1; hero title ≥ 6.7:1, subtitle ≥ 5.9:1.
 - Test note: React Router's `ScrollRestoration` restores the scroll position on a reload of the same page (normal reload behaviour), which the capture script has to reset between runs.
 - Follow-up (owner request): the story photograph is no longer animated; it is visible from the start, and only the overlay and the copy enter when the section scrolls into view (`animateImage={false}`). Checked in headless Chrome at 375, 768 and 1440 px in FR and AR: photograph at opacity 1 and scale 1 throughout, overlay and copy hidden before the section is in view, then animated; reduced motion shows everything at rest.
+
+### 2026-11-18 — Home divider band without motion
+
+- `HomePage.tsx`: the `divider-strap` band no longer uses `ImageReveal` or `Parallax`; the photograph is static in its 3:2 / 21:9 frame (owner request). This supersedes "home divider band (6)" in the 2026-11-17 scroll-motion entry.

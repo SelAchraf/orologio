@@ -8,8 +8,6 @@ import { Container } from '@/components/ui/Container';
 import { SiteImage } from '@/components/ui/SiteImage';
 import { SectionHeading } from '@/components/ui/States';
 import { ProductGrid } from '@/components/product/ProductGrid';
-import { ImageReveal } from '@/components/motion/Reveal';
-import { Parallax } from '@/components/motion/Parallax';
 import { BrandMarquee } from '@/components/home/BrandMarquee';
 import { CollectionsRing } from '@/components/home/CollectionsRing';
 import { PhotoBanner } from '@/components/home/PhotoBanner';
@@ -87,18 +85,9 @@ export function HomePage() {
         </section>
       )}
 
-      {/* Clipped by a wrapper: the reveal starts enlarged, which would otherwise widen the page. */}
-      <div className="overflow-hidden">
-        <ImageReveal className="aspect-3/2 overflow-hidden bg-forest sm:aspect-21/9">
-          <Parallax>
-            <SiteImage
-              name="divider-strap"
-              alt=""
-              sizes="100vw"
-              className="size-full object-cover"
-            />
-          </Parallax>
-        </ImageReveal>
+      {/* Static divider band: no reveal or parallax. */}
+      <div className="aspect-3/2 overflow-hidden bg-forest sm:aspect-21/9">
+        <SiteImage name="divider-strap" alt="" sizes="100vw" className="size-full object-cover" />
       </div>
 
       <CollectionsRing categories={categories} />
