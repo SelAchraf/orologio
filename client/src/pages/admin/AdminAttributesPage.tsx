@@ -67,17 +67,35 @@ export function AdminAttributesPage() {
                 <tr key={a.id} className="hover:bg-ivory">
                   <td className="px-4 py-3">
                     <span className="font-medium">{attributeName(a, locale)}</span>
-                    <span className="block text-xs text-muted" dir="ltr">
-                      ?{a.slug}=
-                    </span>
                   </td>
                   <td className="max-w-md px-4 py-3">
                     {a.values.length === 0 ? (
                       <span className="text-muted">{t('adminCatalog', 'noValues')}</span>
                     ) : (
-                      <span className="line-clamp-2">
-                        {a.values.map((v) => valueLabel(v, locale)).join(' · ')}
-                      </span>
+                      // Two values, then "…" when there are more; hovering shows the full list.
+                      <ul
+                        className="flex flex-wrap gap-1.5"
+                        title={a.values.map((v) => valueLabel(v, locale)).join(' · ')}
+                      >
+                        {a.values.slice(0, 2).map((v) => (
+                          <li
+                            key={v.id}
+                            className="border border-line bg-ivory px-2 py-0.5 text-xs whitespace-nowrap text-charcoal"
+                          >
+                            {valueLabel(v, locale)}
+                          </li>
+                        ))}
+                        {a.values.length > 2 && (
+                          <li
+                            className="border border-dashed border-line px-2 py-0.5 text-xs text-muted"
+                            aria-label={t('adminCatalog', 'moreValues', {
+                              count: a.values.length - 2,
+                            })}
+                          >
+                            …
+                          </li>
+                        )}
+                      </ul>
                     )}
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">

@@ -562,6 +562,7 @@ export const fr = {
     valueLabelFr: 'Libellé (français)',
     valueLabelAr: 'Libellé (arabe)',
     noValues: 'Aucune valeur.',
+    moreValues: '{count} autre(s) valeur(s)',
     noAttributes: 'Aucun attribut.',
     notSpecified: 'Non précisé',
     attributeDeleteBlocked:

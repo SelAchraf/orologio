@@ -539,6 +539,7 @@ export const ar: Dictionary = {
     valueLabelFr: 'التسمية (بالفرنسية)',
     valueLabelAr: 'التسمية (بالعربية)',
     noValues: 'لا توجد قيم.',
+    moreValues: '{count} قيمة أخرى',
     noAttributes: 'لا توجد خصائص.',
     notSpecified: 'غير محدد',
     attributeDeleteBlocked: 'منتجات تستعمل هذه الخاصية: أزل قيمها منها قبل الحذف.',
