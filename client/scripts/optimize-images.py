@@ -15,11 +15,14 @@ SRC = ROOT / "image-sources"
 OUT = ROOT / "public" / "images"
 MANIFEST = ROOT / "src" / "lib" / "site-images.ts"
 
-# name: (source file, aspect ratio w/h, output widths, optional crop window as fractions x0,y0,x1,y1)
+# name: (source file, aspect ratio w/h or None to keep the source's own ratio, output widths,
+#        optional crop window as fractions x0,y0,x1,y1)
 # The crop window is applied first; the result is then centre-cropped to the ratio.
 IMAGES = {
-    "hero-home": ("hero-home.jpeg", 4 / 5, [640, 960, 1280], None),
-    "story-atelier": ("story-atelier.jpg", 3 / 2, [640, 1200, 1800], None),
+    # Full-bleed home hero (D-030): the page crops it with object-fit, so keep the whole portrait frame.
+    "hero-home": ("hero-home.jpeg", None, [640, 960, 1280, 1856], None),
+    # Full-bleed home section (D-031): the supplied 3:2 frame, up to its full 2496 px width.
+    "story-atelier": ("story-atelier.jpg", 3 / 2, [640, 1200, 1800, 2496], None),
     # Supplied at 2:1. Trim the curtain edge on the left and keep all three straps inside 21:9.
     "divider-strap": ("divider-strap.jpg", 21 / 9, [800, 1600, 2400], (0.05, 0.12, 1.0, 0.955)),
     "collection-fallback": ("collection-fallback.jpg", 3 / 2, [600, 1200], None),
@@ -36,6 +39,8 @@ def crop_to(im, ratio, window):
         x0, y0, x1, y1 = window
         im = im.crop((round(w * x0), round(h * y0), round(w * x1), round(h * y1)))
         w, h = im.size
+    if ratio is None:  # keep the source's own ratio
+        return im
     if w / h > ratio:  # too wide: trim the sides
         nw = round(h * ratio)
         left = (w - nw) // 2
@@ -50,6 +55,7 @@ def main():
     entries = []
     for name, (source, ratio, widths, window) in IMAGES.items():
         im = crop_to(Image.open(SRC / source).convert("RGB"), ratio, window)
+        ratio = ratio or im.width / im.height
         widths = [w for w in widths if w <= im.width] or [im.width]
         for w in widths:
             h = round(w / ratio)

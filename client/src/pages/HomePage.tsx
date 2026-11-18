@@ -1,32 +1,18 @@
-import { useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { Link, useLoaderData, useRouteLoaderData } from 'react-router';
-import { pick, useLocale, useT } from '@/lib/i18n';
+import { useLocale, useT } from '@/lib/i18n';
 import { paths } from '@/lib/paths';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import type { Brand, Product } from '@/types/catalog';
 import type { LayoutData } from '@/components/layout/SiteLayout';
 import { Container } from '@/components/ui/Container';
-import { ButtonLink } from '@/components/ui/Button';
 import { SiteImage } from '@/components/ui/SiteImage';
 import { SectionHeading } from '@/components/ui/States';
 import { ProductGrid } from '@/components/product/ProductGrid';
-import { EASE_OUT } from '@/components/motion/ease';
-import { ImageReveal, Reveal } from '@/components/motion/Reveal';
+import { ImageReveal } from '@/components/motion/Reveal';
 import { Parallax } from '@/components/motion/Parallax';
 import { BrandMarquee } from '@/components/home/BrandMarquee';
 import { CollectionsRing } from '@/components/home/CollectionsRing';
-
-// Hero entrance: headline, sentence, then the button, each rising into place in reading order.
-const heroSequence = {
-  hidden: {},
-  shown: { transition: { staggerChildren: 0.11, delayChildren: 0.1 } },
-};
-
-const heroLine = {
-  hidden: { opacity: 0, y: 20 },
-  shown: { opacity: 1, y: 0, transition: { duration: 0.75, ease: EASE_OUT } },
-};
+import { PhotoBanner } from '@/components/home/PhotoBanner';
 
 export interface HomeData {
   featured: Product[];
@@ -42,22 +28,6 @@ export function HomePage() {
   const t = useT();
   usePageMeta(t('nav', 'home'), t('meta', 'tagline'));
 
-  // As the hero scrolls away, its copy lifts slightly and dims, handing focus to the page below.
-  const hero = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress: heroExit } = useScroll({
-    target: hero,
-    offset: ['start start', 'end start'],
-  });
-  const heroCopyY = useTransform(heroExit, [0, 1], [0, -48]);
-  const heroCopyOpacity = useTransform(heroExit, [0, 0.8], [1, 0.25]);
-
-  // The hero shows the first featured product's photo when there is one, and the house photograph otherwise.
-  const heroProduct =
-    featured[0] && featured[0].images[0]
-      ? { product: featured[0], image: featured[0].images[0] }
-      : null;
-
   const trust = [
     { title: t('home', 'trustCod'), text: t('home', 'trustCodText') },
     { title: t('home', 'trustWhatsapp'), text: t('home', 'trustWhatsappText') },
@@ -66,75 +36,21 @@ export function HomePage() {
 
   return (
     <>
-      <section ref={hero} className="relative bg-forest text-ivory">
-        <Container className="grid items-center gap-10 py-12 sm:py-20 lg:grid-cols-12 lg:gap-16 lg:py-28">
-          <motion.div
-            className="lg:col-span-7"
-            style={reduce ? undefined : { y: heroCopyY, opacity: heroCopyOpacity }}
-          >
-            <motion.div variants={heroSequence} initial="hidden" animate="shown">
-              <motion.h1 variants={heroLine} className="font-display text-display-1">
-                {t('home', 'heroTitle')}
-              </motion.h1>
-              <motion.p
-                variants={heroLine}
-                className="mt-6 max-w-xl text-base leading-relaxed text-ivory/80 sm:text-lg"
-              >
-                {t('home', 'heroSubtitle')}
-              </motion.p>
-              <motion.div variants={heroLine} className="mt-10 [&>a]:w-full sm:[&>a]:w-auto">
-                <ButtonLink to={paths.shop(locale)} variant="accent">
-                  {t('home', 'heroCta')}
-                </ButtonLink>
-              </motion.div>
-            </motion.div>
-          </motion.div>
-          <div className="lg:col-span-5">
-            {/* The picture settles from slightly enlarged while the headline arrives. */}
-            {heroProduct ? (
-              <Link
-                to={paths.product(locale, heroProduct.product.slug)}
-                className="block aspect-4/3 overflow-hidden bg-forest-deep sm:aspect-4/5"
-              >
-                <Parallax strength={4}>
-                  <motion.img
-                    src={heroProduct.image.url}
-                    alt={
-                      pick(heroProduct.image, 'alt', locale) ??
-                      pick(heroProduct.product, 'name', locale)
-                    }
-                    fetchPriority="high"
-                    decoding="async"
-                    className="size-full object-cover"
-                    initial={{ opacity: 0, scale: 1.08 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 1.2, ease: EASE_OUT }}
-                  />
-                </Parallax>
-              </Link>
-            ) : (
-              <div className="aspect-4/3 overflow-hidden bg-forest-deep sm:aspect-4/5">
-                <Parallax strength={4}>
-                  <motion.div
-                    className="size-full"
-                    initial={{ opacity: 0, scale: 1.08 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 1.2, ease: EASE_OUT }}
-                  >
-                    <SiteImage
-                      name="hero-home"
-                      alt={t('images', 'hero')}
-                      sizes="(min-width: 1024px) 40vw, 100vw"
-                      priority
-                      className="size-full object-cover"
-                    />
-                  </motion.div>
-                </Parallax>
-              </div>
-            )}
-          </div>
-        </Container>
-      </section>
+      {/* First screen: the house photograph under the headline and the shop button (D-030). */}
+      <PhotoBanner
+        image="hero-home"
+        alt={t('images', 'hero')}
+        imageClassName="object-[60%_55%]"
+        priority
+        title={t('home', 'heroTitle')}
+        headingLevel={1}
+        text={t('home', 'heroSubtitle')}
+        action={{ to: paths.shop(locale), label: t('home', 'heroCta') }}
+        trigger="load"
+        liftOnExit
+        // On phones the copy sits higher, so the strap and buckle stay visible below the button.
+        copyClassName="pt-[12svh] pb-16 sm:py-24"
+      />
 
       <section className="border-b border-line bg-white">
         <Container>
@@ -209,26 +125,19 @@ export function HomePage() {
       {/* Placed after the newest pieces and before the house's story: who the house carries. */}
       <BrandMarquee brands={brands} />
 
-      <section className="bg-forest text-ivory" data-flush-end>
-        <Container className="grid items-center gap-10 py-section lg:grid-cols-12 lg:gap-16">
-          <ImageReveal className="aspect-3/2 overflow-hidden bg-forest-deep lg:col-span-7">
-            <Parallax strength={5}>
-              <SiteImage
-                name="story-atelier"
-                alt={t('images', 'story')}
-                sizes="(min-width: 1024px) 55vw, 100vw"
-                className="size-full object-cover"
-              />
-            </Parallax>
-          </ImageReveal>
-          <Reveal className="lg:col-span-5" delay={0.1}>
-            <h2 className="font-display text-display-2">{t('home', 'storyTitle')}</h2>
-            <p className="mt-6 max-w-[60ch] text-lg leading-relaxed text-ivory/85">
-              {t('home', 'storyText')}
-            </p>
-          </Reveal>
-        </Container>
-      </section>
+      {/* The house's story on a full-bleed photograph; its overlay and copy enter in view (D-031). */}
+      <PhotoBanner
+        image="story-atelier"
+        alt={t('images', 'story')}
+        imageClassName="object-[35%_60%]"
+        title={t('home', 'storyTitle')}
+        headingLevel={2}
+        text={t('home', 'storyText')}
+        trigger="view"
+        // The photograph is there from the start; only the overlay and the copy enter.
+        animateImage={false}
+        flushEnd
+      />
     </>
   );
 }

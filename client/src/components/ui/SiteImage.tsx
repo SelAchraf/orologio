@@ -15,12 +15,17 @@ export function SiteImage({
   sizes,
   priority = false,
   className = '',
+  onLoad,
+  onError,
 }: {
   name: SiteImageName;
   alt: string;
   sizes: string;
   priority?: boolean;
   className?: string;
+  /** For an entrance that waits until the photograph is ready. */
+  onLoad?: () => void;
+  onError?: () => void;
 }) {
   const { width, height, widths } = siteImages[name];
   return (
@@ -35,6 +40,8 @@ export function SiteImage({
       fetchPriority={priority ? 'high' : 'auto'}
       decoding="async"
       className={className}
+      onLoad={onLoad}
+      onError={onError}
     />
   );
 }

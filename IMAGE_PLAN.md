@@ -40,8 +40,8 @@ or 3D-render look, cluttered props.
 
 | #   | File                      | Where                                                           | Ratio  | Target size (px) |
 | --- | ------------------------- | --------------------------------------------------------------- | ------ | ---------------- |
-| 1   | `hero-home.jpg`           | Home hero, right column                                         | 4:5    | 1600 × 2000      |
-| 2   | `story-atelier.jpg`       | Home, "La maison OROLOGIO" section                              | 3:2    | 1800 × 1200      |
+| 1   | `hero-home.jpg`           | Home hero, full-bleed background of the section (D-030)         | ≈4:5   | 1856 × 2304      |
+| 2   | `story-atelier.jpg`       | Home, "La maison OROLOGIO", full-bleed background (D-031)       | 3:2    | 2496 × 1664      |
 | 3   | `divider-strap.jpg`       | Home, band between "Sélection" and "Collections"                | 21:9   | 2520 × 1080      |
 | 4   | ~~`shop-banner.jpg`~~     | Removed 2026-11-17 — the all-watches view has no banner         | —      | —                |
 | 5   | `collection-fallback.jpg` | Collection tiles and category header with no image of their own | 3:2    | 1500 × 1000      |
@@ -55,8 +55,8 @@ Sizes are twice the largest size each image is displayed at, so they stay sharp 
 
 ### 1. Home hero — `hero-home.jpg`
 
-- **Purpose:** the first thing a visitor sees beside the headline. Sets the boutique mood. Shown in the right column on desktop and under the headline on phones. Today that slot shows the first featured product's photo; this image becomes the fallback when no featured product has a photo, or the permanent hero if the owner prefers.
-- **Ratio and size:** 4:5 portrait, 1600 × 2000.
+- **Purpose:** the first thing a visitor sees. Since 2026-11-18 (D-030) it is the full-bleed background of the whole home hero, under a forest overlay, with the title, subtitle and shop button centred on it; the hero no longer shows a featured product's photo.
+- **Ratio and size:** the supplied 1856 × 2304 portrait, kept at its own ratio (no 4:5 crop). Variants 640, 960, 1280 and 1856 px wide (`scripts/optimize-images.py`, `sizes="100vw"`, loaded with priority). The page crops it with `object-fit: cover` at `object-position: 60% 55%`, which keeps the strap and buckle in frame at 375, 768 and 1440 px.
 - **Alt text:** FR "Bracelet de montre en cuir posé sur un feutre vert, dans la lumière de fin d'après-midi." / AR "سوار ساعة جلدي موضوع على لبّاد أخضر في ضوء آخر النهار."
 - **Prompt:**
 
@@ -74,8 +74,8 @@ but texture. Focus on the strap buckle.
 
 ### 2. Home story — `story-atelier.jpg`
 
-- **Purpose:** gives the "La maison OROLOGIO" section something to look at beside its two sentences, and supports "chaque pièce est décrite avec précision" by showing care and inspection.
-- **Ratio and size:** 3:2 landscape, 1800 × 1200.
+- **Purpose:** the background of the whole "La maison OROLOGIO" section since 2026-11-18 (D-031), under the same forest overlay as the hero, with the title and text centred on it; supports "chaque pièce est décrite avec précision" by showing care and inspection.
+- **Ratio and size:** 3:2 landscape, the supplied 2496 × 1664. Variants 640, 1200, 1800 and 2496 px wide (`sizes="100vw"`, lazy). Cropped by the page with `object-fit: cover` at `object-position: 35% 60%`, which keeps the loupe in frame on phones and the loupe and cloth from 768 px.
 - **Alt text:** FR "Une loupe d'horloger et un chiffon en lin sur une table de travail." / AR "عدسة ساعاتي وقطعة قماش كتّاني على طاولة العمل."
 - **Prompt:**
 
