@@ -28,7 +28,7 @@ export function CatalogFilters({ brands }: { brands: Brand[] }) {
     set('max', form.get('max'));
     set('stock', form.get('stock') ? '1' : null);
     next.delete('page');
-    setParams(next);
+    setParams(next, { preventScrollReset: true });
   }
 
   return (

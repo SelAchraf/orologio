@@ -16,14 +16,14 @@ export function CatalogToolbar({ total }: { total: number }) {
     if (q) next.set('q', q);
     else next.delete('q');
     next.delete('page');
-    setParams(next);
+    setParams(next, { preventScrollReset: true });
   }
 
   function onSort(value: string) {
     const next = new URLSearchParams(params);
     next.set('sort', value);
     next.delete('page');
-    setParams(next);
+    setParams(next, { preventScrollReset: true });
   }
 
   return (
