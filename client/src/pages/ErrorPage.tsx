@@ -5,7 +5,6 @@ import { I18nProvider } from '@/lib/i18n/provider';
 import { paths } from '@/lib/paths';
 import { Container } from '@/components/ui/Container';
 import { ButtonLink } from '@/components/ui/Button';
-import { SiteImage } from '@/components/ui/SiteImage';
 
 /** Route-level error boundary. Wraps its own provider because it may render outside the layout. */
 export function ErrorPage() {
@@ -29,14 +28,6 @@ function ErrorContent() {
 
   return (
     <Container className="py-page text-center">
-      {notFound && (
-        <SiteImage
-          name="empty-tray"
-          alt=""
-          sizes="288px"
-          className="mx-auto mb-10 h-auto w-full max-w-72"
-        />
-      )}
       <h1 className="font-display text-display-2 text-forest">
         {notFound ? t('states', 'notFound') : t('states', 'error')}
       </h1>

@@ -87,7 +87,7 @@ export function CartPage() {
 
       {items.length === 0 ? (
         <div className="mt-10">
-          <EmptyState title={t('cart', 'empty')} illustrated>
+          <EmptyState title={t('cart', 'empty')}>
             <ButtonLink to={paths.shop(locale)} variant="secondary">
               {t('cart', 'continueShopping')}
             </ButtonLink>

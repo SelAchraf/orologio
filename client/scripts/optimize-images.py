@@ -27,7 +27,6 @@ IMAGES = {
     "divider-strap": ("divider-strap.jpg", 21 / 9, [800, 1600, 2400], (0.05, 0.12, 1.0, 0.955)),
     "collection-fallback": ("collection-fallback.jpg", 3 / 2, [600, 1200], None),
     "about-header": ("about-header.jpeg", 16 / 9, [640, 1280, 1920], None),
-    "empty-tray": ("empty-tray.jpeg", 4 / 3, [400, 800], None),
 }
 # Link-preview image: JPEG, because some social crawlers do not read WebP.
 SHARE = ("share-card.jpeg", 1200, 630)

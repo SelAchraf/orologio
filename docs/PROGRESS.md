@@ -207,7 +207,7 @@
 
 - Owner supplied eight images per `IMAGE_PLAN.md`. Originals (39 MB) moved from `client/public/images/` to `client/image-sources/` so they are not shipped; `client/scripts/optimize-images.py` (Pillow) crops and writes WebP variants to `client/public/images/` (1.6 MB total) and generates `client/src/lib/site-images.ts`.
 - `components/ui/SiteImage.tsx` renders them with real `width`/`height`, `srcset`/`sizes`, lazy loading by default, and eager + high priority for the hero and About header.
-- Placement: home hero (when no featured product has a photo), home divider band, home story section, collection tile fallback, catalog header banner (tablet and up; category image when set), About page header, empty cart / no results / 404 (`EmptyState illustrated`), and `og:image` in `index.html` (`share-card.jpg`, JPEG).
+- Placement: home hero (when no featured product has a photo), home divider band, home story section, collection tile fallback, catalog header banner (tablet and up; category image when set), About page header, and `og:image` in `index.html` (`share-card.jpg`, JPEG).
 - Two supplied images were 2:1 instead of the planned ratio: the divider is cropped to 21:9 and the catalog banner to 5:2 (3:1 would cut the watch roll).
 - New `images` dictionary section (FR/AR alt text).
 - Verified: `pnpm typecheck`, `pnpm lint`, `pnpm test` (5 files / 16 tests), `pnpm build`, `prettier --check`; real-time Chrome capture of home (FR 1280 px, AR 390 px), shop, and empty cart: every image loaded, was revealed, picked the expected srcset file, and no page overflowed horizontally.

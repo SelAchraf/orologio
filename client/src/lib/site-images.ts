@@ -6,7 +6,6 @@ export const siteImages = {
   'divider-strap': { width: 2400, height: 1029, widths: [800, 1600, 2400] },
   'collection-fallback': { width: 1200, height: 800, widths: [600, 1200] },
   'about-header': { width: 1920, height: 1080, widths: [640, 1280, 1920] },
-  'empty-tray': { width: 800, height: 600, widths: [400, 800] },
 } as const;
 
 export type SiteImageName = keyof typeof siteImages;

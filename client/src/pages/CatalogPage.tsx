@@ -125,7 +125,7 @@ export function CatalogPage() {
           </FiltersDrawer>
           <ActiveFilters facets={facets} brands={brands} />
           {products.length === 0 ? (
-            <EmptyState title={t('catalog', 'noResults')} illustrated />
+            <EmptyState title={t('catalog', 'noResults')} />
           ) : (
             <>
               <h2 className="sr-only">{t('catalog', 'title')}</h2>

@@ -3,7 +3,6 @@ import { motion, useInView } from 'framer-motion';
 import { EASE_OUT, IN_VIEW } from '@/components/motion/ease';
 import { useT } from '@/lib/i18n';
 import { Button } from './Button';
-import { SiteImage } from './SiteImage';
 
 export function Spinner({ label }: { label?: string }) {
   const t = useT();
@@ -36,26 +35,9 @@ export function ErrorState({ onRetry, message }: { onRetry?: () => void; message
   );
 }
 
-/** `illustrated` adds the empty-tray photograph above the message; use it for a page's main empty state. */
-export function EmptyState({
-  title,
-  children,
-  illustrated = false,
-}: {
-  title: string;
-  children?: ReactNode;
-  illustrated?: boolean;
-}) {
+export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="border border-line bg-white/60 px-6 py-16 text-center sm:py-20">
-      {illustrated && (
-        <SiteImage
-          name="empty-tray"
-          alt=""
-          sizes="288px"
-          className="mx-auto mb-8 h-auto w-full max-w-72"
-        />
-      )}
       <p className="mx-auto max-w-xl font-display text-display-4 text-forest">{title}</p>
       {children && <div className="mt-6">{children}</div>}
     </div>

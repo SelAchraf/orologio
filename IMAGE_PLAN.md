@@ -38,16 +38,16 @@ or 3D-render look, cluttered props.
 
 ## Summary
 
-| #   | File                      | Where                                                           | Ratio  | Target size (px) |
-| --- | ------------------------- | --------------------------------------------------------------- | ------ | ---------------- |
-| 1   | `hero-home.jpg`           | Home hero, full-bleed background of the section (D-030)         | ≈4:5   | 1856 × 2304      |
-| 2   | `story-atelier.jpg`       | Home, "La boutique OROLOGIO", full-bleed background (D-031)       | 3:2    | 2496 × 1664      |
-| 3   | `divider-strap.jpg`       | Home, band between "Sélection" and "Collections"                | 21:9   | 2520 × 1080      |
-| 4   | ~~`shop-banner.jpg`~~     | Removed 2026-11-17 — the all-watches view has no banner         | —      | —                |
-| 5   | `collection-fallback.jpg` | Collection tiles and category header with no image of their own | 3:2    | 1500 × 1000      |
-| 6   | `about-header.jpg`        | About page, above the text                                      | 16:9   | 1920 × 1080      |
-| 7   | `empty-tray.jpg`          | Empty cart, no search results, 404 page                         | 4:3    | 1200 × 900       |
-| 8   | `share-card.jpg`          | Link preview on WhatsApp, Facebook, Instagram                   | 1.91:1 | 1200 × 630       |
+| #   | File                      | Where                                                            | Ratio  | Target size (px) |
+| --- | ------------------------- | ---------------------------------------------------------------- | ------ | ---------------- |
+| 1   | `hero-home.jpg`           | Home hero, full-bleed background of the section (D-030)          | ≈4:5   | 1856 × 2304      |
+| 2   | `story-atelier.jpg`       | Home, "La boutique OROLOGIO", full-bleed background (D-031)      | 3:2    | 2496 × 1664      |
+| 3   | `divider-strap.jpg`       | Home, band between "Sélection" and "Collections"                 | 21:9   | 2520 × 1080      |
+| 4   | ~~`shop-banner.jpg`~~     | Removed 2026-11-17 — the all-watches view has no banner          | —      | —                |
+| 5   | `collection-fallback.jpg` | Collection tiles and category header with no image of their own  | 3:2    | 1500 × 1000      |
+| 6   | `about-header.jpg`        | About page, above the text                                       | 16:9   | 1920 × 1080      |
+| 7   | ~~`empty-tray.jpg`~~      | Removed 2026-11-19 — empty states and the 404 page show no image | —      | —                |
+| 8   | `share-card.jpg`          | Link preview on WhatsApp, Facebook, Instagram                    | 1.91:1 | 1200 × 630       |
 
 Sizes are twice the largest size each image is displayed at, so they stay sharp on phone screens. Supply JPG or PNG at these sizes or larger; conversion to WebP and smaller variants happens during setup.
 
@@ -158,7 +158,9 @@ behind. Long soft shadows across the felt. Quiet, empty, unhurried. Focus on
 the box.
 ```
 
-### 7. Empty states — `empty-tray.jpg`
+### 7. Empty states — `empty-tray.jpg` (removed 2026-11-19)
+
+Removed at the owner's request: the empty cart, the no-results message and the 404 page show text only. Kept below for reference only.
 
 - **Purpose:** one shared image for three "nothing here" moments: the empty cart, a search or filter with no results, and the 404 page. It says "empty" without a cartoon or an icon. Shown small, above the message.
 - **Ratio and size:** 4:3, 1200 × 900 (displayed at about 320 px wide).
