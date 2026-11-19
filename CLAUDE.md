@@ -10,7 +10,7 @@ Before starting a task, read the relevant files:
 - `docs/PROJECT.md` — product requirements.
 - `docs/ARCHITECTURE.md` — technical boundaries and data/API design.
 - `docs/DESIGN.md` — visual and interaction rules.
-- `docs/DECISIONS.md` — accepted decisions (D-001 … D-028).
+- `docs/DECISIONS.md` — accepted decisions (D-001 … D-032).
 - `docs/TASKS.md` and `docs/PROGRESS.md` — current implementation status.
 - `PRODUCT.md` (repo root) — short product record for design work; must not contradict `docs/`.
 - `IMAGE_PLAN.md` (repo root) — rules and plan for non-product storefront images.

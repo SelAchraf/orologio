@@ -342,3 +342,14 @@ Phase 7: responsive/RTL/accessibility QA on real devices, security review, SEO, 
 ### 2026-11-18 — Home divider band without motion
 
 - `HomePage.tsx`: the `divider-strap` band no longer uses `ImageReveal` or `Parallax`; the photograph is static in its 3:2 / 21:9 frame (owner request). This supersedes "home divider band (6)" in the 2026-11-17 scroll-motion entry.
+
+### 2026-11-19 — Product grid "fall perspective" entrance (D-032)
+
+- New `components/motion/useStaggeredReveal.ts`: one IntersectionObserver per grid, batches staggered 100 ms × k with the count restarting per batch, a 0.4 s fade from 200 ms on small screens or coarse pointers, nothing under reduced motion; each product id plays once per mounted grid.
+- `ProductGrid.tsx`: the `<ul>` has `perspective: 1300px`; each `<li>` (`data-reveal-key`) holds a wrapper that falls from `translateZ(400px) translateY(300px) rotateX(-65deg)` at opacity 0 over 0.75 s ease-in-out. `ProductCard.tsx`: the `ImageReveal` entrance and the `order` prop were removed. This supersedes "image reveals on product cards" in the 2026-11-17 motion entry.
+- Verified in headless Chrome on `/fr/shop` with the product list repeated to 16 items in the browser only: at 1440 × 900 the first 8 items cascade 100 ms apart and later rows restart at 100 ms; at 390 × 844 (touch) all items fade together with no transform; under reduced motion no item is ever hidden; after scrolling to the bottom every item is at opacity 1 with no inline style; no horizontal overflow at either width.
+
+### 2026-11-19 — Home and empty-state touch-ups
+
+- Removed the empty-state photograph (`empty-tray`): the empty cart, no-results message and 404 page show text only (owner request).
+- Home: the brand marquee has no visible title (still named for screen readers) and tighter vertical padding; the story section title is "La boutique OROLOGIO" (AR "بوتيك OROLOGIO").
