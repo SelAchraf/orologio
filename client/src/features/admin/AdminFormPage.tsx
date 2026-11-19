@@ -43,6 +43,7 @@ export function AdminFormActions({
   busyLabel,
   hint,
   form,
+  dirty,
 }: {
   busy: boolean;
   cancelTo: string;
@@ -52,8 +53,12 @@ export function AdminFormActions({
   busyLabel?: string;
   hint?: string;
   form?: string;
+  /** Edit pages: false keeps Save disabled until a field changes (see `useFormDirty`). */
+  dirty?: boolean;
 }) {
   const t = useT();
+  const unchanged = dirty === false;
+  const shownHint = hint ?? (unchanged ? t('admin', 'noChanges') : undefined);
   return (
     <div className="sticky bottom-0 z-10 -mx-4 mt-auto -mb-6 border-t border-line bg-white px-4 py-3 sm:-mx-6 sm:px-6 lg:-mx-10 lg:-mb-10 lg:px-10">
       <div className="flex flex-wrap items-center gap-3">
@@ -64,14 +69,20 @@ export function AdminFormActions({
           {msg ? (
             <Notice kind={msg.kind}>{msg.text}</Notice>
           ) : (
-            hint && <p className="text-sm text-muted">{hint}</p>
+            shownHint && <p className="text-sm text-muted">{shownHint}</p>
           )}
         </div>
         <div className="flex w-full gap-3 sm:w-auto">
           <ButtonLink to={cancelTo} variant="ghost" className="flex-1 sm:flex-none">
             {t('admin', 'cancel')}
           </ButtonLink>
-          <Button type="submit" form={form} loading={busy} className="flex-1 sm:flex-none">
+          <Button
+            type="submit"
+            form={form}
+            loading={busy}
+            disabled={unchanged}
+            className="flex-1 sm:flex-none"
+          >
             {busy ? (busyLabel ?? t('admin', 'saving')) : (submitLabel ?? t('admin', 'save'))}
           </Button>
         </div>

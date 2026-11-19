@@ -253,6 +253,7 @@ export const ar: Dictionary = {
     openMenu: 'فتح القائمة',
     loading: 'جارٍ التحميل…',
     saved: 'تم الحفظ.',
+    noChanges: 'لا توجد تعديلات لحفظها.',
     saveError: 'فشل الحفظ. تحقق من الحقول وحاول مجدداً.',
     save: 'حفظ',
     saving: 'جارٍ الحفظ…',

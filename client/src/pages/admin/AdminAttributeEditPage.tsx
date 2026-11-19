@@ -15,6 +15,7 @@ import type { AdminAttribute } from '@/types/admin';
 import { Button } from '@/components/ui/Button';
 import { Checkbox, Input, Label } from '@/components/ui/Field';
 import { useAction } from '@/features/admin/useAction';
+import { useFormDirty } from '@/features/admin/useFormDirty';
 import { SLUG_HTML_PATTERN, text } from '@/features/admin/catalog/form';
 import { attributeName } from '@/features/catalog/attribute-labels';
 import {
@@ -102,6 +103,12 @@ function AttributeForm({
         products: v._count.products,
       })) ?? [],
   );
+  // The values live in state, not in form fields: compare them (in order) as well.
+  const formRef = useRef<HTMLFormElement>(null);
+  const { dirty } = useFormDirty(
+    formRef,
+    JSON.stringify(rows.map(({ id, label, labelAr, slug }) => [id, label, labelAr, slug])),
+  );
 
   const change = (key: string, patch: Partial<ValueRow>) =>
     setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
@@ -188,7 +195,7 @@ function AttributeForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-1 flex-col space-y-6">
+    <form ref={formRef} onSubmit={onSubmit} className="flex flex-1 flex-col space-y-6">
       <section className="grid gap-4 border border-line bg-white p-6 sm:grid-cols-2">
         <h2 className="font-display text-2xl text-forest sm:col-span-2">
           {t('adminCatalog', 'details')}
@@ -369,6 +376,7 @@ function AttributeForm({
         busy={busy}
         cancelTo={list}
         msg={msg}
+        dirty={attribute ? dirty : undefined}
         submitLabel={attribute ? undefined : t('adminCatalog', 'createAttribute')}
       />
     </form>

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useLoaderData, useNavigate, useRevalidator } from 'react-router';
 import { pick, useLocale, useT } from '@/lib/i18n';
 import { adminPaths } from '@/lib/paths';
@@ -9,6 +9,7 @@ import type { AdminCategory } from '@/types/admin';
 import { Checkbox, Input, Label } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
+import { useFormDirty } from '@/features/admin/useFormDirty';
 import { SLUG_HTML_PATTERN, text, textareaClass } from '@/features/admin/catalog/form';
 import { CategoryImageField } from '@/features/admin/catalog/CategoryImageField';
 import {
@@ -30,6 +31,8 @@ export function AdminCategoryEditPage() {
   const navigate = useNavigate();
   const revalidator = useRevalidator();
   const { msg, busy, run } = useAction();
+  const formRef = useRef<HTMLFormElement>(null);
+  const { dirty } = useFormDirty(formRef);
   const image = useAction();
   /** Image picked before the category exists; uploaded right after it is created. */
   const [stagedImage, setStagedImage] = useState<File | null>(null);
@@ -104,7 +107,7 @@ export function AdminCategoryEditPage() {
         title={title}
       />
       <FlashNotice />
-      <form onSubmit={onSubmit} className="flex flex-1 flex-col space-y-6">
+      <form ref={formRef} onSubmit={onSubmit} className="flex flex-1 flex-col space-y-6">
         <section className="grid gap-4 border border-line bg-white p-6 sm:grid-cols-2">
           <h2 className="font-display text-2xl text-forest sm:col-span-2">
             {t('adminCatalog', 'details')}
@@ -212,6 +215,7 @@ export function AdminCategoryEditPage() {
           busy={busy}
           cancelTo={list}
           msg={msg}
+          dirty={category ? dirty : undefined}
           submitLabel={category ? undefined : t('adminCatalog', 'createCategory')}
         />
       </form>

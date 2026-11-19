@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
+import { useFormDirty } from '@/features/admin/useFormDirty';
 import { useLoaderData, useRevalidator } from 'react-router';
 import { useT } from '@/lib/i18n';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -24,6 +25,9 @@ function PageEditor({
   const t = useT();
   const [msg, setMsg] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  // Remounted after each save (keyed by updatedAt), so the starting point is always the saved page.
+  const formRef = useRef<HTMLFormElement>(null);
+  const { dirty } = useFormDirty(formRef);
   const textarea =
     'w-full border border-line bg-white px-3 py-2.5 text-base focus-visible:border-forest sm:text-sm';
 
@@ -50,7 +54,11 @@ function PageEditor({
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-4 border border-line bg-white p-6 sm:grid-cols-2">
+    <form
+      ref={formRef}
+      onSubmit={onSubmit}
+      className="grid gap-4 border border-line bg-white p-6 sm:grid-cols-2"
+    >
       <div>
         <Label htmlFor="titleFr">{t('adminPages', 'titleFr')}</Label>
         <Input
@@ -102,7 +110,7 @@ function PageEditor({
           label={t('adminPages', 'published')}
           defaultChecked={page?.isPublished ?? false}
         />
-        <Button type="submit" loading={busy}>
+        <Button type="submit" loading={busy} disabled={Boolean(page) && !dirty}>
           {busy ? t('admin', 'saving') : t('admin', 'save')}
         </Button>
         {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}

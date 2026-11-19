@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useLoaderData, useNavigate, useRevalidator } from 'react-router';
 import { useLocale, useT } from '@/lib/i18n';
 import { adminPaths } from '@/lib/paths';
@@ -9,6 +9,7 @@ import type { AdminBrand } from '@/types/admin';
 import { Checkbox, Input, Label } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
+import { useFormDirty } from '@/features/admin/useFormDirty';
 import { SLUG_HTML_PATTERN, text } from '@/features/admin/catalog/form';
 import { BrandImageField } from '@/features/admin/catalog/BrandImageField';
 import {
@@ -30,6 +31,8 @@ export function AdminBrandEditPage() {
   const navigate = useNavigate();
   const revalidator = useRevalidator();
   const { msg, busy, run } = useAction();
+  const formRef = useRef<HTMLFormElement>(null);
+  const { dirty } = useFormDirty(formRef);
   const logo = useAction();
   // Name typed so far, for the logo placeholder; a logo chosen before the brand exists waits here.
   const [name, setName] = useState(brand?.name ?? '');
@@ -84,7 +87,7 @@ export function AdminBrandEditPage() {
     <div className="flex flex-1 flex-col space-y-6">
       <AdminFormHeader backTo={list} backLabel={t('adminCatalog', 'backToBrands')} title={title} />
       <FlashNotice />
-      <form onSubmit={onSubmit} className="flex flex-1 flex-col space-y-6">
+      <form ref={formRef} onSubmit={onSubmit} className="flex flex-1 flex-col space-y-6">
         <section className="grid gap-4 border border-line bg-white p-6 sm:grid-cols-2">
           <h2 className="font-display text-2xl text-forest sm:col-span-2">
             {t('adminCatalog', 'details')}
@@ -148,6 +151,7 @@ export function AdminBrandEditPage() {
           busy={busy}
           cancelTo={list}
           msg={msg}
+          dirty={brand ? dirty : undefined}
           submitLabel={brand ? undefined : t('adminCatalog', 'createBrand')}
         />
       </form>

@@ -259,6 +259,7 @@ export const fr = {
     openMenu: 'Ouvrir le menu',
     loading: 'Chargement…',
     saved: 'Enregistré.',
+    noChanges: 'Aucune modification à enregistrer.',
     saveError: "L'enregistrement a échoué. Vérifiez les champs et réessayez.",
     save: 'Enregistrer',
     saving: 'Enregistrement…',

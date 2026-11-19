@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLoaderData, useNavigate, useRevalidator } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import { pick, useLocale, useT } from '@/lib/i18n';
@@ -16,6 +16,7 @@ import { Checkbox, Input, Label, Select } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
 import { AdminFormActions, FlashNotice, type FlashState } from '@/features/admin/AdminFormPage';
+import { useFormDirty } from '@/features/admin/useFormDirty';
 import { readVariant, SLUG_HTML_PATTERN, text, textareaClass } from '@/features/admin/catalog/form';
 import {
   collectFieldErrors,
@@ -106,6 +107,8 @@ function ProductEditor({ product, categories, brands, attributes }: AdminProduct
   const [errors, setErrors] = useState<FieldErrors>({});
   const [staged, setStaged] = useState<StagedImage[]>([]);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const { dirty } = useFormDirty(formRef);
   const selected = new Set(product?.categories.map((c) => c.id));
   const selectedValues = new Set(product?.attributeValues.map((v) => v.id));
   const saving = busy || progress !== null;
@@ -491,12 +494,13 @@ function ProductEditor({ product, categories, brands, attributes }: AdminProduct
 
       {/* The product form has no visible content: every field and the bar's Save button join it
           through the `form` attribute. */}
-      <form id={FORM_ID} noValidate onSubmit={onSubmit} className="hidden" />
+      <form ref={formRef} id={FORM_ID} noValidate onSubmit={onSubmit} className="hidden" />
       <AdminFormActions
         form={FORM_ID}
         busy={saving}
         cancelTo={adminPaths.products(locale)}
         msg={msg}
+        dirty={product ? dirty : undefined}
         submitLabel={product ? undefined : t('adminCatalog', 'create')}
         busyLabel={progress ? t('adminCatalog', 'uploadingImages', progress) : undefined}
         hint={t('adminCatalog', product ? 'editBarHint' : 'createBarHint')}

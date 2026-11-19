@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
+import { useFormDirty } from '@/features/admin/useFormDirty';
 import { useLoaderData, useRevalidator } from 'react-router';
 import { pick, useLocale, useT } from '@/lib/i18n';
 import { MONEY_PATTERN } from '@/lib/format';
@@ -19,6 +20,9 @@ function RateRow({ wilaya, onChanged }: { wilaya: AdminWilaya; onChanged: () => 
   const [msg, setMsg] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const rate = wilaya.rate;
+  // Remounted after each save (keyed by updatedAt), so the starting point is the saved rate.
+  const formRef = useRef<HTMLFormElement>(null);
+  const { dirty } = useFormDirty(formRef);
 
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -110,8 +114,19 @@ function RateRow({ wilaya, onChanged }: { wilaya: AdminWilaya; onChanged: () => 
           />
         </td>
         <td className="px-4 py-3">
-          <form id={formId} onSubmit={save} className="flex items-center justify-end gap-4">
-            <Button type="submit" variant="secondary" loading={busy} className="px-4 py-2">
+          <form
+            ref={formRef}
+            id={formId}
+            onSubmit={save}
+            className="flex items-center justify-end gap-4"
+          >
+            <Button
+              type="submit"
+              variant="secondary"
+              loading={busy}
+              disabled={Boolean(rate) && !dirty}
+              className="px-4 py-2"
+            >
               {t('adminDelivery', 'save')}
             </Button>
             {rate && (

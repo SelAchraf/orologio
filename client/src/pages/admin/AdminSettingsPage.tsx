@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
+import { useFormDirty } from '@/features/admin/useFormDirty';
 import { useLoaderData, useRevalidator } from 'react-router';
 import { useT } from '@/lib/i18n';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -52,6 +53,8 @@ export function AdminSettingsPage() {
   const [msg, setMsg] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const { dirty, reset } = useFormDirty(formRef);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -66,6 +69,8 @@ export function AdminSettingsPage() {
       await updateAdminSettings(input);
       setMsg({ kind: 'success', text: t('admin', 'saved') });
       await revalidator.revalidate();
+      // What was just saved is the new starting point.
+      reset();
     } catch (err) {
       if (err instanceof ApiError && Array.isArray(err.details)) {
         setFieldErrors(
@@ -85,6 +90,7 @@ export function AdminSettingsPage() {
       <h1 className="font-display text-display-3 text-forest">{t('adminSettings', 'title')}</h1>
       <p className="max-w-3xl text-sm text-muted">{t('adminSettings', 'hint')}</p>
       <form
+        ref={formRef}
         onSubmit={onSubmit}
         className="grid gap-4 border border-line bg-white p-6 sm:grid-cols-2"
       >
@@ -113,7 +119,7 @@ export function AdminSettingsPage() {
         ))}
         <div className="sm:col-span-2">
           {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
-          <Button type="submit" className="mt-3" loading={busy}>
+          <Button type="submit" className="mt-3" loading={busy} disabled={!dirty}>
             {busy ? t('admin', 'saving') : t('admin', 'save')}
           </Button>
         </div>
