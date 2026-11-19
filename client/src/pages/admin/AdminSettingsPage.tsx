@@ -86,7 +86,7 @@ export function AdminSettingsPage() {
       <p className="max-w-3xl text-sm text-muted">{t('adminSettings', 'hint')}</p>
       <form
         onSubmit={onSubmit}
-        className="grid max-w-3xl gap-4 border border-line bg-white p-6 sm:grid-cols-2"
+        className="grid gap-4 border border-line bg-white p-6 sm:grid-cols-2"
       >
         {FIELDS.map((f) => (
           <div key={f.name} className={f.wide ? 'sm:col-span-2' : undefined}>
