@@ -11,15 +11,16 @@ OROLOGIO is a premium watch-store e-commerce website serving customers exclusive
 - Languages: Arabic and French.
 - Arabic interface: right-to-left (RTL).
 - French interface: left-to-right (LTR).
-- Website checkout payment: Cash on Delivery (COD).
-- Alternative ordering: WhatsApp.
+- Sales channels (D-034): the website (online checkout, Cash on Delivery) and the boutique (in-person sales at the physical shop, recorded by staff in the admin). Customers who find the store on social media are sent to the website to order.
+- Website checkout payment: Cash on Delivery (COD). Boutique sales record cash or card as paid at the counter; nothing is processed by the site.
+- WhatsApp is a contact channel only, not an ordering channel.
 - Online payment gateways and card processing are out of scope.
 
 ## 3. Goals
 
 - Present the watch collection with premium photography and clear product information.
 - Make product discovery and ordering straightforward on mobile and desktop.
-- Offer both website checkout and WhatsApp ordering.
+- Offer a simple website checkout, and let shop staff record counter sales against the same stock.
 - Give administrators reliable tools for catalog, inventory, and order operations.
 - Build trust through transparent pricing, delivery information, policies, and contact details.
 
@@ -50,7 +51,6 @@ OROLOGIO is a premium watch-store e-commerce website serving customers exclusive
 - Stock/availability indication.
 - Quantity selection.
 - Add to cart.
-- WhatsApp order action with a prefilled message.
 - Related products where relevant.
 
 ### 4.4 Cart
@@ -73,14 +73,14 @@ Collect the minimum information needed to fulfill an order:
 
 Show a final summary with products, quantities, subtotal, delivery fee, and total. The only payment method is COD. The server must calculate the authoritative total and create the order. Show a confirmation page with an order reference after successful creation.
 
-### 4.6 WhatsApp ordering
+### 4.6 Sales channels (D-034)
 
-- Product-level WhatsApp action.
-- Cart-level WhatsApp action (approved 2026-11-16, D-024).
-- Prefill a message containing relevant product/order details and a link where available.
-- Use a configurable store WhatsApp number.
-- Clearly tell the customer that they must send the message in WhatsApp.
-- Do not imply that a WhatsApp message automatically creates a confirmed database order. If staff later records the order in the admin system, record its source as WhatsApp.
+OROLOGIO has exactly two sales channels:
+
+1. **Website** — the online checkout above (cash on delivery). Visitors arriving from social media (Instagram, TikTok, Facebook, WhatsApp…) order here.
+2. **Boutique** — an in-person sale at the physical shop, recorded by staff on the admin "Vente boutique" screen (§5.4).
+
+WhatsApp ordering is removed (D-034 supersedes D-020 and D-024). The store WhatsApp number stays a contact channel: footer, a home-page contact link, and the boutique receipt. Nothing on the site says or implies that an order can be placed by WhatsApp.
 
 ### 4.7 Informational pages
 
@@ -119,34 +119,45 @@ Policy wording and actual delivery promises must be supplied or approved by the 
 - Set prices in DZD.
 - Manage stock.
 
-### 5.4 Order management
+### 5.4 Order management and tracking
 
-- List and search orders.
-- View order details and customer delivery information.
-- Track order source: website or WhatsApp.
-- Update order status using documented transitions.
+- List and search orders; filter by channel (Site web / Boutique), status, and date.
+- View order details: customer and delivery information for website orders; payment method, discount and the seller for boutique sales.
+- Every order records its channel: `WEBSITE` or `BOUTIQUE`.
+- Update order status using documented transitions (§6).
 - Record cancellation and relevant operational notes.
 - Preserve order item and price snapshots.
+
+### 5.4.1 Boutique sale ("Vente boutique", D-034)
+
+- Find a variant by SKU (a barcode scanner typing the SKU then Enter adds it), product name or brand; see its image, name, version, price and available stock.
+- Add lines with a quantity that cannot exceed the available stock; change or remove lines.
+- Prices come from the database only. An optional discount in DZD applies to the whole sale (never below 0, never above the subtotal).
+- Payment method: cash or card. Customer name and phone are optional (the phone is validated when given). Optional internal note.
+- One "Valider la vente" button. The sale is recorded already delivered and the stock is decremented at once, in the same stock as the website.
+- After the sale: a confirmation with the number, lines, discount, total and payment method, "Nouvelle vente", and "Imprimer le reçu" (store name, address and phone from settings; French or Arabic).
 
 ### 5.5 Store settings
 
 - Store contact information.
-- WhatsApp number.
+- WhatsApp number (contact only).
 - Delivery fees by wilaya or configured delivery area.
 - Homepage content and promotions where included in scope.
 
-## 6. Initial order lifecycle
+## 6. Order lifecycle
 
-Suggested statuses:
+Website orders:
 
 - `PENDING`: website order received, awaiting review.
-- `CONFIRMED`: staff confirmed the order.
+- `CONFIRMED`: staff confirmed the order (stock is decremented, D-018).
 - `PROCESSING`: order is being prepared.
 - `SHIPPED`: handed to the delivery provider.
 - `DELIVERED`: customer received the order.
 - `CANCELLED`: order cancelled.
 
-The allowed transitions and stock effects must be defined in `ARCHITECTURE.md`. COD collection is operationally recorded; the site does not process payment.
+Boutique sales are created `DELIVERED` (paid and handed over at the counter). Their only allowed change is a cancellation (refund or return), which needs a reason and puts the stock back.
+
+The allowed transitions and stock effects are defined in `ARCHITECTURE.md`. COD collection is operationally recorded; the site does not process payment.
 
 ## 7. Out of scope unless explicitly approved
 

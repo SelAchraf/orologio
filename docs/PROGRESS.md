@@ -3,7 +3,7 @@
 ## Current status
 
 - Project stage: Requirements confirmed; setup in progress.
-- Implementation status: Backend APIs complete for catalog, orders, delivery, settings, pages, and dashboard; public storefront with cart, COD checkout, and product- and cart-level WhatsApp ordering; admin UI for sign-in, dashboard, orders, WhatsApp order entry, catalog (products, variants, images, categories, brands, inventory), delivery fees, store settings, and pages.
+- Implementation status: Backend APIs complete for catalog, orders, delivery, settings, pages, and dashboard; public storefront with cart and COD checkout (WhatsApp as a contact link only); admin UI for sign-in, dashboard (revenue per channel, daily cash check), orders, boutique sale with printable receipt (D-034), catalog (products, variants, images, categories, brands, inventory), delivery fees, store settings, and pages.
 - Current phase: Phases 0–6 implemented; Phase 7 — Quality and launch is next.
 - Last updated: 2026-11-18.
 
@@ -18,7 +18,7 @@
 - Backend: Node.js + Express.
 - Styling: Tailwind CSS.
 - Animation: Framer Motion.
-- Sales channels: Website checkout and WhatsApp ordering.
+- Sales channels: website checkout (COD) and boutique counter sales (D-034, supersedes D-008).
 - Website payment: Cash on Delivery (COD) only.
 - No online payment gateway.
 - Languages planned: Arabic and French.
@@ -32,10 +32,10 @@
 - Products: variants with own SKU, price, and stock; many-to-many categories; brand and gender attributes (D-016, D-017).
 - Stock: decrement on confirmation, restore once on cancellation (D-018).
 - Delivery: per-wilaya fees with HOME and STOP_DESK types, amounts entered by admin (D-019).
-- WhatsApp orders are recorded by staff in the admin dashboard (D-020).
+- ~~WhatsApp orders are recorded by staff in the admin dashboard (D-020).~~ Superseded by D-034: staff record boutique counter sales instead.
 - WhatsApp number, contact details, and policy texts are entered via admin settings before launch (D-021).
 
-- Cart-level WhatsApp ordering (D-024).
+- ~~Cart-level WhatsApp ordering (D-024).~~ Removed by D-034.
 - Full admin catalog screens; homepage copy stays in the dictionaries; Cloudinary credentials supplied before launch (D-025).
 
 ## Proposed, not yet confirmed
@@ -386,3 +386,15 @@ Phase 7: responsive/RTL/accessibility QA on real devices, security review, SEO, 
 - `server/src/lib/wilayas.ts` gains codes 59–69 (FR/AR names); admin/public delivery endpoints and order validation follow the list length. Checkout schema accepts 1–69; delivery test expects `WILAYA_COUNT`.
 - Seed: the 11 new wilayas copy the indicative fee of the wilaya they were split from; re-run on the local database.
 - Note: `delivery.test.ts` uses wilayas 57 and 58 as fixtures and deletes their rates before and after it runs; re-run `db:seed:delivery` after the server tests.
+
+### 2026-11-19 — Two sales channels: website and boutique (D-034)
+
+- Decision D-034 recorded (supersedes D-008, D-020, D-024; amends D-009 and D-023's WhatsApp bullet). `AGENTS.md`, `PROJECT.md` (§2, §3, §4.3, §4.6, §5.4, §6), `ARCHITECTURE.md` (schema, lifecycle, API, §8), `PRODUCT.md`, `DESIGN.md` and `CLAUDE.md` updated.
+- Data: the database held no orders at all (so no `WHATSAPP` order) when checked. Migration `20261119150000_sales_channels_boutique` (generated with `prisma migrate diff`, since `migrate dev` refuses non-interactive shells, applied with `migrate deploy`): `OrderSource` WEBSITE | BOUTIQUE, `PaymentMethod` + CASH, CARD, `DeliveryType` + IN_STORE, `StockMovementType` + BOUTIQUE_SALE, `Order.discount`, nullable customer/delivery snapshots, and three CHECK constraints (website orders keep every delivery field; IN_STORE ⇔ BOUTIQUE; 0 ≤ discount ≤ subtotal). `migrate diff` against the schema is empty afterwards.
+- Part A, WhatsApp ordering removed: product and cart order actions, `lib/whatsapp.ts` and its test, the `whatsapp` dictionary section and related keys (FR + AR), `Button`'s `whatsapp` variant and `ExternalButtonLink`, the admin WhatsApp order page and `POST /admin/orders`. The home trust item "Commande par WhatsApp" became a contact item "Conseil sur WhatsApp" with an "Écrire sur WhatsApp" link (shown only when the number is set). Footer WhatsApp contact link kept. Checkout's "no rates" message no longer sends customers to WhatsApp.
+- Part B, server: new `modules/boutique` (`GET /admin/boutique-sales/variants`, `POST /admin/boutique-sales`). One transaction: active variants priced from the database, stock checked then decremented with the row-locking conditional update shared with confirmation (`decrementStock` now takes the movement type and actor), discount checked against the subtotal, order created DELIVERED / IN_STORE / fee 0 with history and `BOUTIQUE_SALE` movements; `clientRequestId` idempotency including concurrent retries. Lifecycle per channel (`allowedTransitions(source, status)`): a boutique sale can only be cancelled, which restores stock once. Website order creation is now website-only and refuses missing delivery details in the service as well as the schema.
+- Dashboard: revenue for today (Algiers midnight), 30 days and all time, per channel, boutique split by cash/card; revenue = subtotal − discount of DELIVERED orders (website figures unchanged). Orders list: channel filter (Site web / Boutique), payment method per row, anonymous boutique customers shown as such.
+- Admin search fix found by the new tests: an order-number search no longer matches phones through its digits (phone matching only for phone-like input).
+- Client: `pages/admin/AdminBoutiquePage.tsx` (scan + Enter adds an exact SKU, a second scan adds one more, quantities capped at stock, cash/card toggle, discount, optional customer, display totals, confirmation with receipt, "Nouvelle vente", "Imprimer le reçu"), print CSS `.print-receipt` (76 mm, receipt only), nav link "Vente boutique" / "بيع في المتجر", order detail for boutique sales (payment, discount, refund-only status with its own hint), dashboard channel toggle (in the URL) and cash-check card, stock ledger type `BOUTIQUE_SALE`.
+- Tests: new `boutique.test.ts` (happy path with stock decrement and movements, optional customer and phone validation, client prices/COD/discount bounds refused, insufficient stock and inactive variant, idempotent retry sequential and concurrent, last-unit race, refund-only lifecycle restoring stock, variant lookup, auth and Origin check); `orders.test.ts` proves website orders still require every customer/delivery field (schema, service, database CHECK); `admin-orders.test.ts` uses website orders and checks the removed endpoint (404) and the old `WHATSAPP` filter (400); `dashboard.test.ts` covers per-channel and cash figures and the Algiers day start.
+- Verified in headless Chrome against the local API with a temporary admin and product (all removed afterwards; the database is back to 0 orders): scan + Enter, search by name, quantity bump, discount, card, sale recorded, receipt text and print rendering, order detail offering only "Annulée", dashboard Boutique filter, orders list filter, Arabic RTL at 390 px without horizontal overflow, home contact item.

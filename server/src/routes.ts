@@ -18,6 +18,7 @@ import { adminDashboardRouter } from './modules/dashboard/dashboard.router.js';
 import { adminDeliveryRouter, publicDeliveryRouter } from './modules/delivery/delivery.router.js';
 import { publicOrdersRouter } from './modules/orders/orders.router.js';
 import { adminOrdersRouter } from './modules/orders/admin-orders.router.js';
+import { adminBoutiqueRouter } from './modules/boutique/boutique.router.js';
 import { requireAuth, requireRole } from './middleware/auth.js';
 
 /** All API routes, mounted under /api/v1. */
@@ -45,6 +46,7 @@ adminRouter.use('/attributes', adminAttributesRouter);
 adminRouter.use('/inventory', adminInventoryRouter);
 adminRouter.use('/delivery-rates', adminDeliveryRouter);
 adminRouter.use('/orders', adminOrdersRouter);
+adminRouter.use('/boutique-sales', adminBoutiqueRouter);
 adminRouter.use('/settings', adminSettingsRouter);
 adminRouter.use('/pages', adminPagesRouter);
 adminRouter.use('/dashboard', adminDashboardRouter);

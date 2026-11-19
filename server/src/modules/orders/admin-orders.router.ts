@@ -3,7 +3,6 @@ import { validate, getInput } from '../../middleware/validate.js';
 import { currentUser } from '../../middleware/auth.js';
 import {
   changeStatusSchema,
-  createManualOrderSchema,
   listOrdersSchema,
   orderParamsSchema,
   updateOrderSchema,
@@ -16,15 +15,6 @@ adminOrdersRouter.get('/', validate(listOrdersSchema), async (_req, res, next) =
   try {
     const { query } = getInput<typeof listOrdersSchema>(res);
     res.json(await orders.list(query));
-  } catch (err) {
-    next(err);
-  }
-});
-
-adminOrdersRouter.post('/', validate(createManualOrderSchema), async (_req, res, next) => {
-  try {
-    const { body } = getInput<typeof createManualOrderSchema>(res);
-    res.status(201).json({ order: await orders.createManual(body, currentUser(res).id) });
   } catch (err) {
     next(err);
   }

@@ -1,9 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import request from 'supertest';
 import { createApp } from '../../app.js';
 import { prisma } from '../../lib/prisma.js';
 import { adminSession } from '../../test/admin-session.js';
 import { deleteTestUsers } from '../../test/users.js';
+import { createWebsiteOrder } from './orders.service.js';
 
 const ADMIN = 'admin-orders@test.local';
 const PREFIX = 'adm-ord-test';
@@ -18,14 +19,24 @@ let plenty: string; // stock 5
 
 const customer = {
   fullName: CUSTOMER,
-  phone: '0661 00 00 00',
+  phone: '0661000000',
   commune: 'In Salah',
   address: 'Quartier central, maison 4',
 };
-const delivery = { wilayaCode: WILAYA, deliveryType: 'HOME' };
+const delivery = { wilayaCode: WILAYA, deliveryType: 'HOME' as const };
 
-function manualOrder(items: { variantId: string; quantity: number }[]) {
-  return admin.post('/api/v1/admin/orders').send({ items, customer, delivery });
+/** A PENDING website order, created through the service (no checkout rate limit in tests). */
+async function websiteOrder(items: { variantId: string; quantity: number }[]) {
+  const { order } = await createWebsiteOrder({
+    clientRequestId: randomUUID(),
+    items,
+    customer,
+    delivery,
+  });
+  return prisma.order.findUniqueOrThrow({
+    where: { orderNumber: order.orderNumber },
+    select: { id: true },
+  });
 }
 async function stockOf(variantId: string) {
   return (await prisma.productVariant.findUniqueOrThrow({ where: { id: variantId } }))
@@ -66,47 +77,24 @@ afterAll(async () => {
   await deleteTestUsers(ADMIN);
 });
 
-describe('manual WhatsApp orders (D-020)', () => {
-  it('records a staff-entered order with the same pricing and snapshot rules', async () => {
-    const res = await manualOrder([{ variantId: plenty, quantity: 1 }]);
-    expect(res.status).toBe(201);
-    expect(res.body.order).toMatchObject({
-      source: 'WHATSAPP',
-      status: 'PENDING',
-      customerPhone: '0661000000',
-      wilayaName: 'In Salah',
-      subtotal: '2000',
-      deliveryFee: '500',
-      total: '2500',
-      createdBy: { id: adminId },
-    });
-    expect(res.body.order.statusHistory).toHaveLength(1);
-    expect(res.body.order.statusHistory[0]).toMatchObject({
-      fromStatus: null,
-      toStatus: 'PENDING',
-      changedBy: { id: adminId },
-    });
-    expect(res.body.order.items[0]).toMatchObject({ sku: 'ADMORD-PLENTY', unitPrice: '2000' });
-
-    const website = await admin
-      .post('/api/v1/admin/orders')
-      .send({ items: [{ variantId: plenty, quantity: 1 }], customer, delivery, source: 'WEBSITE' });
-    expect(website.status).toBe(400);
-
-    const anonymous = await request(app)
+describe('staff order entry (D-034)', () => {
+  it('no longer accepts staff-typed delivery orders', async () => {
+    await websiteOrder([{ variantId: plenty, quantity: 1 }]);
+    const res = await admin
       .post('/api/v1/admin/orders')
       .send({ items: [{ variantId: plenty, quantity: 1 }], customer, delivery });
-    expect(anonymous.status).toBe(401);
+    expect(res.status).toBe(404);
+    expect((await admin.get('/api/v1/admin/orders?source=WHATSAPP')).status).toBe(400);
   });
 });
 
 describe('admin order list and detail', () => {
   it('lists with filters, search, and pagination; returns detail or 404', async () => {
-    const list = await admin.get(`/api/v1/admin/orders?source=WHATSAPP&search=0661000000`);
+    const list = await admin.get(`/api/v1/admin/orders?source=WEBSITE&search=0661000000`);
     expect(list.status).toBe(200);
     expect(list.body.orders.length).toBeGreaterThanOrEqual(1);
     expect(list.body.orders[0]).toMatchObject({
-      source: 'WHATSAPP',
+      source: 'WEBSITE',
       customerName: CUSTOMER,
       itemCount: 1,
     });
@@ -136,8 +124,8 @@ describe('admin order list and detail', () => {
 
 describe('status transitions and stock policy (D-018)', () => {
   it('walks the happy path, decrementing stock once on confirmation', async () => {
-    const { body } = await manualOrder([{ variantId: plenty, quantity: 2 }]);
-    const id = body.order.id as string;
+    const order = await websiteOrder([{ variantId: plenty, quantity: 2 }]);
+    const id = order.id;
     expect(await stockOf(plenty)).toBe(5);
 
     const skip = await admin.patch(`/api/v1/admin/orders/${id}/status`).send({ status: 'SHIPPED' });
@@ -185,8 +173,8 @@ describe('status transitions and stock policy (D-018)', () => {
   });
 
   it('restores stock exactly once when a confirmed order is cancelled', async () => {
-    const { body } = await manualOrder([{ variantId: plenty, quantity: 1 }]);
-    const id = body.order.id as string;
+    const order = await websiteOrder([{ variantId: plenty, quantity: 1 }]);
+    const id = order.id;
     await admin.patch(`/api/v1/admin/orders/${id}/status`).send({ status: 'CONFIRMED' });
     await admin.patch(`/api/v1/admin/orders/${id}/status`).send({ status: 'PROCESSING' });
     expect(await stockOf(plenty)).toBe(2);
@@ -222,9 +210,9 @@ describe('status transitions and stock policy (D-018)', () => {
   });
 
   it('cancelling a pending order touches no stock', async () => {
-    const { body } = await manualOrder([{ variantId: plenty, quantity: 3 }]);
+    const order = await websiteOrder([{ variantId: plenty, quantity: 3 }]);
     const res = await admin
-      .patch(`/api/v1/admin/orders/${body.order.id}/status`)
+      .patch(`/api/v1/admin/orders/${order.id}/status`)
       .send({ status: 'CANCELLED', note: 'Doublon' });
     expect(res.status).toBe(200);
     expect(res.body.order.stockMovements).toEqual([]);
@@ -232,8 +220,8 @@ describe('status transitions and stock policy (D-018)', () => {
   });
 
   it('never oversells when two orders for the last unit are confirmed concurrently', async () => {
-    const a = (await manualOrder([{ variantId: single, quantity: 1 }])).body.order.id as string;
-    const b = (await manualOrder([{ variantId: single, quantity: 1 }])).body.order.id as string;
+    const a = (await websiteOrder([{ variantId: single, quantity: 1 }])).id;
+    const b = (await websiteOrder([{ variantId: single, quantity: 1 }])).id;
     expect(await stockOf(single)).toBe(1);
 
     const results = await Promise.all(

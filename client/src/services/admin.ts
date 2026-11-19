@@ -1,6 +1,5 @@
 import { api } from './api';
 import type { PageMeta } from '@/types/catalog';
-import type { DeliveryType } from '@/types/order';
 import type {
   AdminAttribute,
   AdminBrand,
@@ -10,10 +9,12 @@ import type {
   AdminOrderRow,
   AdminPage,
   AdminProduct,
-  AdminProductRow,
   AdminSettings,
   AdminUser,
   AdminWilaya,
+  BoutiqueSale,
+  BoutiqueSaleInput,
+  BoutiqueVariant,
   DashboardSummary,
   InventoryQuery,
   OrderListQuery,
@@ -79,15 +80,6 @@ export async function fetchAdminOrder(id: string, signal?: AbortSignal): Promise
   });
   return data.order;
 }
-export async function createManualOrder(input: {
-  items: { variantId: string; quantity: number }[];
-  customer: { fullName: string; phone: string; commune: string; address: string; note?: string };
-  delivery: { wilayaCode: number; deliveryType: DeliveryType };
-  internalNote?: string;
-}): Promise<AdminOrder> {
-  const { data } = await api.post<{ order: AdminOrder }>(`${A}/orders`, input, opts);
-  return data.order;
-}
 export async function updateOrderNote(id: string, internalNote: string | null) {
   const { data } = await api.patch<{ order: AdminOrder }>(
     `${A}/orders/${encodeURIComponent(id)}`,
@@ -105,14 +97,21 @@ export async function changeOrderStatus(id: string, status: OrderStatus, note?: 
   return data.order;
 }
 
-// Catalog lookup for manual orders
-export async function searchAdminProducts(search: string, signal?: AbortSignal) {
-  const { data } = await api.get<{ products: AdminProductRow[] }>(`${A}/products`, {
+// Boutique sales (D-034)
+export async function searchBoutiqueVariants(
+  search: string,
+  signal?: AbortSignal,
+): Promise<BoutiqueVariant[]> {
+  const { data } = await api.get<{ variants: BoutiqueVariant[] }>(`${A}/boutique-sales/variants`, {
     ...opts,
-    params: { search, isPublished: 'true', pageSize: 10 },
+    params: { search },
     signal,
   });
-  return data.products;
+  return data.variants;
+}
+export async function createBoutiqueSale(input: BoutiqueSaleInput): Promise<BoutiqueSale> {
+  const { data } = await api.post<{ sale: BoutiqueSale }>(`${A}/boutique-sales`, input, opts);
+  return data.sale;
 }
 
 // Delivery rates

@@ -315,3 +315,34 @@ select:not([multiple]):not([size]) {
     opacity: 1;
   }
 }
+
+/* Boutique receipt (D-034): printing the sale page prints only the receipt, on a till-roll width. */
+@media print {
+  @page {
+    margin: 6mm;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-receipt,
+  .print-receipt * {
+    visibility: visible;
+  }
+  .print-receipt {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: 76mm;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: #fff;
+    color: #000;
+    font-size: 11px;
+  }
+  .print-receipt .text-muted,
+  .print-receipt .text-forest {
+    color: #000;
+  }
+}

@@ -49,7 +49,7 @@ import { AdminLoginPage } from '@/pages/admin/AdminLoginPage';
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
 import { AdminOrdersPage, type AdminOrdersData } from '@/pages/admin/AdminOrdersPage';
 import { AdminOrderDetailPage, type AdminOrderData } from '@/pages/admin/AdminOrderDetailPage';
-import { AdminNewOrderPage, type AdminNewOrderData } from '@/pages/admin/AdminNewOrderPage';
+import { AdminBoutiquePage, type AdminBoutiqueData } from '@/pages/admin/AdminBoutiquePage';
 import { AdminDeliveryPage, type AdminDeliveryData } from '@/pages/admin/AdminDeliveryPage';
 import { AdminSettingsPage, type AdminSettingsData } from '@/pages/admin/AdminSettingsPage';
 import { AdminPagesPage, type AdminPagesData } from '@/pages/admin/AdminPagesPage';
@@ -282,10 +282,11 @@ const adminRoutes = [
       },
       { path: 'orders', element: <AdminOrdersPage />, loader: adminOrdersLoader },
       {
-        path: 'orders/new',
-        element: <AdminNewOrderPage />,
-        loader: async ({ request }: LoaderFunctionArgs): Promise<AdminNewOrderData> => ({
-          rates: await fetchDeliveryRates(request.signal),
+        path: 'boutique',
+        element: <AdminBoutiquePage />,
+        // Store name, address and phone for the printed receipt.
+        loader: async ({ request }: LoaderFunctionArgs): Promise<AdminBoutiqueData> => ({
+          settings: await fetchAdminSettings(request.signal),
         }),
       },
       {

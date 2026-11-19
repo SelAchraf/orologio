@@ -27,9 +27,10 @@ enum Gender {
   UNISEX
 }
 
+/// Sales channels (D-034): online checkout, or a counter sale recorded by staff in the shop.
 enum OrderSource {
   WEBSITE
-  WHATSAPP
+  BOUTIQUE
 }
 
 enum OrderStatus {
@@ -41,19 +42,24 @@ enum OrderStatus {
   CANCELLED
 }
 
+/// COD for website orders; CASH or CARD for boutique sales (recorded only, never processed — D-034).
 enum PaymentMethod {
   COD
+  CASH
+  CARD
 }
 
 enum DeliveryType {
   HOME
   STOP_DESK
+  IN_STORE /// boutique sale handed over at the counter (D-034)
 }
 
 enum StockMovementType {
   ORDER_CONFIRMED
   ORDER_CANCELLED
   MANUAL_ADJUSTMENT
+  BOUTIQUE_SALE
 }
 
 enum PageKey {
@@ -333,26 +339,29 @@ model Order {
   status          OrderStatus   @default(PENDING)
   paymentMethod   PaymentMethod @default(COD)
 
-  // Customer and delivery snapshots (guest checkout — D-015)
+  // Customer and delivery snapshots (guest checkout — D-015). Required for WEBSITE orders, optional
+  // or absent for BOUTIQUE (IN_STORE) sales; a CHECK constraint enforces this in the database (D-034).
   customerId    String?
-  customerName  String
-  customerPhone String
-  wilayaCode    Int
-  wilayaName    String
-  commune       String
-  address       String
+  customerName  String?
+  customerPhone String?
+  wilayaCode    Int?
+  wilayaName    String?
+  commune       String?
+  address       String?
   customerNote  String?
   deliveryType  DeliveryType
 
   // Server-calculated money (D-002)
   subtotal    Decimal @db.Decimal(12, 2)
+  /// Per-sale amount off the subtotal; boutique sales only, 0 for website orders (D-034).
+  discount    Decimal @default(0) @db.Decimal(12, 2)
   deliveryFee Decimal @db.Decimal(12, 2)
-  total       Decimal @db.Decimal(12, 2)
+  total       Decimal @db.Decimal(12, 2) /// subtotal − discount + deliveryFee
 
   // Operations
   internalNote       String?
   cancellationReason String?
-  createdById        String? /// admin who recorded a WhatsApp order (D-020)
+  createdById        String? /// admin who recorded a boutique sale (D-034)
   confirmedAt        DateTime?
   shippedAt          DateTime?
   deliveredAt        DateTime?

@@ -46,13 +46,13 @@ Record accepted decisions here. Add new decisions with date, context, decision, 
 
 ## D-008 — Sales channels
 
-- Status: Accepted
+- Status: Superseded by D-034 (2026-11-19)
 - Decision: Support website checkout and WhatsApp ordering.
 - Consequences: Recorded orders should identify their source as WEBSITE or WHATSAPP. A WhatsApp link click alone is not a confirmed order.
 
 ## D-009 — Payment
 
-- Status: Accepted
+- Status: Accepted; amended by D-034 (boutique sales record CASH or CARD; still no processing)
 - Decision: Cash on Delivery (COD) is the only payment method.
 - Consequences: No online payment gateway, card processing, or payment-provider integration. Payment is collected upon delivery.
 
@@ -135,7 +135,7 @@ Record accepted decisions here. Add new decisions with date, context, decision, 
 ## D-020 — WhatsApp orders are recorded by staff
 
 - Date: 2026-11-15
-- Status: Accepted
+- Status: Superseded by D-034 (2026-11-19): staff no longer type in remote orders; the form and `POST /admin/orders` are removed
 - Decision: Staff manually enter WhatsApp orders in the admin dashboard through an order-creation form with `source = WHATSAPP`. These orders follow the same status, stock, and snapshot rules as website orders.
 - Consequences: Admin needs a product/variant picker, customer fields, and delivery selection on the order form. Dashboard metrics cover both sources and can be filtered by source.
 
@@ -167,13 +167,13 @@ Record accepted decisions here. Add new decisions with date, context, decision, 
   - Order references are `ORO-` followed by 8 characters from an unambiguous alphabet.
   - Order submission is rate-limited to 10 per IP per hour; quotes to 120 per 15 minutes.
   - No public order lookup endpoint: the confirmation page shows the order from the device's sessionStorage and otherwise only the reference.
-  - The product-level WhatsApp action is a `wa.me` link with a localized prefilled message; it is rendered only when the store WhatsApp number exists in settings.
+  - ~~The product-level WhatsApp action is a `wa.me` link with a localized prefilled message; it is rendered only when the store WhatsApp number exists in settings.~~ Removed by D-034.
 - Consequences: Overselling is prevented at confirmation (Phase 5), not at submission; staff may see pending orders exceeding stock if demand spikes. A customer who clears session storage loses the on-page order details but keeps the reference. Cart-level WhatsApp ordering remains unapproved.
 
 ## D-024 — Cart-level WhatsApp ordering
 
 - Date: 2026-11-16
-- Status: Accepted
+- Status: Superseded by D-034 (2026-11-19): the cart action is removed
 - Context: PROJECT §4.6 listed a cart-level WhatsApp action "if approved"; D-023 left it unapproved. The owner approved it on 2026-11-16.
 - Decision: The cart page offers an "order on WhatsApp" action next to the COD checkout button. It is a `wa.me` link with a localized prefilled message listing every cart line (quantity, product, version, SKU, line amount, product URL) and the cart subtotal, and asking the store to confirm availability and the delivery fee. It follows the product-level rules: rendered only when the store WhatsApp number exists in settings, hidden while the cart contains an unavailable line or is being revalidated, and the customer is told the message must be sent. The link does not create an order and does not empty the cart; staff record the order in the admin (D-020), where it is re-priced from the database.
 - Consequences: Amounts in the message are the cart's display values after server revalidation, never a final total (no delivery fee is quoted). No server change. Supersedes the last sentence of D-023's consequences.
@@ -273,3 +273,18 @@ Record accepted decisions here. Add new decisions with date, context, decision, 
 - Status: Accepted
 - Decision: The wilaya reference list follows the 2026 administrative division: 69 wilayas. Codes 1–58 are unchanged; 59 Aflou, 60 Barika, 61 El Kantara, 62 Bir El Ater, 63 El Aricha, 64 Ksar Chellala, 65 Aïn Ouessara, 66 Messaad, 67 Ksar El Boukhari, 68 Bou Saâda, 69 El Abiodh Sidi Cheikh. Amends the "58 wilayas" of D-019.
 - Consequences: Server validation follows `WILAYAS.length`; the checkout schema accepts 1–69. Carriers still ship the new wilayas under their former wilaya code, so each new wilaya's indicative fee is copied from the wilaya it was split from (Aflou ← Laghouat, Barika ← Batna, El Kantara ← Biskra, Bir El Ater ← Tébessa, El Aricha ← Tlemcen, Ksar Chellala ← Tiaret, Aïn Ouessara and Messaad ← Djelfa, Ksar El Boukhari ← Médéa, Bou Saâda ← M'Sila, El Abiodh Sidi Cheikh ← El Bayadh). Existing orders keep the code they were placed with.
+
+## D-034 — Two sales channels: website and boutique
+
+- Date: 2026-11-19
+- Status: Accepted (owner decision). Supersedes D-008, D-020 and D-024; amends D-009 and the WhatsApp bullet of D-023.
+- Context: Customers who find OROLOGIO on social media (Instagram, TikTok, Facebook, WhatsApp…) are sent to the website to order, and the physical shop needs to record counter sales against the same stock. WhatsApp ordering and staff-typed delivery orders are dropped.
+- Decision:
+  - Exactly two channels, `OrderSource` = `WEBSITE` | `BOUTIQUE`. `WEBSITE` is the online checkout (cash on delivery, D-023 unchanged). `BOUTIQUE` is an in-person sale recorded by staff at `/:locale/admin/boutique`. The database held no `WHATSAPP` order when the value was replaced (migration `20261119150000_sales_channels_boutique`).
+  - WhatsApp stays a contact channel only: footer link, home "Conseil sur WhatsApp" item with a link, the store number in settings and on the receipt. No product or cart order action, no "order" wording.
+  - Boutique sale (`POST /admin/boutique-sales`, admin only, Origin-checked): lines `{ variantId, quantity }` priced from the database (D-002); active variants only, published online or not (an item on the shelf can be sold before it is listed); quantity within available stock; payment `CASH` or `CARD` (`PaymentMethod` gains both; recorded only, nothing is processed); optional customer name and phone (phone normalized like checkout); optional internal note; optional per-sale discount in DZD, an amount, `0 ≤ discount ≤ subtotal`, stored on the order (`Order.discount`, 0 for website orders); a client-generated `clientRequestId` makes a retry or double click return the first sale. Everything happens in one transaction: re-price, check stock, create the order with `source = BOUTIQUE`, `deliveryType = IN_STORE`, `deliveryFee = 0`, `total = subtotal − discount`, `status = DELIVERED`, `confirmedAt = deliveredAt = now`, `createdById` = the admin, one status-history row, and the stock decrement with the same row-locking conditional `UPDATE` as website confirmation.
+  - Stock movements use a new `BOUTIQUE_SALE` type rather than `ORDER_CONFIRMED`, so the stock ledger tells counter sales apart from website confirmations and can be filtered on them. Cancellation restores any `ORDER_CONFIRMED` or `BOUTIQUE_SALE` decrement exactly once (`ORDER_CANCELLED`).
+  - Lifecycle: a boutique sale is created DELIVERED; its only allowed change is DELIVERED → CANCELLED (refund or return), with a required reason, through the existing cancellation path. Every other transition is refused (409). Website orders keep D-018 (DELIVERED is terminal for them).
+  - Customer and delivery snapshots (`customerName`, `customerPhone`, `wilayaCode`, `wilayaName`, `commune`, `address`) are nullable in the schema for boutique sales only. Website orders still require all of them: checkout schema, order service, and the database CHECK constraint `orders_website_delivery_check`. `orders_in_store_check` ties `IN_STORE` to `BOUTIQUE`; `orders_discount_check` keeps `0 ≤ discount ≤ subtotal`.
+  - Revenue rule (dashboard): only DELIVERED orders count, by `deliveredAt`. `revenue` = sum of (`subtotal − discount`), delivery fees excluded; `collected` = sum of `total` (courier COD for the website, the till for the boutique). Website figures are therefore unchanged (no discount, same rule as before). A boutique sale counts from the moment it is recorded and leaves the figures when cancelled. Figures are given for today (midnight in Algiers, UTC+1), the last 30 days and all time, per channel, and for the boutique per payment method (cash / card) for the daily cash check. The orders list filters by channel.
+- Consequences: The WhatsApp order helpers (`lib/whatsapp.ts`), the admin WhatsApp order form and `POST /admin/orders` are deleted. A printable receipt (store name, address, phone from settings; FR/AR) follows each sale. `AGENTS.md`, `PROJECT.md`, `ARCHITECTURE.md` and `PRODUCT.md` describe two channels. The discount is a staff decision at the counter; there are no promotion codes and no website discounts.

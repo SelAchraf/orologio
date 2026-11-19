@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { paginationQuery } from '../../lib/pagination.js';
-import { createOrderSchema } from './orders.schemas.js';
 
 export const orderStatusSchema = z.enum([
   'PENDING',
@@ -10,7 +9,7 @@ export const orderStatusSchema = z.enum([
   'DELIVERED',
   'CANCELLED',
 ]);
-export const orderSourceSchema = z.enum(['WEBSITE', 'WHATSAPP']);
+export const orderSourceSchema = z.enum(['WEBSITE', 'BOUTIQUE']);
 
 export const orderIdParams = z.object({ id: z.string().min(1) });
 export const orderParamsSchema = { params: orderIdParams };
@@ -24,17 +23,6 @@ export const listOrdersSchema = {
     from: z.iso.datetime().optional(),
     to: z.iso.datetime().optional(),
   }),
-};
-
-/** Staff-recorded order (D-020). Same item/customer/delivery rules as website checkout. */
-export const createManualOrderSchema = {
-  body: createOrderSchema.body
-    .omit({ clientRequestId: true })
-    .extend({
-      source: z.literal('WHATSAPP').default('WHATSAPP'),
-      internalNote: z.string().trim().max(1000).optional(),
-    })
-    .strict(),
 };
 
 export const updateOrderSchema = {
@@ -58,7 +46,7 @@ export const changeStatusSchema = {
 };
 
 export type OrderStatus = z.output<typeof orderStatusSchema>;
+export type OrderSource = z.output<typeof orderSourceSchema>;
 export type ListOrdersQuery = z.output<typeof listOrdersSchema.query>;
-export type CreateManualOrderInput = z.output<typeof createManualOrderSchema.body>;
 export type UpdateOrderInput = z.output<typeof updateOrderSchema.body>;
 export type ChangeStatusInput = z.output<typeof changeStatusSchema.body>;

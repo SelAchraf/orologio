@@ -99,7 +99,7 @@ function priceLine(variant: SellableVariant, quantity: number) {
   };
 }
 
-function sum(lines: { lineTotal: Prisma.Decimal }[]) {
+export function sum(lines: { lineTotal: Prisma.Decimal }[]) {
   return lines.reduce((acc, l) => acc.add(l.lineTotal), decimal(0));
 }
 
@@ -159,7 +159,7 @@ function generateOrderNumber() {
   return `ORO-${suffix}`;
 }
 
-async function freeOrderNumber(tx: Tx) {
+export async function freeOrderNumber(tx: Tx) {
   for (let attempt = 0; attempt < 5; attempt++) {
     const candidate = generateOrderNumber();
     const taken = await tx.order.findUnique({
@@ -171,7 +171,7 @@ async function freeOrderNumber(tx: Tx) {
   throw new Error('Could not allocate an order number');
 }
 
-function isUniqueViolation(err: unknown) {
+export function isUniqueViolation(err: unknown) {
   return err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002';
 }
 
@@ -179,22 +179,17 @@ async function findByClientRequestId(clientRequestId: string) {
   return prisma.order.findUnique({ where: { clientRequestId }, select: publicOrderSelect });
 }
 
-export interface OrderCreationInput {
-  items: LineItemInput[];
-  customer: CreateOrderInput['customer'];
-  delivery: CreateOrderInput['delivery'];
-  source: 'WEBSITE' | 'WHATSAPP';
-  clientRequestId?: string;
-  createdById?: string;
-  internalNote?: string;
-}
-
 /**
- * Shared creation core for website and staff-recorded orders: validates sellability and stock,
- * prices every line from the database, resolves the delivery fee, and writes the order, its item
- * snapshots, and the initial status history row in the caller's transaction.
+ * Website order core: validates sellability and stock, prices every line from the database,
+ * resolves the delivery fee, and writes the order, its item snapshots, and the initial status
+ * history row in the caller's transaction. Every customer and delivery field is required here
+ * (and by the `orders_website_delivery_check` constraint); only boutique sales may omit them (D-034).
  */
-export async function createOrderRecord(tx: Tx, input: OrderCreationInput) {
+async function createWebsiteOrderRecord(tx: Tx, input: CreateOrderInput) {
+  const { fullName, phone, commune, address } = input.customer;
+  if (!fullName || !phone || !commune || !address || !input.delivery?.wilayaCode) {
+    throw AppError.badRequest('Website orders require the customer and delivery details');
+  }
   const sellable = await loadSellable(tx, input.items);
   const unavailable = input.items.filter((i) => !sellable.has(i.variantId)).map((i) => i.variantId);
   if (unavailable.length) {
@@ -229,8 +224,8 @@ export async function createOrderRecord(tx: Tx, input: OrderCreationInput) {
   return tx.order.create({
     data: {
       orderNumber,
-      clientRequestId: input.clientRequestId ?? null,
-      source: input.source,
+      clientRequestId: input.clientRequestId,
+      source: 'WEBSITE',
       status: 'PENDING',
       paymentMethod: 'COD',
       customerName: input.customer.fullName,
@@ -244,8 +239,6 @@ export async function createOrderRecord(tx: Tx, input: OrderCreationInput) {
       subtotal,
       deliveryFee: fee,
       total,
-      internalNote: input.internalNote ?? null,
-      createdById: input.createdById ?? null,
       items: {
         create: lines.map((l) => ({
           productId: l.productId,
@@ -261,7 +254,7 @@ export async function createOrderRecord(tx: Tx, input: OrderCreationInput) {
         })),
       },
       statusHistory: {
-        create: { fromStatus: null, toStatus: 'PENDING', changedById: input.createdById ?? null },
+        create: { fromStatus: null, toStatus: 'PENDING' },
       },
     },
     select: { id: true },
@@ -279,7 +272,7 @@ export async function createWebsiteOrder(input: CreateOrderInput) {
 
   try {
     const order = await prisma.$transaction(async (tx) => {
-      const created = await createOrderRecord(tx, { ...input, source: 'WEBSITE' });
+      const created = await createWebsiteOrderRecord(tx, input);
       return tx.order.findUniqueOrThrow({ where: { id: created.id }, select: publicOrderSelect });
     });
     return { order, created: true };

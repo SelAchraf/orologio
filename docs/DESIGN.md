@@ -82,7 +82,7 @@ Components must have accessible focus, hover, disabled, loading, and error state
 - Primary action: forest-green surface with accessible contrasting text.
 - Secondary action: restrained outline or neutral surface.
 - Champagne accent is for emphasis, not every button.
-- Make WhatsApp action visually distinct and accurately labelled.
+- WhatsApp appears only as a contact link (D-034), never as an order action.
 - Do not use ambiguous labels such as "Continue" when a more specific action is possible.
 
 ## 7. Photography and imagery

@@ -36,8 +36,8 @@ export function AdminOrdersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="font-display text-display-3 text-forest">{t('adminOrders', 'title')}</h1>
-        <ButtonLink to={adminPaths.newOrder(locale)} variant="secondary">
-          {t('admin', 'navNewOrder')}
+        <ButtonLink to={adminPaths.boutique(locale)} variant="secondary">
+          {t('admin', 'navBoutique')}
         </ButtonLink>
       </div>
 
@@ -70,7 +70,7 @@ export function AdminOrdersPage() {
           <Select id="source" name="source" defaultValue={params.get('source') ?? ''}>
             <option value="">{t('adminOrders', 'all')}</option>
             <option value="WEBSITE">{t('source', 'WEBSITE')}</option>
-            <option value="WHATSAPP">{t('source', 'WHATSAPP')}</option>
+            <option value="BOUTIQUE">{t('source', 'BOUTIQUE')}</option>
           </Select>
         </div>
         <div>
@@ -132,13 +132,17 @@ export function AdminOrdersPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    {o.customerName}
-                    <span className="block text-xs text-muted" dir="ltr">
-                      {o.customerPhone}
-                    </span>
+                    {o.customerName ?? (
+                      <span className="text-muted">{t('adminOrder', 'anonymous')}</span>
+                    )}
+                    {o.customerPhone && (
+                      <span className="block text-xs text-muted" dir="ltr">
+                        {o.customerPhone}
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-3">
-                    {o.wilayaName}
+                    {o.wilayaName ?? t('admin', 'none')}
                     <span className="block text-xs text-muted">
                       {t('deliveryType', o.deliveryType)}
                     </span>
@@ -146,7 +150,12 @@ export function AdminOrdersPage() {
                   <td className="px-4 py-3">
                     <StatusBadge status={o.status} />
                   </td>
-                  <td className="px-4 py-3">{t('source', o.source)}</td>
+                  <td className="px-4 py-3">
+                    {t('source', o.source)}
+                    <span className="block text-xs text-muted">
+                      {t('paymentMethod', o.paymentMethod)}
+                    </span>
+                  </td>
                   <td className="px-4 py-3 text-end tabular-nums">
                     {formatPrice(o.total, locale)}
                   </td>

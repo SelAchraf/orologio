@@ -2,7 +2,7 @@
 
 ## Project identity
 
-OROLOGIO is a premium watch-store e-commerce platform operating exclusively in Algeria. The store uses DZD, supports Arabic (RTL) and French (LTR), accepts website orders with Cash on Delivery (COD), and offers WhatsApp ordering. There is no online payment gateway.
+OROLOGIO is a premium watch-store e-commerce platform operating exclusively in Algeria. The store uses DZD, supports Arabic (RTL) and French (LTR), sells through two channels (D-034): website orders with Cash on Delivery (COD) and in-person boutique sales recorded by staff. WhatsApp is a contact channel only. There is no online payment gateway.
 
 ## Instruction precedence
 
@@ -49,8 +49,8 @@ OROLOGIO is a premium watch-store e-commerce platform operating exclusively in A
 - Calculate totals and verify stock on the server.
 - Use database transactions for operations that must succeed or fail together.
 - Store order-item snapshots so historical orders remain accurate after product edits.
-- Keep order source identifiable as website or WhatsApp when an order is recorded in the system.
-- Do not store payment card data; the only payment method is COD.
+- Keep the order source identifiable as WEBSITE or BOUTIQUE (D-034).
+- Do not store payment card data. Website orders are COD; boutique sales only record CASH or CARD as the method paid at the counter (D-034).
 
 ## Security and privacy
 
@@ -88,5 +88,6 @@ OROLOGIO is a premium watch-store e-commerce platform operating exclusively in A
 - Currency: DZD.
 - Languages: Arabic and French.
 - Website payment: Cash on Delivery only.
-- WhatsApp is an alternative ordering channel, not an online payment method.
+- Boutique sales: cash or card at the counter, recorded only, never processed by the site.
+- WhatsApp is a contact channel, not an ordering channel.
 - No card processing or online payment gateway unless the user explicitly changes this requirement.

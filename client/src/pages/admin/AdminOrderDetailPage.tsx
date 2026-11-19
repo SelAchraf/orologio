@@ -71,6 +71,8 @@ export function AdminOrderDetailPage() {
   }
 
   const cancelling = target === 'CANCELLED';
+  const inStore = order.deliveryType === 'IN_STORE';
+  const hasDiscount = Number(order.discount) > 0;
 
   return (
     <div className="space-y-8">
@@ -101,15 +103,21 @@ export function AdminOrderDetailPage() {
           <section className="grid gap-6 border border-line bg-white p-5 sm:grid-cols-2">
             <div>
               <h2 className="text-sm font-semibold text-forest">{t('adminOrder', 'customer')}</h2>
-              <p className="mt-2 font-medium">{order.customerName}</p>
-              <p dir="ltr" className="text-start">
-                <a
-                  href={`tel:${order.customerPhone}`}
-                  className="underline-offset-4 hover:underline"
-                >
-                  {order.customerPhone}
-                </a>
+              <p className="mt-2 font-medium">
+                {order.customerName ?? (
+                  <span className="font-normal text-muted">{t('adminOrder', 'anonymous')}</span>
+                )}
               </p>
+              {order.customerPhone && (
+                <p dir="ltr" className="text-start">
+                  <a
+                    href={`tel:${order.customerPhone}`}
+                    className="underline-offset-4 hover:underline"
+                  >
+                    {order.customerPhone}
+                  </a>
+                </p>
+              )}
               {order.customerNote && (
                 <p className="mt-3 text-sm text-muted">
                   <span className="block text-xs font-medium">
@@ -119,15 +127,23 @@ export function AdminOrderDetailPage() {
                 </p>
               )}
             </div>
-            <div>
-              <h2 className="text-sm font-semibold text-forest">{t('adminOrder', 'delivery')}</h2>
-              <p className="mt-2">
-                {String(order.wilayaCode).padStart(2, '0')} — {order.wilayaName}, {order.commune}
-              </p>
-              <p className="text-sm whitespace-pre-line text-muted">{order.address}</p>
-              <p className="mt-2 text-sm">{t('deliveryType', order.deliveryType)}</p>
-              <p className="text-sm text-muted">{t('adminOrder', 'cod')}</p>
-            </div>
+            {inStore ? (
+              <div>
+                <h2 className="text-sm font-semibold text-forest">{t('adminOrder', 'payment')}</h2>
+                <p className="mt-2">{t('paymentMethod', order.paymentMethod)}</p>
+                <p className="text-sm text-muted">{t('adminOrder', 'inStore')}</p>
+              </div>
+            ) : (
+              <div>
+                <h2 className="text-sm font-semibold text-forest">{t('adminOrder', 'delivery')}</h2>
+                <p className="mt-2">
+                  {String(order.wilayaCode).padStart(2, '0')} — {order.wilayaName}, {order.commune}
+                </p>
+                <p className="text-sm whitespace-pre-line text-muted">{order.address}</p>
+                <p className="mt-2 text-sm">{t('deliveryType', order.deliveryType)}</p>
+                <p className="text-sm text-muted">{t('paymentMethod', order.paymentMethod)}</p>
+              </div>
+            )}
           </section>
 
           <section className="overflow-x-auto border border-line bg-white">
@@ -175,14 +191,26 @@ export function AdminOrderDetailPage() {
                     {formatPrice(order.subtotal, locale)}
                   </td>
                 </tr>
-                <tr>
-                  <td colSpan={4} className="px-4 py-2 text-end text-muted">
-                    {t('adminOrder', 'deliveryFee')}
-                  </td>
-                  <td className="px-4 py-2 text-end tabular-nums">
-                    {formatPrice(order.deliveryFee, locale)}
-                  </td>
-                </tr>
+                {hasDiscount && (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-2 text-end text-muted">
+                      {t('adminOrder', 'discount')}
+                    </td>
+                    <td className="px-4 py-2 text-end tabular-nums">
+                      − {formatPrice(order.discount, locale)}
+                    </td>
+                  </tr>
+                )}
+                {!inStore && (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-2 text-end text-muted">
+                      {t('adminOrder', 'deliveryFee')}
+                    </td>
+                    <td className="px-4 py-2 text-end tabular-nums">
+                      {formatPrice(order.deliveryFee, locale)}
+                    </td>
+                  </tr>
+                )}
                 <tr className="font-medium">
                   <td colSpan={4} className="px-4 py-3 text-end">
                     {t('adminOrder', 'total')}
@@ -266,7 +294,11 @@ export function AdminOrderDetailPage() {
                 </div>
                 <p className="text-xs text-muted">
                   {target === 'CONFIRMED' && t('adminOrder', 'confirmHint')}
-                  {cancelling && t('adminOrder', 'cancelHint')}
+                  {cancelling &&
+                    t(
+                      'adminOrder',
+                      order.source === 'BOUTIQUE' ? 'boutiqueCancelHint' : 'cancelHint',
+                    )}
                 </p>
                 {statusMsg && <Notice kind={statusMsg.kind}>{statusMsg.text}</Notice>}
                 <Button

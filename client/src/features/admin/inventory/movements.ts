@@ -5,6 +5,7 @@ export type MovementType = StockMovement['type'];
 /** Filter order on the stock page. */
 export const MOVEMENT_TYPES: readonly MovementType[] = [
   'ORDER_CONFIRMED',
+  'BOUTIQUE_SALE',
   'ORDER_CANCELLED',
   'MANUAL_ADJUSTMENT',
 ];
@@ -16,6 +17,7 @@ export function isMovementType(value: string | null): value is MovementType {
 /** Status dot per type, from existing colour tokens only. */
 export const MOVEMENT_DOT: Record<MovementType, string> = {
   ORDER_CONFIRMED: 'bg-warning',
+  BOUTIQUE_SALE: 'bg-forest',
   ORDER_CANCELLED: 'bg-success',
   MANUAL_ADJUSTMENT: 'bg-muted',
 };

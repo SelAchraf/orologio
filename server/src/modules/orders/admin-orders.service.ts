@@ -2,11 +2,10 @@ import { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 import { AppError } from '../../lib/errors.js';
 import { paginate, pageMeta } from '../../lib/pagination.js';
-import { createOrderRecord } from './orders.service.js';
 import type {
   ChangeStatusInput,
-  CreateManualOrderInput,
   ListOrdersQuery,
+  OrderSource,
   OrderStatus,
   UpdateOrderInput,
 } from './admin-orders.schemas.js';
@@ -14,9 +13,10 @@ import type {
 type Tx = Prisma.TransactionClient;
 
 // ---------------------------------------------------------------------------
-// Lifecycle (ARCHITECTURE §6, D-018). The only place transitions are defined.
+// Lifecycle (ARCHITECTURE §6, D-018, D-034). The only place transitions are defined.
 // ---------------------------------------------------------------------------
 
+/** Website orders walk the delivery lifecycle; DELIVERED and CANCELLED are terminal. */
 export const ALLOWED_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
   PENDING: ['CONFIRMED', 'CANCELLED'],
   CONFIRMED: ['PROCESSING', 'CANCELLED'],
@@ -25,6 +25,26 @@ export const ALLOWED_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = 
   DELIVERED: [],
   CANCELLED: [],
 };
+
+/**
+ * Boutique sales are created DELIVERED (paid and handed over at the counter). The only change
+ * allowed afterwards is a cancellation (refund or return), which puts the stock back.
+ */
+const BOUTIQUE_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
+  PENDING: [],
+  CONFIRMED: [],
+  PROCESSING: [],
+  SHIPPED: [],
+  DELIVERED: ['CANCELLED'],
+  CANCELLED: [],
+};
+
+export function allowedTransitions(source: OrderSource, status: OrderStatus) {
+  return (source === 'BOUTIQUE' ? BOUTIQUE_TRANSITIONS : ALLOWED_TRANSITIONS)[status];
+}
+
+/** Stock movement types that took stock out for an order and are undone by a cancellation. */
+const DECREMENT_TYPES = ['ORDER_CONFIRMED', 'BOUTIQUE_SALE'] as const;
 
 const TIMESTAMP_FIELD: Partial<
   Record<OrderStatus, 'confirmedAt' | 'shippedAt' | 'deliveredAt' | 'cancelledAt'>
@@ -44,6 +64,7 @@ const listSelect = {
   orderNumber: true,
   source: true,
   status: true,
+  paymentMethod: true,
   customerName: true,
   customerPhone: true,
   wilayaCode: true,
@@ -72,6 +93,7 @@ const detailSelect = {
   customerNote: true,
   deliveryType: true,
   subtotal: true,
+  discount: true,
   deliveryFee: true,
   total: true,
   internalNote: true,
@@ -120,6 +142,10 @@ const detailSelect = {
 // ---------------------------------------------------------------------------
 
 export async function list(query: ListOrdersQuery) {
+  // Only a phone-like search (digits, spaces, +, ., -) is matched against phone numbers; otherwise
+  // the digits of an order number such as ORO-AB2C… would match every phone containing them.
+  const phoneDigits =
+    query.search && /^[\d\s+.-]+$/.test(query.search) ? query.search.replace(/\D/g, '') : '';
   const where: Prisma.OrderWhereInput = {
     ...(query.status ? { status: query.status } : {}),
     ...(query.source ? { source: query.source } : {}),
@@ -136,7 +162,7 @@ export async function list(query: ListOrdersQuery) {
           OR: [
             { orderNumber: { contains: query.search, mode: 'insensitive' } },
             { customerName: { contains: query.search, mode: 'insensitive' } },
-            { customerPhone: { contains: query.search.replace(/\D/g, '') || query.search } },
+            ...(phoneDigits ? [{ customerPhone: { contains: phoneDigits } }] : []),
           ],
         }
       : {}),
@@ -156,8 +182,8 @@ export async function list(query: ListOrdersQuery) {
   };
 }
 
-function withTransitions<T extends { status: OrderStatus }>(order: T) {
-  return { ...order, allowedTransitions: ALLOWED_TRANSITIONS[order.status] };
+function withTransitions<T extends { source: OrderSource; status: OrderStatus }>(order: T) {
+  return { ...order, allowedTransitions: allowedTransitions(order.source, order.status) };
 }
 
 export async function getDetail(id: string) {
@@ -170,16 +196,6 @@ export async function getDetail(id: string) {
 // Mutations
 // ---------------------------------------------------------------------------
 
-/** Staff-recorded WhatsApp order (D-020): same pricing, stock, and snapshot rules as the website. */
-export async function createManual(input: CreateManualOrderInput, actorId: string) {
-  return prisma.$transaction(async (tx) => {
-    const created = await createOrderRecord(tx, { ...input, createdById: actorId });
-    return withTransitions(
-      await tx.order.findUniqueOrThrow({ where: { id: created.id }, select: detailSelect }),
-    );
-  });
-}
-
 export async function update(id: string, input: UpdateOrderInput) {
   const existing = await prisma.order.findUnique({ where: { id }, select: { id: true } });
   if (!existing) throw AppError.notFound('Order not found');
@@ -188,11 +204,18 @@ export async function update(id: string, input: UpdateOrderInput) {
   );
 }
 
-/** Atomically decrements stock for every line; fails with 409 if any line lacks stock. */
-async function decrementStock(
+/**
+ * Atomically decrements stock for every line and records the movements; fails with 409 if any
+ * line lacks stock. Each conditional `UPDATE … WHERE stockQuantity >= n` takes the row lock, so
+ * two transactions racing for the last unit cannot both succeed. Used by website confirmation
+ * (`ORDER_CONFIRMED`) and boutique sales (`BOUTIQUE_SALE`).
+ */
+export async function decrementStock(
   tx: Tx,
   orderId: string,
   items: { variantId: string | null; sku: string; quantity: number }[],
+  type: (typeof DECREMENT_TYPES)[number] = 'ORDER_CONFIRMED',
+  actorId: string | null = null,
 ) {
   const short: { variantId: string; sku: string }[] = [];
   for (const item of items) {
@@ -208,27 +231,23 @@ async function decrementStock(
   }
   if (short.length) {
     // Throwing rolls back the decrements already applied in this transaction.
-    throw new AppError(
-      409,
-      'INSUFFICIENT_STOCK',
-      'Insufficient stock to confirm this order',
-      short,
-    );
+    throw new AppError(409, 'INSUFFICIENT_STOCK', 'Insufficient stock for this order', short);
   }
   await tx.stockMovement.createMany({
     data: items.map((item) => ({
       variantId: item.variantId!,
       orderId,
-      type: 'ORDER_CONFIRMED',
+      type,
       quantity: -item.quantity,
+      createdById: actorId,
     })),
   });
 }
 
-/** Restores stock exactly once: only if a confirmation decrement was recorded and no restore exists. */
+/** Restores stock exactly once: only if a decrement (confirmation or boutique sale) was recorded and no restore exists. */
 async function restoreStock(tx: Tx, orderId: string, actorId: string) {
   const decrements = await tx.stockMovement.findMany({
-    where: { orderId, type: 'ORDER_CONFIRMED' },
+    where: { orderId, type: { in: [...DECREMENT_TYPES] } },
     select: { variantId: true, quantity: true },
   });
   if (decrements.length === 0) return;
@@ -265,6 +284,7 @@ export async function changeStatus(id: string, input: ChangeStatusInput, actorId
       where: { id },
       select: {
         id: true,
+        source: true,
         status: true,
         items: { select: { variantId: true, sku: true, quantity: true } },
       },
@@ -273,11 +293,9 @@ export async function changeStatus(id: string, input: ChangeStatusInput, actorId
 
     const from = order.status;
     const to = input.status;
-    if (!ALLOWED_TRANSITIONS[from].includes(to)) {
-      throw AppError.conflict(`Cannot change status from ${from} to ${to}`, {
-        from,
-        allowed: ALLOWED_TRANSITIONS[from],
-      });
+    const allowed = allowedTransitions(order.source, from);
+    if (!allowed.includes(to)) {
+      throw AppError.conflict(`Cannot change status from ${from} to ${to}`, { from, allowed });
     }
 
     if (to === 'CONFIRMED') await decrementStock(tx, order.id, order.items);

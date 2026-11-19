@@ -21,8 +21,8 @@ export function AdminLayout() {
 
   const items = [
     { to: adminPaths.dashboard(locale), label: t('admin', 'navDashboard'), end: true },
+    { to: adminPaths.boutique(locale), label: t('admin', 'navBoutique') },
     { to: adminPaths.orders(locale), label: t('admin', 'navOrders'), end: true },
-    { to: adminPaths.newOrder(locale), label: t('admin', 'navNewOrder') },
     { to: adminPaths.products(locale), label: t('admin', 'navProducts') },
     { to: adminPaths.categories(locale), label: t('admin', 'navCategories') },
     { to: adminPaths.brands(locale), label: t('admin', 'navBrands') },

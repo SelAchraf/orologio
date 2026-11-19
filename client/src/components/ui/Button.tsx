@@ -1,7 +1,7 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } from 'react';
+import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
 import { Link } from 'react-router';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'whatsapp';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'accent';
 
 // Hover lifts the button by a pixel and a press settles it back; both are dropped under reduced motion.
 const base =
@@ -13,7 +13,6 @@ const variants: Record<Variant, string> = {
   // For dark forest surfaces, where the primary button would disappear.
   accent:
     'border-champagne bg-champagne text-forest hover:border-champagne-soft hover:bg-champagne-soft',
-  whatsapp: 'border-success bg-transparent text-success hover:bg-success hover:text-ivory',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -63,24 +62,5 @@ export function ButtonLink({
     <Link to={to} className={`${base} ${variants[variant]} ${className}`}>
       {children}
     </Link>
-  );
-}
-
-/** A button-styled link that leaves the site (WhatsApp); always opens in a new tab. */
-export function ExternalButtonLink({
-  variant = 'primary',
-  children,
-  className = '',
-  ...rest
-}: AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: Variant }) {
-  return (
-    <a
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`${base} ${variants[variant]} ${className}`}
-      {...rest}
-    >
-      {children}
-    </a>
   );
 }

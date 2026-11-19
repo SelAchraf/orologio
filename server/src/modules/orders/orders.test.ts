@@ -5,6 +5,7 @@ import { createApp } from '../../app.js';
 import { prisma } from '../../lib/prisma.js';
 import { adminSession } from '../../test/admin-session.js';
 import { deleteTestUsers } from '../../test/users.js';
+import { createWebsiteOrder } from './orders.service.js';
 
 const ADMIN = 'orders-admin@test.local';
 const PREFIX = 'ord-test';
@@ -239,6 +240,58 @@ describe('website order creation', () => {
       customer: { ...customer, address: 'x' },
     });
     expect(address.status).toBe(400);
+  });
+
+  it('still requires every customer and delivery field for website orders (D-034)', async () => {
+    // API boundary: each delivery field is mandatory, and the counter-only IN_STORE type is refused.
+    for (const field of ['fullName', 'phone', 'commune', 'address'] as const) {
+      const { [field]: _omitted, ...rest } = customer;
+      const res = await post('/api/v1/orders').send({ ...valid(), customer: rest });
+      expect(res.status, field).toBe(400);
+    }
+    const { delivery: _delivery, ...noDelivery } = valid();
+    expect((await post('/api/v1/orders').send(noDelivery)).status).toBe(400);
+    const inStore = await post('/api/v1/orders').send({
+      ...valid(),
+      delivery: { wilayaCode: WILAYA_BOTH, deliveryType: 'IN_STORE' },
+    });
+    expect(inStore.status).toBe(400);
+
+    // Service: even past the schema, an empty address is refused.
+    await expect(
+      createWebsiteOrder({
+        ...valid(),
+        customer: { ...customer, phone: '0551234567', address: '' },
+        delivery: { wilayaCode: WILAYA_BOTH, deliveryType: 'HOME' },
+      }),
+    ).rejects.toMatchObject({ statusCode: 400 });
+
+    // Database: the CHECK constraints reject a website order without its delivery snapshot, and
+    // an IN_STORE type outside the boutique channel.
+    const base = {
+      source: 'WEBSITE' as const,
+      customerName: customer.fullName,
+      customerPhone: '0551234567',
+      wilayaCode: WILAYA_BOTH,
+      wilayaName: 'Touggourt',
+      commune: 'Touggourt',
+      address: customer.address,
+      deliveryType: 'HOME' as const,
+      subtotal: 0,
+      deliveryFee: 0,
+      total: 0,
+    };
+    await expect(
+      prisma.order.create({ data: { ...base, orderNumber: 'ORO-CHKADDR1', address: null } }),
+    ).rejects.toThrow();
+    await expect(
+      prisma.order.create({ data: { ...base, orderNumber: 'ORO-CHKADDR2', wilayaCode: null } }),
+    ).rejects.toThrow();
+    await expect(
+      prisma.order.create({
+        data: { ...base, orderNumber: 'ORO-CHKADDR3', deliveryType: 'IN_STORE' },
+      }),
+    ).rejects.toThrow();
   });
 
   it('refuses unavailable items and quantities above stock', async () => {

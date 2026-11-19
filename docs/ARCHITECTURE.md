@@ -100,7 +100,8 @@ The authoritative schema is `server/prisma/schema.prisma`; migrations live in `s
 - `StockMovement` is a signed ledger with `@@unique([orderId, variantId, type])`, which makes confirmation decrements and cancellation restores idempotent.
 - `Order` snapshots customer, delivery (`wilayaCode`, `wilayaName`, `commune`, `address`, `deliveryType`), and money (`subtotal`, `deliveryFee`, `total`). `OrderItem` snapshots product and variant names, SKU, and unit price.
 - `DeliveryRate` has one row per wilaya with `homeFee` and nullable `stopDeskFee`.
-- `Order.clientRequestId` (nullable, unique) makes website checkout idempotent (D-023).
+- `Order.clientRequestId` (nullable, unique) makes website checkout and boutique sales idempotent (D-023, D-034).
+- Sales channels (D-034, migration `20261119150000_sales_channels_boutique`): `OrderSource` = `WEBSITE` | `BOUTIQUE`; `PaymentMethod` = `COD` (website) | `CASH` | `CARD` (boutique, recorded only); `DeliveryType` adds `IN_STORE`; `StockMovementType` adds `BOUTIQUE_SALE`; `Order.discount` (`Decimal(12,2)`, default 0; `total = subtotal − discount + deliveryFee`). The customer and delivery snapshots are nullable for boutique sales only. CHECK constraints, kept in that migration (Prisma does not model them): `orders_website_delivery_check` (a `WEBSITE` order has every customer and delivery field), `orders_in_store_check` (`IN_STORE` if and only if `BOUTIQUE`), `orders_discount_check` (`0 ≤ discount ≤ subtotal`).
 - Prisma 7 runs with the `@prisma/adapter-pg` driver adapter; the connection string comes from `DATABASE_URL` via `prisma.config.ts` and `src/config/env.ts`. The generated client is written to `server/src/generated/prisma` (git-ignored; run `pnpm db:generate` after install).
 
 ### 4.1 Original logical model (planning reference)
@@ -180,13 +181,13 @@ Optional persistence strategy. Guest cart may initially be client-side; server-s
 
 - `id`
 - human-readable `orderNumber` (unique)
-- `source` (WEBSITE or WHATSAPP)
+- `source` (WEBSITE or BOUTIQUE since D-034; originally WEBSITE or WHATSAPP)
 - `status`
 - customer name and phone snapshots
 - wilaya, commune, and address snapshots
 - optional customer note
 - `subtotal`, `deliveryFee`, `total` as Decimal
-- payment method fixed to COD for this scope
+- payment method: COD for website orders; CASH or CARD recorded for boutique sales (D-034)
 - timestamps
 
 ### OrderItem
@@ -239,6 +240,8 @@ Recommended initial stock policy:
 - Make status changes and stock movements transactional and idempotent.
   Approved by the store owner on 2026-11-15 (D-018). Cancellation is allowed from PENDING, CONFIRMED, PROCESSING, and SHIPPED; stock is restored only if a confirmation decrement was recorded.
 
+Boutique sales (D-034) are created DELIVERED with their stock already decremented (`BOUTIQUE_SALE` movements). Their only transition is DELIVERED → CANCELLED (refund or return, reason required), which restores the stock once through the same path (`ORDER_CANCELLED`). Transitions per channel live in `allowedTransitions(source, status)` in `admin-orders.service.ts`.
+
 ## 7. API conventions
 
 Use a versioned REST prefix, for example `/api/v1`.
@@ -266,15 +269,20 @@ Potential admin endpoints:
 
 These are proposed contracts. Define request/response schemas, authorization, pagination, filtering, and error formats before implementation.
 
-Implemented so far (2026-11-15): public `GET /categories`, `GET /brands`, `GET /attributes` (D-027), `GET /products` (attribute filters `?<attribute-slug>=v1,v2`, D-027), `GET /products/:slug`, `GET /settings`, `GET /pages/:key`, `GET /delivery-rates`, `POST /orders/quote`, `POST /orders`; admin `/admin/auth/*`, `/admin/categories` (+ `PUT`/`DELETE /:id/image` for the collection picture, 2026-11-17), `/admin/brands` (+ `PUT`/`DELETE /:id/image` for the logo, 2026-11-17), `/admin/attributes` (+ `/:id/values`, D-027, 2026-11-17), `/admin/products` (+ variants, images), `/admin/inventory` (+ `/adjustments`, `/movements`), `/admin/delivery-rates`, `/admin/orders` (list, manual WhatsApp order, detail, internal note, `PATCH /:id/status`), `/admin/settings`, `/admin/pages`, `/admin/dashboard`. Errors use `{ error: { code, message, details? } }`; money is serialized as decimal strings.
+Implemented so far (2026-11-15): public `GET /categories`, `GET /brands`, `GET /attributes` (D-027), `GET /products` (attribute filters `?<attribute-slug>=v1,v2`, D-027), `GET /products/:slug`, `GET /settings`, `GET /pages/:key`, `GET /delivery-rates`, `POST /orders/quote`, `POST /orders`; admin `/admin/auth/*`, `/admin/categories` (+ `PUT`/`DELETE /:id/image` for the collection picture, 2026-11-17), `/admin/brands` (+ `PUT`/`DELETE /:id/image` for the logo, 2026-11-17), `/admin/attributes` (+ `/:id/values`, D-027, 2026-11-17), `/admin/products` (+ variants, images), `/admin/inventory` (+ `/adjustments`, `/movements`), `/admin/delivery-rates`, `/admin/orders` (list, detail, internal note, `PATCH /:id/status`; the manual WhatsApp `POST` was removed by D-034), `/admin/boutique-sales` (D-034), `/admin/settings`, `/admin/pages`, `/admin/dashboard`. Errors use `{ error: { code, message, details? } }`; money is serialized as decimal strings.
 
-Stock movements (2026-11-19): `GET /admin/inventory/movements` is the admin stock ledger, newest first, paginated (`page`, `pageSize`, default 20). Filters: `search` (case-insensitive on SKU, variant `nameFr`/`nameAr`, product `nameFr`/`nameAr` and the note), `type` (`ORDER_CONFIRMED` \| `ORDER_CANCELLED` \| `MANUAL_ADJUSTMENT`), `productId`, `variantId`, `orderId`. Each row carries `variant.stockQuantity` (current stock, not the stock at the time of the movement) and `variant.product.image` (`{ url } | null`, the first image by `sortOrder`). `GET /admin/inventory` rows also carry `product.image`. Adjustments still go only through `POST /admin/inventory/adjustments`.
+Stock movements (2026-11-19): `GET /admin/inventory/movements` is the admin stock ledger, newest first, paginated (`page`, `pageSize`, default 20). Filters: `search` (case-insensitive on SKU, variant `nameFr`/`nameAr`, product `nameFr`/`nameAr` and the note), `type` (`ORDER_CONFIRMED` \| `BOUTIQUE_SALE` \| `ORDER_CANCELLED` \| `MANUAL_ADJUSTMENT`), `productId`, `variantId`, `orderId`. Each row carries `variant.stockQuantity` (current stock, not the stock at the time of the movement) and `variant.product.image` (`{ url } | null`, the first image by `sortOrder`). `GET /admin/inventory` rows also carry `product.image`. Adjustments still go only through `POST /admin/inventory/adjustments`.
 
-## 8. WhatsApp integration boundary
+Boutique sales (D-034, 2026-11-19), admin only (`requireAuth` + `requireRole('ADMIN')`, Origin check on the POST):
 
-Use a `wa.me` link with a URL-encoded prefilled message for the initial implementation. The message can include product name, quantity, displayed price, and public product URL. The customer must send it. The same mechanism serves the cart page, where the message lists every line and the cart subtotal (D-024).
+- `GET /admin/boutique-sales/variants?search=` — active variants (product published or not) whose SKU, variant name, product name or brand contains the term; an exact SKU match comes first; at most 20. Each row: `id`, `sku`, `nameFr`/`nameAr`, `price`, `stockQuantity`, `product { id, nameFr, nameAr, brand, imageUrl }`.
+- `POST /admin/boutique-sales` — body `{ clientRequestId (uuid), lines: [{ variantId, quantity }] (1–20 lines, 1–20 each, no duplicates), paymentMethod: CASH | CARD, discount?, customerName?, customerPhone?, internalNote? }`, strict (any price field is a 400). 201 with `{ sale }` (order number, status, payment method, customer, subtotal, discount, total, items, `createdBy`), or 200 with the first sale for a repeated `clientRequestId`. Rejections: 409 `ITEMS_UNAVAILABLE` (inactive or unknown variant), 409 `INSUFFICIENT_STOCK` (`details: [{ variantId, sku, availableQuantity? }]`), 400 `INVALID_DISCOUNT` (above the subtotal), 400 `VALIDATION_ERROR`.
+- `GET /admin/orders?source=WEBSITE|BOUTIQUE` filters by channel; list rows carry `paymentMethod`, and detail adds `discount`.
+- `GET /admin/dashboard`: `newOrders7d { WEBSITE, BOUTIQUE }`; `revenue.{today,last30Days,allTime}` = `{ deliveredOrders, revenue, collected, byChannel: { WEBSITE, BOUTIQUE: { …, byPayment: { CASH, CARD } } } }` (revenue rule in D-034).
 
-A click or prefilled message does not prove an order was placed. If staff enters a WhatsApp order into the admin system, create an Order with `source = WHATSAPP` and follow the same stock and status rules.
+## 8. WhatsApp boundary
+
+WhatsApp is a contact channel only (D-034): the footer and the home page link to `wa.me/<store number>` without a prefilled order message, and the number is printed on boutique receipts. There is no WhatsApp ordering, no WhatsApp order source, and no WhatsApp API integration.
 
 ## 9. Security baseline
 
@@ -304,4 +312,4 @@ A click or prefilled message does not prove an order was placed. If staff enters
 
 - Exact delivery-fee amounts per wilaya (structure decided in D-019; amounts entered by admin).
 - Hosting provider and production topology.
-- Resolved on 2026-11-15: guest checkout (D-015), variants (D-016), multiple categories (D-017), stock timing (D-018), staff-entered WhatsApp orders (D-020).
+- Resolved on 2026-11-15: guest checkout (D-015), variants (D-016), multiple categories (D-017), stock timing (D-018), staff-entered WhatsApp orders (D-020, superseded by D-034: two channels, website and boutique).

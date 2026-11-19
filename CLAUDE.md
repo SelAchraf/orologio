@@ -10,7 +10,7 @@ Before starting a task, read the relevant files:
 - `docs/PROJECT.md` — product requirements.
 - `docs/ARCHITECTURE.md` — technical boundaries and data/API design.
 - `docs/DESIGN.md` — visual and interaction rules.
-- `docs/DECISIONS.md` — accepted decisions (D-001 … D-033).
+- `docs/DECISIONS.md` — accepted decisions (D-001 … D-034).
 - `docs/TASKS.md` and `docs/PROGRESS.md` — current implementation status.
 - `PRODUCT.md` (repo root) — short product record for design work; must not contradict `docs/`.
 - `IMAGE_PLAN.md` (repo root) — rules and plan for non-product storefront images.
@@ -61,9 +61,9 @@ pnpm --filter server db:seed:delivery     # upsert indicative delivery fees from
 - Admin API is `/api/v1/admin/*`: `/admin/auth` is public, everything else is behind
   `requireAuth` + `requireRole('ADMIN')` (`src/middleware/auth.ts`, session cookie + Origin CSRF check).
 - Feature modules in `src/modules/<name>/`: `<name>.router.ts`, `<name>.service.ts`,
-  `<name>.schemas.ts`, `<name>.test.ts`. Modules: attributes, auth, brands, categories, dashboard,
-  delivery, health, inventory, orders (public + `admin-orders.*`), pages, products (+ `images.*`),
-  settings. Most export a public and an admin router.
+  `<name>.schemas.ts`, `<name>.test.ts`. Modules: attributes, auth, boutique (in-shop sales, D-034),
+  brands, categories, dashboard, delivery, health, inventory, orders (public + `admin-orders.*`),
+  pages, products (+ `images.*`), settings. Most export a public and an admin router.
 - Validation: `validate({ body, query, params })` from `src/middleware/validate.ts`; read parsed
   input with `getInput(res)` (Express 5 `req.query` is read-only).
 - Errors: throw `AppError` (`src/lib/errors.ts`); only its messages reach clients.

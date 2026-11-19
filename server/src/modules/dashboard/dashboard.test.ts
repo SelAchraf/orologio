@@ -1,8 +1,11 @@
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../app.js';
 import { prisma } from '../../lib/prisma.js';
 import { adminSession } from '../../test/admin-session.js';
 import { deleteTestUsers } from '../../test/users.js';
+import { createWebsiteOrder } from '../orders/orders.service.js';
+import { startOfAlgiersDay } from './dashboard.service.js';
 
 const ADMIN = 'dashboard-admin@test.local';
 const PREFIX = 'dash-test';
@@ -41,11 +44,21 @@ afterAll(async () => {
 });
 
 describe('admin dashboard', () => {
-  it('reports counts, delivered revenue, low stock, and recent orders', async () => {
+  it('starts the day at midnight in Algiers (UTC+1)', () => {
+    expect(startOfAlgiersDay(new Date('2026-11-19T23:30:00Z')).toISOString()).toBe(
+      '2026-11-19T23:00:00.000Z',
+    );
+    expect(startOfAlgiersDay(new Date('2026-11-19T10:00:00Z')).toISOString()).toBe(
+      '2026-11-18T23:00:00.000Z',
+    );
+  });
+
+  it('reports counts, delivered revenue per channel, low stock, and recent orders', async () => {
     const before = await admin.get('/api/v1/admin/dashboard');
     expect(before.status).toBe(200);
 
-    const order = await admin.post('/api/v1/admin/orders').send({
+    const { order } = await createWebsiteOrder({
+      clientRequestId: randomUUID(),
       items: [{ variantId, quantity: 2 }],
       customer: {
         fullName: CUSTOMER,
@@ -55,30 +68,48 @@ describe('admin dashboard', () => {
       },
       delivery: { wilayaCode: WILAYA, deliveryType: 'HOME' },
     });
-    const id = order.body.order.id as string;
+    const { id } = await prisma.order.findUniqueOrThrow({
+      where: { orderNumber: order.orderNumber },
+      select: { id: true },
+    });
     for (const status of ['CONFIRMED', 'PROCESSING', 'SHIPPED', 'DELIVERED']) {
       await admin.patch(`/api/v1/admin/orders/${id}/status`).send({ status });
     }
+    const sale = await admin.post('/api/v1/admin/boutique-sales').send({
+      clientRequestId: randomUUID(),
+      lines: [{ variantId, quantity: 1 }],
+      paymentMethod: 'CASH',
+      discount: 500,
+      customerName: CUSTOMER,
+    });
+    expect(sale.status).toBe(201);
 
     const after = await admin.get('/api/v1/admin/dashboard');
     const b = before.body;
     const a = after.body;
     // Other test files run concurrently against the same database, so compare with >= deltas.
     expect(a.ordersByStatus.DELIVERED).toBeGreaterThanOrEqual(b.ordersByStatus.DELIVERED + 1);
-    expect(a.newOrders7d.WHATSAPP).toBeGreaterThanOrEqual(b.newOrders7d.WHATSAPP + 1);
+    expect(a.newOrders7d.WEBSITE).toBeGreaterThanOrEqual(b.newOrders7d.WEBSITE + 1);
+    expect(a.newOrders7d.BOUTIQUE).toBeGreaterThanOrEqual(b.newOrders7d.BOUTIQUE + 1);
+    const delta = (pick: (body: typeof a) => string) => Number(pick(a)) - Number(pick(b));
+    // Website: subtotal 10 000 (fee excluded from revenue), 10 700 collected.
+    expect(delta((d) => d.revenue.allTime.byChannel.WEBSITE.revenue)).toBeGreaterThanOrEqual(10000);
+    expect(delta((d) => d.revenue.allTime.byChannel.WEBSITE.collected)).toBeGreaterThanOrEqual(
+      10700,
+    );
+    // Boutique: 5 000 − 500 discount, cash, counted today.
+    expect(delta((d) => d.revenue.today.byChannel.BOUTIQUE.revenue)).toBeGreaterThanOrEqual(4500);
     expect(
-      Number(a.revenue.allTime.revenue) - Number(b.revenue.allTime.revenue),
-    ).toBeGreaterThanOrEqual(10000);
-    expect(
-      Number(a.revenue.allTime.collected) - Number(b.revenue.allTime.collected),
-    ).toBeGreaterThanOrEqual(10700);
+      delta((d) => d.revenue.today.byChannel.BOUTIQUE.byPayment.CASH.collected),
+    ).toBeGreaterThanOrEqual(4500);
+    expect(delta((d) => d.revenue.allTime.revenue)).toBeGreaterThanOrEqual(14500);
     expect(a.revenue.last30Days.deliveredOrders).toBeGreaterThanOrEqual(
-      b.revenue.last30Days.deliveredOrders + 1,
+      b.revenue.last30Days.deliveredOrders + 2,
     );
     expect(a.lowStock.threshold).toBe(3);
     expect(a.lowStock.variants.map((v: { id: string }) => v.id)).toContain(variantId);
     expect(a.recentOrders.map((o: { orderNumber: string }) => o.orderNumber)).toContain(
-      order.body.order.orderNumber,
+      order.orderNumber,
     );
     expect(a.products.published).toBeGreaterThanOrEqual(1);
   });

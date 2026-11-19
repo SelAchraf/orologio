@@ -21,15 +21,23 @@ export interface HomeData {
 
 export function HomePage() {
   const { featured, newArrivals, brands } = useLoaderData() as HomeData;
-  const { categories } = useRouteLoaderData('layout') as LayoutData;
+  const { categories, settings } = useRouteLoaderData('layout') as LayoutData;
   const { locale } = useLocale();
   const t = useT();
   usePageMeta(t('nav', 'home'), t('meta', 'tagline'));
 
+  // WhatsApp is a contact channel only (D-034): orders go through the website checkout.
+  const whatsapp = settings?.whatsappNumber
+    ? `https://wa.me/${settings.whatsappNumber.replace(/\D/g, '')}`
+    : null;
   const trust = [
-    { title: t('home', 'trustCod'), text: t('home', 'trustCodText') },
-    { title: t('home', 'trustWhatsapp'), text: t('home', 'trustWhatsappText') },
-    { title: t('home', 'trustDelivery'), text: t('home', 'trustDeliveryText') },
+    { title: t('home', 'trustCod'), text: t('home', 'trustCodText'), link: null },
+    {
+      title: t('home', 'trustContact'),
+      text: t('home', 'trustContactText'),
+      link: whatsapp ? { href: whatsapp, label: t('home', 'trustContactLink') } : null,
+    },
+    { title: t('home', 'trustDelivery'), text: t('home', 'trustDeliveryText'), link: null },
   ];
 
   return (
@@ -53,13 +61,25 @@ export function HomePage() {
       <section className="border-b border-line bg-white">
         <Container>
           <dl className="grid divide-y divide-line sm:grid-cols-3 sm:divide-y-0">
-            {trust.map(({ title, text }) => (
+            {trust.map(({ title, text, link }) => (
               <div
                 key={title}
                 className="py-7 sm:border-s sm:border-line sm:px-8 sm:py-12 sm:first:border-s-0 sm:first:ps-0 sm:last:pe-0 lg:px-10"
               >
                 <dt className="font-display text-display-4 text-forest">{title}</dt>
-                <dd className="mt-2.5 max-w-xs text-sm leading-relaxed text-muted">{text}</dd>
+                <dd className="mt-2.5 max-w-xs text-sm leading-relaxed text-muted">
+                  {text}
+                  {link && (
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link-draw mt-2 block w-fit font-medium text-forest"
+                    >
+                      {link.label}
+                    </a>
+                  )}
+                </dd>
               </div>
             ))}
           </dl>

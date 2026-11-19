@@ -11,7 +11,11 @@ import type { DeliveryType } from './order';
 
 export type OrderStatus =
   'PENDING' | 'CONFIRMED' | 'PROCESSING' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
-export type OrderSource = 'WEBSITE' | 'WHATSAPP';
+/** Sales channels (D-034). */
+export type OrderSource = 'WEBSITE' | 'BOUTIQUE';
+export type PaymentMethod = 'COD' | 'CASH' | 'CARD';
+/** Website deliveries, or IN_STORE for a boutique sale. */
+export type OrderDeliveryType = DeliveryType | 'IN_STORE';
 
 export interface AdminUser {
   id: string;
@@ -30,11 +34,13 @@ export interface AdminOrderRow {
   orderNumber: string;
   source: OrderSource;
   status: OrderStatus;
-  customerName: string;
-  customerPhone: string;
-  wilayaCode: number;
-  wilayaName: string;
-  deliveryType: DeliveryType;
+  paymentMethod: PaymentMethod;
+  /** Null only for boutique sales, where the customer is optional and nothing is delivered. */
+  customerName: string | null;
+  customerPhone: string | null;
+  wilayaCode: number | null;
+  wilayaName: string | null;
+  deliveryType: OrderDeliveryType;
   total: string;
   createdAt: string;
   updatedAt: string;
@@ -67,7 +73,7 @@ export interface StatusHistoryEntry {
 export interface StockMovementRow {
   id: string;
   variantId: string;
-  type: 'ORDER_CONFIRMED' | 'ORDER_CANCELLED' | 'MANUAL_ADJUSTMENT';
+  type: 'ORDER_CONFIRMED' | 'ORDER_CANCELLED' | 'MANUAL_ADJUSTMENT' | 'BOUTIQUE_SALE';
   quantity: number;
   createdAt: string;
 }
@@ -77,16 +83,17 @@ export interface AdminOrder {
   orderNumber: string;
   source: OrderSource;
   status: OrderStatus;
-  paymentMethod: 'COD';
-  customerName: string;
-  customerPhone: string;
-  wilayaCode: number;
-  wilayaName: string;
-  commune: string;
-  address: string;
+  paymentMethod: PaymentMethod;
+  customerName: string | null;
+  customerPhone: string | null;
+  wilayaCode: number | null;
+  wilayaName: string | null;
+  commune: string | null;
+  address: string | null;
   customerNote: string | null;
-  deliveryType: DeliveryType;
+  deliveryType: OrderDeliveryType;
   subtotal: string;
+  discount: string;
   deliveryFee: string;
   total: string;
   internalNote: string | null;
@@ -113,17 +120,25 @@ export interface OrderListQuery {
   to?: string;
 }
 
+/** DELIVERED orders only; revenue = subtotal − discount (fees excluded), collected = total. */
 export interface RevenueFigures {
   deliveredOrders: number;
   revenue: string;
   collected: string;
 }
 
+export interface RevenueBreakdown extends RevenueFigures {
+  byChannel: {
+    WEBSITE: RevenueFigures;
+    BOUTIQUE: RevenueFigures & { byPayment: Record<'CASH' | 'CARD', RevenueFigures> };
+  };
+}
+
 export interface DashboardSummary {
   generatedAt: string;
   ordersByStatus: Record<OrderStatus, number>;
   newOrders7d: Record<OrderSource, number>;
-  revenue: { last30Days: RevenueFigures; allTime: RevenueFigures };
+  revenue: { today: RevenueBreakdown; last30Days: RevenueBreakdown; allTime: RevenueBreakdown };
   products: { published: number; unpublished: number };
   lowStock: {
     threshold: number;
@@ -142,6 +157,7 @@ export interface DashboardSummary {
     | 'orderNumber'
     | 'source'
     | 'status'
+    | 'paymentMethod'
     | 'customerName'
     | 'wilayaName'
     | 'total'
@@ -346,4 +362,50 @@ export interface InventoryQuery {
   search?: string;
   lowStock?: 'true';
   productId?: string;
+}
+
+/** Variant row from the boutique lookup (GET /admin/boutique-sales/variants). */
+export interface BoutiqueVariant {
+  id: string;
+  sku: string;
+  nameAr: string;
+  nameFr: string;
+  price: string;
+  stockQuantity: number;
+  product: {
+    id: string;
+    nameAr: string;
+    nameFr: string;
+    brand: string | null;
+    imageUrl: string | null;
+  };
+}
+
+export interface BoutiqueSaleInput {
+  clientRequestId: string;
+  lines: { variantId: string; quantity: number }[];
+  paymentMethod: 'CASH' | 'CARD';
+  discount?: string;
+  customerName?: string;
+  customerPhone?: string;
+  internalNote?: string;
+}
+
+/** A recorded boutique sale, as returned by POST /admin/boutique-sales. */
+export interface BoutiqueSale {
+  id: string;
+  orderNumber: string;
+  source: 'BOUTIQUE';
+  status: OrderStatus;
+  paymentMethod: 'CASH' | 'CARD';
+  customerName: string | null;
+  customerPhone: string | null;
+  subtotal: string;
+  discount: string;
+  total: string;
+  internalNote: string | null;
+  createdAt: string;
+  deliveredAt: string | null;
+  createdBy: UserRef | null;
+  items: Omit<AdminOrderItem, 'id' | 'productId' | 'variantId'>[];
 }

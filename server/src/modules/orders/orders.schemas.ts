@@ -13,7 +13,7 @@ const lineItem = z
   })
   .strict();
 
-const itemsSchema = z
+export const itemsSchema = z
   .array(lineItem)
   .min(1, 'The cart is empty')
   .max(MAX_LINES)
@@ -22,7 +22,7 @@ const itemsSchema = z
     'Duplicate items; merge quantities first',
   );
 
-const phoneSchema = z
+export const phoneSchema = z
   .string()
   .trim()
   .min(1)
