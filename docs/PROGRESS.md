@@ -48,7 +48,7 @@
    0b. OROLOGIO logo file (SVG/PNG) — a text wordmark is used until supplied.
    0c. Review of homepage copy and all FR/AR interface strings.
 1. Real category list and product data (names, brands, variants, prices, images).
-2. Delivery fee amounts per wilaya for home and stop-desk delivery.
+2. Delivery fee amounts per wilaya for home and stop-desk delivery. Indicative amounts are loaded (2026-11-19, `db:seed:delivery`); the owner confirms or edits them against the real carrier contract.
 3. Official WhatsApp number and public contact details.
 4. Approved shipping, returns, privacy, and terms texts in Arabic and French.
 5. Hosting provider.
@@ -367,3 +367,22 @@ Phase 7: responsive/RTL/accessibility QA on real devices, security review, SEO, 
 - `AdminFormActions` takes `dirty`; when it is false the Save button is disabled and, if the page gives no hint of its own, the bar says "Aucune modification à enregistrer." / "لا توجد تعديلات لحفظها." (new `admin.noChanges`).
 - Applied in edit mode only (create pages keep Save enabled): product (fields on the bar form; variants and images keep their own buttons), category, brand, attribute (value rows compared in order, so reordering counts), Boutique settings (the baseline resets after a successful save), Pages and each delivery-fee row with a saved rate.
 - Verified in headless Chrome as a temporary admin (deleted afterwards): Save disabled on load, enabled after typing, ticking a category, changing the brand, editing or reordering an attribute value, and disabled again after undoing; a new category keeps Save enabled; Boutique is disabled again after saving. Not exercised: the Pages editor on an existing page (none exist locally).
+
+### 2026-11-19 — Delivery fees as a products-style table
+
+- `pages/admin/AdminDeliveryPage.tsx` rewritten: the table now lists only configured wilayas, styled like the products table (formatted fees, `—` for no stop desk, status dot Active/Inactive, Edit / Delete actions). The 58-row grid of inputs is gone.
+- "Ajouter une wilaya" / "إضافة ولاية" opens a panel to pick one of the unconfigured wilayas with its fees and active flag (`PUT /admin/delivery-rates/:code`); the button is disabled once all 58 are configured. Delete asks for confirmation (`DELETE`), so the wilaya returns to the add list.
+- Edit is inline, one row at a time; Save stays disabled until a value differs from the saved rate (amounts compared numerically, so `600` = `600.00`), and Cancel restores the read-only row.
+- New FR/AR strings in `adminDelivery`. No server change.
+
+### 2026-11-19 — Indicative delivery fees for all 58 wilayas
+
+- `server/prisma/seeds/delivery-rates.json` + `prisma/seed-delivery-rates.ts` (`pnpm --filter server db:seed:delivery`): idempotent upsert through `delivery.service.upsert`, validated with the admin schema; each row's `nameFr` must match the reference name for its code.
+- Source: the public indicative table at dropdz.space/livraison-algerie (2026; carrier and origin wilaya not stated; Oran is the cheapest destination, so likely not shipped from Alger). Its codes 49–58 do not follow the official numbering, so rows were matched by name. In Salah has no stop desk (`null`). Home 450–1 700 DA, stop desk 250–1 100 DA.
+- Run on the local database: 57 created, 1 updated (an existing rate was overwritten); read back 58 rates, all active. Real carrier prices (e.g. Yalidine contract from Alger) still to be confirmed by the owner.
+
+### 2026-11-19 — 69 wilayas (D-033)
+
+- `server/src/lib/wilayas.ts` gains codes 59–69 (FR/AR names); admin/public delivery endpoints and order validation follow the list length. Checkout schema accepts 1–69; delivery test expects `WILAYA_COUNT`.
+- Seed: the 11 new wilayas copy the indicative fee of the wilaya they were split from; re-run on the local database.
+- Note: `delivery.test.ts` uses wilayas 57 and 58 as fixtures and deletes their rates before and after it runs; re-run `db:seed:delivery` after the server tests.

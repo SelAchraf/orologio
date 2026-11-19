@@ -8,7 +8,7 @@ export const checkoutSchema = z.object({
     .string()
     .trim()
     .refine((v) => normalizeAlgerianPhone(v) !== null, 'phoneInvalid'),
-  wilayaCode: z.coerce.number().int().min(1, 'wilayaRequired').max(58, 'wilayaRequired'),
+  wilayaCode: z.coerce.number().int().min(1, 'wilayaRequired').max(69, 'wilayaRequired'),
   deliveryType: z.enum(['HOME', 'STOP_DESK']),
   commune: z.string().trim().min(2, 'communeRequired').max(120, 'communeRequired'),
   address: z.string().trim().min(5, 'addressRequired').max(500, 'addressRequired'),

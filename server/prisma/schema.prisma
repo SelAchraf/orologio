@@ -308,7 +308,7 @@ model StockMovement {
 
 model DeliveryRate {
   id          String   @id @default(cuid())
-  wilayaCode  Int      @unique /// 1..58
+  wilayaCode  Int      @unique /// 1..69
   nameAr      String
   nameFr      String
   homeFee     Decimal  @db.Decimal(12, 2)

@@ -10,7 +10,7 @@ Before starting a task, read the relevant files:
 - `docs/PROJECT.md` — product requirements.
 - `docs/ARCHITECTURE.md` — technical boundaries and data/API design.
 - `docs/DESIGN.md` — visual and interaction rules.
-- `docs/DECISIONS.md` — accepted decisions (D-001 … D-032).
+- `docs/DECISIONS.md` — accepted decisions (D-001 … D-033).
 - `docs/TASKS.md` and `docs/PROGRESS.md` — current implementation status.
 - `PRODUCT.md` (repo root) — short product record for design work; must not contradict `docs/`.
 - `IMAGE_PLAN.md` (repo root) — rules and plan for non-product storefront images.
@@ -45,6 +45,7 @@ pnpm --filter server db:generate          # prisma generate (client output: serv
 pnpm --filter server db:migrate           # prisma migrate dev
 pnpm --filter server db:seed              # first admin from ADMIN_EMAIL / ADMIN_PASSWORD / ADMIN_NAME
 pnpm --filter server db:seed:categories   # upsert categories from prisma/seeds/categories.json
+pnpm --filter server db:seed:delivery     # upsert indicative delivery fees from prisma/seeds/delivery-rates.json
 ```
 
 - Server tests hit a real PostgreSQL database (`DATABASE_URL`); without one, DB-backed tests fail.

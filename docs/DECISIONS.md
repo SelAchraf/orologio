@@ -266,3 +266,10 @@ Record accepted decisions here. Add new decisions with date, context, decision, 
   - Reduced motion (app `MotionConfig`): items show at once, with no fade or transform.
 - Robustness: the markup renders visible; the hidden start state is written in a layout effect (before paint), so without JavaScript or IntersectionObserver the items simply show. Each product id plays once per mounted grid: when filters, sort, pagination or the locale change, only newly mounted products animate. RTL needs nothing (rotateX is symmetric).
 - Known effect: while a card is near its start state it is enlarged by the 400 px push towards the viewer, so the first column briefly passes over the shop's filter column. No horizontal overflow was measured at 1440 or 390 px, so no overflow clipping was added.
+
+## D-033 — 69 wilayas
+
+- Date: 2026-11-19
+- Status: Accepted
+- Decision: The wilaya reference list follows the 2026 administrative division: 69 wilayas. Codes 1–58 are unchanged; 59 Aflou, 60 Barika, 61 El Kantara, 62 Bir El Ater, 63 El Aricha, 64 Ksar Chellala, 65 Aïn Ouessara, 66 Messaad, 67 Ksar El Boukhari, 68 Bou Saâda, 69 El Abiodh Sidi Cheikh. Amends the "58 wilayas" of D-019.
+- Consequences: Server validation follows `WILAYAS.length`; the checkout schema accepts 1–69. Carriers still ship the new wilayas under their former wilaya code, so each new wilaya's indicative fee is copied from the wilaya it was split from (Aflou ← Laghouat, Barika ← Batna, El Kantara ← Biskra, Bir El Ater ← Tébessa, El Aricha ← Tlemcen, Ksar Chellala ← Tiaret, Aïn Ouessara and Messaad ← Djelfa, Ksar El Boukhari ← Médéa, Bou Saâda ← M'Sila, El Abiodh Sidi Cheikh ← El Bayadh). Existing orders keep the code they were placed with.

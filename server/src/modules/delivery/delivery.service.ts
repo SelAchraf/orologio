@@ -34,7 +34,7 @@ export async function listPublic() {
   });
 }
 
-/** All 58 wilayas with their configured rate (or null), so the admin sees what is still missing. */
+/** All 69 wilayas with their configured rate (or null), so the admin sees what is still missing. */
 export async function listAdmin() {
   const rates = await prisma.deliveryRate.findMany({ select: rateSelect });
   const byCode = new Map(rates.map((r) => [r.wilayaCode, r]));

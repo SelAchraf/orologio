@@ -1,4 +1,4 @@
-/** The 58 wilayas of Algeria (official codes). Names are reference data used by delivery rates. */
+/** The 69 wilayas of Algeria (official codes; 59–69 created in 2026, D-033). Names are reference data used by delivery rates. */
 export interface Wilaya {
   code: number;
   nameFr: string;
@@ -64,6 +64,17 @@ export const WILAYAS: readonly Wilaya[] = [
   { code: 56, nameFr: 'Djanet', nameAr: 'جانت' },
   { code: 57, nameFr: "El M'Ghair", nameAr: 'المغير' },
   { code: 58, nameFr: 'El Meniaa', nameAr: 'المنيعة' },
+  { code: 59, nameFr: 'Aflou', nameAr: 'أفلو' },
+  { code: 60, nameFr: 'Barika', nameAr: 'بريكة' },
+  { code: 61, nameFr: 'El Kantara', nameAr: 'القنطرة' },
+  { code: 62, nameFr: 'Bir El Ater', nameAr: 'بئر العاتر' },
+  { code: 63, nameFr: 'El Aricha', nameAr: 'العريشة' },
+  { code: 64, nameFr: 'Ksar Chellala', nameAr: 'قصر الشلالة' },
+  { code: 65, nameFr: 'Aïn Ouessara', nameAr: 'عين وسارة' },
+  { code: 66, nameFr: 'Messaad', nameAr: 'مسعد' },
+  { code: 67, nameFr: 'Ksar El Boukhari', nameAr: 'قصر البخاري' },
+  { code: 68, nameFr: 'Bou Saâda', nameAr: 'بوسعادة' },
+  { code: 69, nameFr: 'El Abiodh Sidi Cheikh', nameAr: 'الأبيض سيدي الشيخ' },
 ];
 
 export const WILAYA_COUNT = WILAYAS.length;

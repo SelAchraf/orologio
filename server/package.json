@@ -17,6 +17,7 @@
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
     "db:seed:categories": "tsx prisma/seed-categories.ts",
+    "db:seed:delivery": "tsx prisma/seed-delivery-rates.ts",
     "docs:catalog": "tsx scripts/docs-catalog.ts"
   },
   "dependencies": {

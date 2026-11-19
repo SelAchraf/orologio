@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../../app.js';
 import { prisma } from '../../lib/prisma.js';
+import { WILAYA_COUNT } from '../../lib/wilayas.js';
 import { adminSession } from '../../test/admin-session.js';
 import { deleteTestUsers } from '../../test/users.js';
 
@@ -26,7 +27,7 @@ describe('delivery rates', () => {
     expect(res.status).toBe(401);
   });
 
-  it('upserts rates by wilaya code with reference names, and lists all 58 wilayas for admins', async () => {
+  it('upserts rates by wilaya code with reference names, and lists all 69 wilayas for admins', async () => {
     const created = await admin
       .put('/api/v1/admin/delivery-rates/57')
       .send({ homeFee: 800, stopDeskFee: 500 });
@@ -44,7 +45,9 @@ describe('delivery rates', () => {
       .send({ homeFee: '900.50', stopDeskFee: null });
     expect(updated.body.rate).toMatchObject({ homeFee: '900.5', stopDeskFee: null });
 
-    const bad = await admin.put('/api/v1/admin/delivery-rates/59').send({ homeFee: 1 });
+    const bad = await admin
+      .put(`/api/v1/admin/delivery-rates/${WILAYA_COUNT + 1}`)
+      .send({ homeFee: 1 });
     expect(bad.status).toBe(400);
     const renamed = await admin
       .put('/api/v1/admin/delivery-rates/57')
@@ -52,7 +55,7 @@ describe('delivery rates', () => {
     expect(renamed.status).toBe(400);
 
     const list = await admin.get('/api/v1/admin/delivery-rates');
-    expect(list.body.wilayas).toHaveLength(58);
+    expect(list.body.wilayas).toHaveLength(WILAYA_COUNT);
     const w57 = list.body.wilayas.find((w: { code: number }) => w.code === 57);
     expect(w57.rate.homeFee).toBe('900.5');
   });

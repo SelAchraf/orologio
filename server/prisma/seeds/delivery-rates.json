@@ -1,0 +1,485 @@
+[
+  {
+    "wilayaCode": 1,
+    "nameFr": "Adrar",
+    "homeFee": "1100",
+    "stopDeskFee": "600",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 2,
+    "nameFr": "Chlef",
+    "homeFee": "690",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 3,
+    "nameFr": "Laghouat",
+    "homeFee": "900",
+    "stopDeskFee": "500",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 4,
+    "nameFr": "Oum El Bouaghi",
+    "homeFee": "850",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 5,
+    "nameFr": "Batna",
+    "homeFee": "850",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 6,
+    "nameFr": "Béjaïa",
+    "homeFee": "790",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 7,
+    "nameFr": "Biskra",
+    "homeFee": "950",
+    "stopDeskFee": "500",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 8,
+    "nameFr": "Béchar",
+    "homeFee": "1000",
+    "stopDeskFee": "600",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 9,
+    "nameFr": "Blida",
+    "homeFee": "600",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 10,
+    "nameFr": "Bouira",
+    "homeFee": "690",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 11,
+    "nameFr": "Tamanrasset",
+    "homeFee": "1100",
+    "stopDeskFee": "600",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 12,
+    "nameFr": "Tébessa",
+    "homeFee": "850",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 13,
+    "nameFr": "Tlemcen",
+    "homeFee": "600",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 14,
+    "nameFr": "Tiaret",
+    "homeFee": "700",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 15,
+    "nameFr": "Tizi Ouzou",
+    "homeFee": "690",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 16,
+    "nameFr": "Alger",
+    "homeFee": "500",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 17,
+    "nameFr": "Djelfa",
+    "homeFee": "900",
+    "stopDeskFee": "500",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 18,
+    "nameFr": "Jijel",
+    "homeFee": "790",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 19,
+    "nameFr": "Sétif",
+    "homeFee": "750",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 20,
+    "nameFr": "Saïda",
+    "homeFee": "790",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 21,
+    "nameFr": "Skikda",
+    "homeFee": "690",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 22,
+    "nameFr": "Sidi Bel Abbès",
+    "homeFee": "600",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 23,
+    "nameFr": "Annaba",
+    "homeFee": "800",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 24,
+    "nameFr": "Guelma",
+    "homeFee": "850",
+    "stopDeskFee": "450",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 25,
+    "nameFr": "Constantine",
+    "homeFee": "800",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 26,
+    "nameFr": "Médéa",
+    "homeFee": "690",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 27,
+    "nameFr": "Mostaganem",
+    "homeFee": "600",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 28,
+    "nameFr": "M'Sila",
+    "homeFee": "800",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 29,
+    "nameFr": "Mascara",
+    "homeFee": "650",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 30,
+    "nameFr": "Ouargla",
+    "homeFee": "900",
+    "stopDeskFee": "500",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 31,
+    "nameFr": "Oran",
+    "homeFee": "450",
+    "stopDeskFee": "250",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 32,
+    "nameFr": "El Bayadh",
+    "homeFee": "900",
+    "stopDeskFee": "500",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 33,
+    "nameFr": "Illizi",
+    "homeFee": "1300",
+    "stopDeskFee": "600",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 34,
+    "nameFr": "Bordj Bou Arréridj",
+    "homeFee": "790",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 35,
+    "nameFr": "Boumerdès",
+    "homeFee": "690",
+    "stopDeskFee": "350",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 36,
+    "nameFr": "El Tarf",
+    "homeFee": "850",
+    "stopDeskFee": "500",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 37,
+    "nameFr": "Tindouf",
+    "homeFee": "1300",
+    "stopDeskFee": "600",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 38,
+    "nameFr": "Tissemsilt",
+    "homeFee": "750",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 39,
+    "nameFr": "El Oued",
+    "homeFee": "950",
+    "stopDeskFee": "550",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 40,
+    "nameFr": "Khenchela",
+    "homeFee": "800",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 41,
+    "nameFr": "Souk Ahras",
+    "homeFee": "800",
+    "stopDeskFee": "500",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 42,
+    "nameFr": "Tipaza",
+    "homeFee": "690",
+    "stopDeskFee": "350",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 43,
+    "nameFr": "Mila",
+    "homeFee": "690",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 44,
+    "nameFr": "Aïn Defla",
+    "homeFee": "690",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 45,
+    "nameFr": "Naâma",
+    "homeFee": "900",
+    "stopDeskFee": "500",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 46,
+    "nameFr": "Aïn Témouchent",
+    "homeFee": "600",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 47,
+    "nameFr": "Ghardaïa",
+    "homeFee": "990",
+    "stopDeskFee": "500",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 48,
+    "nameFr": "Relizane",
+    "homeFee": "690",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 49,
+    "nameFr": "Timimoun",
+    "homeFee": "1700",
+    "stopDeskFee": "1100",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 50,
+    "nameFr": "Bordj Badji Mokhtar",
+    "homeFee": "1100",
+    "stopDeskFee": "600",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 51,
+    "nameFr": "Ouled Djellal",
+    "homeFee": "900",
+    "stopDeskFee": "600",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 52,
+    "nameFr": "Béni Abbès",
+    "homeFee": "1100",
+    "stopDeskFee": "600",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 53,
+    "nameFr": "In Salah",
+    "homeFee": "900",
+    "stopDeskFee": null,
+    "isActive": true
+  },
+  {
+    "wilayaCode": 54,
+    "nameFr": "In Guezzam",
+    "homeFee": "990",
+    "stopDeskFee": "500",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 55,
+    "nameFr": "Touggourt",
+    "homeFee": "990",
+    "stopDeskFee": "500",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 56,
+    "nameFr": "Djanet",
+    "homeFee": "1700",
+    "stopDeskFee": "1100",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 57,
+    "nameFr": "El M'Ghair",
+    "homeFee": "1000",
+    "stopDeskFee": "750",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 58,
+    "nameFr": "El Meniaa",
+    "homeFee": "1700",
+    "stopDeskFee": "1100",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 59,
+    "nameFr": "Aflou",
+    "homeFee": "900",
+    "stopDeskFee": "500",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 60,
+    "nameFr": "Barika",
+    "homeFee": "850",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 61,
+    "nameFr": "El Kantara",
+    "homeFee": "950",
+    "stopDeskFee": "500",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 62,
+    "nameFr": "Bir El Ater",
+    "homeFee": "850",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 63,
+    "nameFr": "El Aricha",
+    "homeFee": "600",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 64,
+    "nameFr": "Ksar Chellala",
+    "homeFee": "700",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 65,
+    "nameFr": "Aïn Ouessara",
+    "homeFee": "900",
+    "stopDeskFee": "500",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 66,
+    "nameFr": "Messaad",
+    "homeFee": "900",
+    "stopDeskFee": "500",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 67,
+    "nameFr": "Ksar El Boukhari",
+    "homeFee": "690",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 68,
+    "nameFr": "Bou Saâda",
+    "homeFee": "800",
+    "stopDeskFee": "400",
+    "isActive": true
+  },
+  {
+    "wilayaCode": 69,
+    "nameFr": "El Abiodh Sidi Cheikh",
+    "homeFee": "900",
+    "stopDeskFee": "500",
+    "isActive": true
+  }
+]
