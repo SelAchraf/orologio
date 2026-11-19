@@ -36,7 +36,7 @@ export const ar: Dictionary = {
     nextCollection: 'المجموعة التالية',
     brands: 'علاماتنا',
     viewAll: 'عرض الكل',
-    storyTitle: 'دار OROLOGIO',
+    storyTitle: 'بوتيك OROLOGIO',
     storyText: 'تجمع OROLOGIO ساعات مختارة بعناية، نعرضها ببساطة ونصفها بدقة لتختار بثقة واطمئنان.',
     trustCod: 'الدفع عند الاستلام',
     trustCodText: 'تدفع نقداً عند استلام طلبك.',

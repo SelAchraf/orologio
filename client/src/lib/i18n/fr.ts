@@ -36,7 +36,7 @@ export const fr = {
     nextCollection: 'Collection suivante',
     brands: 'Nos marques',
     viewAll: 'Voir tout',
-    storyTitle: 'La maison OROLOGIO',
+    storyTitle: 'La boutique OROLOGIO',
     storyText:
       'OROLOGIO réunit des montres sélectionnées avec exigence, présentées avec sobriété. Chaque pièce est décrite avec précision pour que votre choix soit serein.',
     trustCod: 'Paiement à la livraison',

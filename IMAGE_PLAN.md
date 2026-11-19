@@ -41,7 +41,7 @@ or 3D-render look, cluttered props.
 | #   | File                      | Where                                                           | Ratio  | Target size (px) |
 | --- | ------------------------- | --------------------------------------------------------------- | ------ | ---------------- |
 | 1   | `hero-home.jpg`           | Home hero, full-bleed background of the section (D-030)         | ≈4:5   | 1856 × 2304      |
-| 2   | `story-atelier.jpg`       | Home, "La maison OROLOGIO", full-bleed background (D-031)       | 3:2    | 2496 × 1664      |
+| 2   | `story-atelier.jpg`       | Home, "La boutique OROLOGIO", full-bleed background (D-031)       | 3:2    | 2496 × 1664      |
 | 3   | `divider-strap.jpg`       | Home, band between "Sélection" and "Collections"                | 21:9   | 2520 × 1080      |
 | 4   | ~~`shop-banner.jpg`~~     | Removed 2026-11-17 — the all-watches view has no banner         | —      | —                |
 | 5   | `collection-fallback.jpg` | Collection tiles and category header with no image of their own | 3:2    | 1500 × 1000      |
@@ -74,7 +74,7 @@ but texture. Focus on the strap buckle.
 
 ### 2. Home story — `story-atelier.jpg`
 
-- **Purpose:** the background of the whole "La maison OROLOGIO" section since 2026-11-18 (D-031), under the same forest overlay as the hero, with the title and text centred on it; supports "chaque pièce est décrite avec précision" by showing care and inspection.
+- **Purpose:** the background of the whole "La boutique OROLOGIO" section since 2026-11-18 (D-031), under the same forest overlay as the hero, with the title and text centred on it; supports "chaque pièce est décrite avec précision" by showing care and inspection.
 - **Ratio and size:** 3:2 landscape, the supplied 2496 × 1664. Variants 640, 1200, 1800 and 2496 px wide (`sizes="100vw"`, lazy). Cropped by the page with `object-fit: cover` at `object-position: 35% 60%`, which keeps the loupe in frame on phones and the loupe and cloth from 768 px.
 - **Alt text:** FR "Une loupe d'horloger et un chiffon en lin sur une table de travail." / AR "عدسة ساعاتي وقطعة قماش كتّاني على طاولة العمل."
 - **Prompt:**

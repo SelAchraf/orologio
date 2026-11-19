@@ -4,7 +4,6 @@ import { useLocale, useT } from '@/lib/i18n';
 import { paths } from '@/lib/paths';
 import type { Brand } from '@/types/catalog';
 import { Container } from '@/components/ui/Container';
-import { SectionHeading } from '@/components/ui/States';
 
 /**
  * A set must be at least this wide so a row never shows an empty end, even on very wide screens.
@@ -91,11 +90,10 @@ export function BrandMarquee({ brands }: { brands: LogoBrand[] }) {
   const second = brands.length > 1 ? brands.filter((_, i) => i % 2 === 1) : first;
 
   return (
-    <section className="marquee overflow-hidden bg-white py-section" aria-labelledby="home-brands">
-      <Container>
-        <SectionHeading id="home-brands" title={t('home', 'brands')} />
-      </Container>
-
+    <section
+      className="marquee overflow-hidden bg-white py-12 lg:py-16"
+      aria-label={t('home', 'brands')}
+    >
       {/* The loop always runs left-to-right in layout terms, so the Arabic page scrolls the same way. */}
       <div className="marquee-rows" dir="ltr">
         <Row brands={first} reverse={false} announced />
