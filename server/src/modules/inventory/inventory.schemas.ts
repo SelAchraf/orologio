@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { StockMovementType } from '../../generated/prisma/client.js';
 import { paginationQuery } from '../../lib/pagination.js';
 
 export const listInventorySchema = {
@@ -32,6 +33,11 @@ export const listMovementsSchema = {
   query: paginationQuery.extend({
     variantId: z.string().min(1).optional(),
     orderId: z.string().min(1).optional(),
+    /** Case-insensitive match on SKU, variant and product names (FR/AR) and the note. */
+    search: z.string().trim().min(1).max(100).optional(),
+    type: z.enum(StockMovementType).optional(),
+    /** Movements of one product's variants (link from the product editor). */
+    productId: z.string().min(1).optional(),
   }),
 };
 

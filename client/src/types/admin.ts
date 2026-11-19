@@ -304,7 +304,15 @@ export interface StockRow {
   stockQuantity: number;
   isActive: boolean;
   updatedAt: string;
-  product: { id: string; slug: string; nameAr: string; nameFr: string; isPublished: boolean };
+  product: {
+    id: string;
+    slug: string;
+    nameAr: string;
+    nameFr: string;
+    isPublished: boolean;
+    /** The product's first image, for the thumbnail. */
+    image: { url: string } | null;
+  };
 }
 
 export interface StockMovement {
@@ -320,8 +328,17 @@ export interface StockMovement {
     sku: string;
     nameFr: string;
     nameAr: string;
-    product: { id: string; nameFr: string; nameAr: string };
+    /** The variant's current stock, not the stock at the time of the movement. */
+    stockQuantity: number;
+    product: { id: string; nameFr: string; nameAr: string; image: { url: string } | null };
   };
+}
+
+export interface StockMovementsQuery {
+  page?: number;
+  search?: string;
+  type?: StockMovement['type'];
+  productId?: string;
 }
 
 export interface InventoryQuery {

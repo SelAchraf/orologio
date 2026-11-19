@@ -1,170 +1,97 @@
-import type { FormEvent } from 'react';
-import { Form, Link, useLoaderData, useRevalidator, useSearchParams } from 'react-router';
+import { useEffect, useRef } from 'react';
+import { Form, Link, useLoaderData, useSearchParams } from 'react-router';
 import { pick, useLocale, useT } from '@/lib/i18n';
 import { formatDateTime } from '@/lib/dates';
 import { adminPaths } from '@/lib/paths';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { adjustStock } from '@/services/admin';
 import type { PageMeta } from '@/types/catalog';
-import type { StockMovement, StockRow } from '@/types/admin';
+import type { StockMovement } from '@/types/admin';
 import { Button } from '@/components/ui/Button';
-import { Checkbox, Input, Label } from '@/components/ui/Field';
+import { Input, Label, Select } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 import { Pagination } from '@/features/catalog/Pagination';
-import { useAction } from '@/features/admin/useAction';
-import { text } from '@/features/admin/catalog/form';
+import { AdjustPanel } from '@/features/admin/inventory/AdjustPanel';
+import { LOW_STOCK, MOVEMENT_DOT, MOVEMENT_TYPES } from '@/features/admin/inventory/movements';
 
 export interface AdminInventoryData {
-  variants: StockRow[];
-  meta: PageMeta;
   movements: StockMovement[];
+  meta: PageMeta;
 }
 
-/** Same threshold as the dashboard's low-stock list and the API default. */
-const LOW_STOCK = 3;
-
-function StockLine({ row, onChanged }: { row: StockRow; onChanged: () => void }) {
-  const { locale } = useLocale();
-  const t = useT();
-  const { msg, setMsg, busy, run } = useAction();
-
-  async function adjust(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const formEl = e.currentTarget;
-    const form = new FormData(formEl);
-    const quantity = Number(text(form, 'quantity'));
-    if (!Number.isInteger(quantity) || quantity === 0) {
-      setMsg({ kind: 'error', text: t('adminCatalog', 'invalidQuantity') });
-      return;
-    }
-    const note = text(form, 'note');
-    const ok = await run(
-      () => adjustStock({ variantId: row.id, quantity, ...(note ? { note } : {}) }),
-      {
-        success: t('adminCatalog', 'adjusted'),
-        error: t('admin', 'saveError'),
-        conflict: t('adminCatalog', 'negativeStock'),
-      },
-    );
-    if (ok) {
-      formEl.reset();
-      onChanged();
-    }
-  }
-
-  const low = row.stockQuantity <= LOW_STOCK;
-  const formId = `adjust-${row.id}`;
-  return (
-    <>
-      <tr className="hover:bg-ivory">
-        <td className="px-4 py-3">
-          <span className="font-medium">{pick(row.product, 'name', locale)}</span>
-          <span className="block text-xs text-muted">
-            {pick(row, 'name', locale)} · <span dir="ltr">{row.sku}</span>
-          </span>
-          {(!row.product.isPublished || !row.isActive) && (
-            <span className="block text-xs text-muted">
-              {[
-                !row.product.isPublished && t('adminCatalog', 'draft'),
-                !row.isActive && t('adminCatalog', 'inactive'),
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </span>
-          )}
-        </td>
-        <td className="px-4 py-3 text-end whitespace-nowrap">
-          <span className="font-medium tabular-nums">{row.stockQuantity}</span>
-          {low && (
-            <span className="block text-xs text-warning">{t('adminCatalog', 'lowStock')}</span>
-          )}
-        </td>
-        <td className="px-4 py-3">
-          <label htmlFor={`qty-${row.id}`} className="sr-only">
-            {t('adminCatalog', 'quantity')}
-          </label>
-          <Input
-            id={`qty-${row.id}`}
-            form={formId}
-            name="quantity"
-            type="number"
-            step={1}
-            min={-row.stockQuantity}
-            max={1000000}
-            dir="ltr"
-            placeholder="+/−"
-            required
-            className="w-28"
-          />
-        </td>
-        <td className="px-4 py-3">
-          <label htmlFor={`note-${row.id}`} className="sr-only">
-            {t('adminCatalog', 'note')}
-          </label>
-          <Input
-            id={`note-${row.id}`}
-            form={formId}
-            name="note"
-            maxLength={500}
-            placeholder={t('adminCatalog', 'note')}
-            className="min-w-48"
-          />
-        </td>
-        <td className="px-4 py-3">
-          <form id={formId} onSubmit={adjust} className="flex justify-end">
-            <Button type="submit" variant="secondary" loading={busy} className="px-4 py-2">
-              {t('adminCatalog', 'adjust')}
-            </Button>
-          </form>
-        </td>
-      </tr>
-      {msg && (
-        <tr>
-          <td colSpan={5} className="px-4 pb-3">
-            <Notice kind={msg.kind}>{msg.text}</Notice>
-          </td>
-        </tr>
-      )}
-    </>
-  );
-}
-
+/** Stock movements ledger (orders and manual adjustments), with a panel to adjust stock. */
 export function AdminInventoryPage() {
-  const { variants, meta, movements } = useLoaderData() as AdminInventoryData;
-  const revalidator = useRevalidator();
-  const [params] = useSearchParams();
+  const { movements, meta } = useLoaderData() as AdminInventoryData;
+  const [params, setParams] = useSearchParams();
   const { locale } = useLocale();
   const t = useT();
   usePageMeta(t('adminCatalog', 'inventoryTitle'));
   const productId = params.get('productId');
+  const panelOpen = params.get('adjust') === '1';
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const closing = useRef(false);
+
+  function togglePanel() {
+    const next = new URLSearchParams(params);
+    if (panelOpen) {
+      next.delete('adjust');
+      closing.current = true;
+    } else {
+      next.set('adjust', '1');
+    }
+    setParams(next, { replace: true, preventScrollReset: true });
+  }
+
+  // Closing returns focus to the toggle; opening focuses the SKU field (inside the panel).
+  useEffect(() => {
+    if (!panelOpen && closing.current) {
+      closing.current = false;
+      toggleRef.current?.focus();
+    }
+  }, [panelOpen]);
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-display-3 text-forest">
-        {t('adminCatalog', 'inventoryTitle')}
-      </h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="font-display text-display-3 text-forest">
+          {t('adminCatalog', 'inventoryTitle')}
+        </h1>
+        <Button
+          ref={toggleRef}
+          type="button"
+          onClick={togglePanel}
+          aria-expanded={panelOpen}
+          aria-controls="adjust-panel"
+        >
+          {panelOpen ? t('adminCatalog', 'close') : t('adminCatalog', 'adjustStock')}
+        </Button>
+      </div>
       <p className="max-w-3xl text-sm text-muted">{t('adminCatalog', 'inventoryHint')}</p>
+
+      {panelOpen && <AdjustPanel id="adjust-panel" />}
 
       <Form method="get" className="grid gap-3 border border-line bg-white p-4 sm:grid-cols-4">
         {productId && <input type="hidden" name="productId" value={productId} />}
+        {panelOpen && <input type="hidden" name="adjust" value="1" />}
         <div className="sm:col-span-2">
           <Label htmlFor="search">{t('adminCatalog', 'search')}</Label>
           <Input
             id="search"
             name="search"
             defaultValue={params.get('search') ?? ''}
-            placeholder={t('adminCatalog', 'searchPlaceholder')}
+            placeholder={t('adminCatalog', 'movementsSearchPlaceholder')}
             maxLength={100}
           />
         </div>
-        <div className="self-end pb-2">
-          <Checkbox
-            id="lowStock"
-            name="lowStock"
-            value="true"
-            label={t('adminCatalog', 'lowStockOnly', { threshold: LOW_STOCK })}
-            defaultChecked={params.get('lowStock') === 'true'}
-          />
+        <div>
+          <Label htmlFor="type">{t('adminCatalog', 'type')}</Label>
+          <Select id="type" name="type" defaultValue={params.get('type') ?? ''}>
+            <option value="">{t('adminCatalog', 'all')}</option>
+            {MOVEMENT_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {t('adminOrder', `movement_${type}`)}
+              </option>
+            ))}
+          </Select>
         </div>
         <div className="flex items-end gap-2">
           <Button type="submit" variant="secondary">
@@ -180,9 +107,13 @@ export function AdminInventoryPage() {
       </Form>
       {productId && <Notice kind="info">{t('adminCatalog', 'filteredByProduct')}</Notice>}
 
-      {variants.length === 0 ? (
+      <p className="text-sm text-muted" aria-live="polite">
+        {t('adminCatalog', 'movementsResults', { count: meta.total })}
+      </p>
+
+      {movements.length === 0 ? (
         <p className="border border-dashed border-line p-8 text-center text-muted">
-          {t('adminCatalog', 'noVariants')}
+          {t('adminCatalog', 'noMovements')}
         </p>
       ) : (
         <div className="overflow-x-auto border border-line bg-white">
@@ -190,78 +121,94 @@ export function AdminInventoryPage() {
             <thead className="text-xs tracking-wider text-muted uppercase">
               <tr className="border-b border-line">
                 <th className="px-4 py-3 text-start">{t('adminCatalog', 'product')}</th>
-                <th className="px-4 py-3 text-end">{t('adminCatalog', 'stock')}</th>
-                <th className="px-4 py-3 text-start">{t('adminCatalog', 'quantity')}</th>
-                <th className="px-4 py-3 text-start">{t('adminCatalog', 'note')}</th>
-                <th className="px-4 py-3" />
+                <th className="px-4 py-3 text-start">{t('adminCatalog', 'date')}</th>
+                <th className="px-4 py-3 text-start">{t('adminCatalog', 'type')}</th>
+                <th className="px-4 py-3 text-end">{t('adminCatalog', 'change')}</th>
+                <th className="px-4 py-3 text-end">{t('adminCatalog', 'currentStock')}</th>
+                <th className="px-4 py-3 text-start">{t('adminCatalog', 'noteColumn')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
-              {variants.map((row) => (
-                <StockLine key={row.id} row={row} onChanged={() => revalidator.revalidate()} />
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      <Pagination meta={meta} />
-
-      <section aria-labelledby="movements-title">
-        <h2 id="movements-title" className="font-display text-2xl text-forest">
-          {t('adminCatalog', 'recentMovements')}
-        </h2>
-        {movements.length === 0 ? (
-          <p className="mt-3 text-sm text-muted">{t('adminCatalog', 'noMovements')}</p>
-        ) : (
-          <div className="mt-3 overflow-x-auto border border-line bg-white">
-            <table className="w-full text-sm">
-              <thead className="text-xs tracking-wider text-muted uppercase">
-                <tr className="border-b border-line">
-                  <th className="px-4 py-3 text-start">{t('adminCatalog', 'date')}</th>
-                  <th className="px-4 py-3 text-start">{t('adminCatalog', 'product')}</th>
-                  <th className="px-4 py-3 text-start">{t('adminCatalog', 'type')}</th>
-                  <th className="px-4 py-3 text-end">{t('adminCatalog', 'change')}</th>
-                  <th className="px-4 py-3 text-start">{t('adminCatalog', 'noteColumn')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {movements.map((m) => (
-                  <tr key={m.id}>
+              {movements.map((m) => {
+                const product = m.variant.product;
+                const label = t('adminOrder', `movement_${m.type}`);
+                return (
+                  <tr key={m.id} className="hover:bg-ivory">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <div className="size-12 shrink-0 overflow-hidden bg-ivory">
+                          {product.image && (
+                            <img
+                              src={product.image.url}
+                              alt=""
+                              className="size-full object-cover"
+                              loading="lazy"
+                            />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <Link
+                            to={adminPaths.product(locale, product.id)}
+                            className="font-medium underline-offset-4 hover:underline"
+                          >
+                            {pick(product, 'name', locale)}
+                          </Link>
+                          <span className="block text-xs text-muted">
+                            {pick(m.variant, 'name', locale)} ·{' '}
+                            <span dir="ltr" className="whitespace-nowrap">
+                              {m.variant.sku}
+                            </span>
+                          </span>
+                        </div>
+                      </div>
+                    </td>
                     <td className="px-4 py-3 text-xs whitespace-nowrap text-muted">
                       {formatDateTime(m.createdAt, locale)}
                     </td>
                     <td className="px-4 py-3">
-                      {pick(m.variant.product, 'name', locale)}
-                      <span className="block text-xs text-muted" dir="ltr">
-                        {m.variant.sku}
+                      <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                        <span
+                          className={`size-2 rounded-full ${MOVEMENT_DOT[m.type]}`}
+                          aria-hidden="true"
+                        />
+                        {m.orderId ? (
+                          <Link
+                            to={adminPaths.order(locale, m.orderId)}
+                            className="underline underline-offset-4"
+                          >
+                            {label}
+                          </Link>
+                        ) : (
+                          label
+                        )}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
-                      {m.orderId ? (
-                        <Link
-                          to={adminPaths.order(locale, m.orderId)}
-                          className="underline underline-offset-4"
-                        >
-                          {t('adminOrder', `movement_${m.type}`)}
-                        </Link>
-                      ) : (
-                        t('adminOrder', `movement_${m.type}`)
-                      )}
+                    <td
+                      className={`px-4 py-3 text-end font-medium tabular-nums ${m.quantity > 0 ? 'text-success' : 'text-danger'}`}
+                      dir="ltr"
+                    >
+                      {m.quantity > 0 ? `+${m.quantity}` : `−${Math.abs(m.quantity)}`}
                     </td>
-                    <td className="px-4 py-3 text-end tabular-nums" dir="ltr">
-                      {m.quantity > 0 ? `+${m.quantity}` : m.quantity}
+                    <td className="px-4 py-3 text-end whitespace-nowrap tabular-nums">
+                      {m.variant.stockQuantity}
+                      {m.variant.stockQuantity <= LOW_STOCK && (
+                        <span className="block text-xs text-warning">
+                          {t('adminCatalog', 'lowStock')}
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-muted">
                       {m.note ?? t('admin', 'none')}
                       {m.createdBy && <span className="block text-xs">{m.createdBy.fullName}</span>}
                     </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <Pagination meta={meta} />
     </div>
   );
 }

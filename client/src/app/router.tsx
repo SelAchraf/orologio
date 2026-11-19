@@ -1,4 +1,9 @@
-import { createBrowserRouter, redirect, type LoaderFunctionArgs } from 'react-router';
+import {
+  createBrowserRouter,
+  redirect,
+  type LoaderFunctionArgs,
+  type ShouldRevalidateFunctionArgs,
+} from 'react-router';
 import { DEFAULT_LOCALE, isLocale, type Locale } from '@/lib/i18n';
 import { LocaleBoundary } from './LocaleBoundary';
 import {
@@ -37,7 +42,6 @@ import {
   fetchAdminProducts,
   fetchAdminSettings,
   fetchDashboard,
-  fetchInventory,
   fetchStockMovements,
 } from '@/services/admin';
 import { AdminLayout, type AdminLayoutData } from '@/features/admin/AdminLayout';
@@ -67,6 +71,7 @@ import {
   type AdminAttributeEditData,
 } from '@/pages/admin/AdminAttributeEditPage';
 import { AdminInventoryPage, type AdminInventoryData } from '@/pages/admin/AdminInventoryPage';
+import { isMovementType } from '@/features/admin/inventory/movements';
 import type { OrderSource, OrderStatus } from '@/types/admin';
 import { queryFromSearchParams } from '@/features/catalog/query';
 
@@ -232,19 +237,34 @@ async function adminAttributeLoader({
 
 async function adminInventoryLoader({ request }: LoaderFunctionArgs): Promise<AdminInventoryData> {
   const p = new URL(request.url).searchParams;
-  const [stock, movements] = await Promise.all([
-    fetchInventory(
-      {
-        page: Number(p.get('page') ?? 1) || 1,
-        search: p.get('search')?.trim() || undefined,
-        lowStock: p.get('lowStock') === 'true' ? 'true' : undefined,
-        productId: p.get('productId') || undefined,
-      },
-      request.signal,
-    ),
-    fetchStockMovements(request.signal),
-  ]);
-  return { ...stock, movements };
+  const type = p.get('type');
+  return fetchStockMovements(
+    {
+      page: Number(p.get('page') ?? 1) || 1,
+      search: p.get('search')?.trim() || undefined,
+      type: isMovementType(type) ? type : undefined,
+      productId: p.get('productId') || undefined,
+    },
+    request.signal,
+  );
+}
+
+/** Opening or closing the adjust panel (`?adjust=1`) alone does not refetch the movements. */
+function inventoryShouldRevalidate({
+  currentUrl,
+  nextUrl,
+  defaultShouldRevalidate,
+}: ShouldRevalidateFunctionArgs) {
+  const withoutPanel = (url: URL) => {
+    const p = new URLSearchParams(url.search);
+    p.delete('adjust');
+    p.sort();
+    return `${url.pathname}?${p}`;
+  };
+  if (currentUrl.href !== nextUrl.href && withoutPanel(currentUrl) === withoutPanel(nextUrl)) {
+    return false;
+  }
+  return defaultShouldRevalidate;
 }
 
 const adminRoutes = [
@@ -305,7 +325,12 @@ const adminRoutes = [
       },
       { path: 'attributes/new', element: <AdminAttributeEditPage />, loader: adminAttributeLoader },
       { path: 'attributes/:id', element: <AdminAttributeEditPage />, loader: adminAttributeLoader },
-      { path: 'inventory', element: <AdminInventoryPage />, loader: adminInventoryLoader },
+      {
+        path: 'inventory',
+        element: <AdminInventoryPage />,
+        loader: adminInventoryLoader,
+        shouldRevalidate: inventoryShouldRevalidate,
+      },
       {
         path: 'delivery',
         element: <AdminDeliveryPage />,

@@ -8,6 +8,13 @@ import type {
   ListMovementsQuery,
 } from './inventory.schemas.js';
 
+/** The product's first image, in the same order as the admin product list (`sortOrder` asc). */
+const firstImage = {
+  select: { url: true },
+  orderBy: { sortOrder: 'asc' },
+  take: 1,
+} satisfies Prisma.Product$imagesArgs;
+
 const stockRowSelect = {
   id: true,
   sku: true,
@@ -17,7 +24,16 @@ const stockRowSelect = {
   stockQuantity: true,
   isActive: true,
   updatedAt: true,
-  product: { select: { id: true, slug: true, nameAr: true, nameFr: true, isPublished: true } },
+  product: {
+    select: {
+      id: true,
+      slug: true,
+      nameAr: true,
+      nameFr: true,
+      isPublished: true,
+      images: firstImage,
+    },
+  },
 } satisfies Prisma.ProductVariantSelect;
 
 const movementSelect = {
@@ -34,10 +50,29 @@ const movementSelect = {
       sku: true,
       nameFr: true,
       nameAr: true,
-      product: { select: { id: true, nameFr: true, nameAr: true } },
+      stockQuantity: true,
+      product: { select: { id: true, nameFr: true, nameAr: true, images: firstImage } },
     },
   },
 } satisfies Prisma.StockMovementSelect;
+
+type WithImages<T> = T & { images: { url: string }[] };
+
+/** Replaces `product.images` (0 or 1 entry) with `product.image: { url } | null`. */
+function withImage<P extends WithImages<object>>({ images, ...product }: P) {
+  return { ...product, image: images[0] ?? null };
+}
+
+function stockRow<R extends { product: WithImages<object> }>(row: R) {
+  return { ...row, product: withImage(row.product) };
+}
+
+function movementRow<M extends { variant: { product: WithImages<object> } }>(movement: M) {
+  return {
+    ...movement,
+    variant: { ...movement.variant, product: withImage(movement.variant.product) },
+  };
+}
 
 export async function list(query: ListInventoryQuery) {
   const where: Prisma.ProductVariantWhereInput = {
@@ -63,7 +98,7 @@ export async function list(query: ListInventoryQuery) {
     }),
     prisma.productVariant.count({ where }),
   ]);
-  return { variants, meta: pageMeta(query, total) };
+  return { variants: variants.map(stockRow), meta: pageMeta(query, total) };
 }
 
 /**
@@ -103,14 +138,29 @@ export async function adjust(input: AdjustStockInput, actorId: string) {
       where: { id: input.variantId },
       select: stockRowSelect,
     });
-    return { variant: row, movement };
+    return { variant: stockRow(row), movement: movementRow(movement) };
   });
 }
 
 export async function listMovements(query: ListMovementsQuery) {
+  const contains = (value: string) => ({ contains: value, mode: 'insensitive' as const });
   const where: Prisma.StockMovementWhereInput = {
     ...(query.variantId ? { variantId: query.variantId } : {}),
     ...(query.orderId ? { orderId: query.orderId } : {}),
+    ...(query.type ? { type: query.type } : {}),
+    ...(query.productId ? { variant: { productId: query.productId } } : {}),
+    ...(query.search
+      ? {
+          OR: [
+            { note: contains(query.search) },
+            { variant: { sku: contains(query.search) } },
+            { variant: { nameFr: contains(query.search) } },
+            { variant: { nameAr: contains(query.search) } },
+            { variant: { product: { nameFr: contains(query.search) } } },
+            { variant: { product: { nameAr: contains(query.search) } } },
+          ],
+        }
+      : {}),
   };
   const [movements, total] = await prisma.$transaction([
     prisma.stockMovement.findMany({
@@ -121,5 +171,5 @@ export async function listMovements(query: ListMovementsQuery) {
     }),
     prisma.stockMovement.count({ where }),
   ]);
-  return { movements, meta: pageMeta(query, total) };
+  return { movements: movements.map(movementRow), meta: pageMeta(query, total) };
 }

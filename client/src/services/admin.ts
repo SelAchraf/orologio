@@ -22,6 +22,7 @@ import type {
   ProductInput,
   ProductListQuery,
   StockMovement,
+  StockMovementsQuery,
   StockRow,
   VariantInput,
 } from '@/types/admin';
@@ -487,18 +488,25 @@ export async function fetchInventory(
   });
   return data;
 }
-export async function fetchStockMovements(signal?: AbortSignal): Promise<StockMovement[]> {
-  const { data } = await api.get<{ movements: StockMovement[] }>(`${A}/inventory/movements`, {
-    ...opts,
-    params: { pageSize: 15 },
-    signal,
-  });
-  return data.movements;
+export async function fetchStockMovements(
+  query: StockMovementsQuery,
+  signal?: AbortSignal,
+): Promise<{ movements: StockMovement[]; meta: PageMeta }> {
+  const { data } = await api.get<{ movements: StockMovement[]; meta: PageMeta }>(
+    `${A}/inventory/movements`,
+    { ...opts, params: clean(query), signal },
+  );
+  return data;
 }
 export async function adjustStock(input: {
   variantId: string;
   quantity: number;
   note?: string;
-}): Promise<void> {
-  await api.post(`${A}/inventory/adjustments`, input, opts);
+}): Promise<{ variant: StockRow; movement: StockMovement }> {
+  const { data } = await api.post<{ variant: StockRow; movement: StockMovement }>(
+    `${A}/inventory/adjustments`,
+    input,
+    opts,
+  );
+  return data;
 }
