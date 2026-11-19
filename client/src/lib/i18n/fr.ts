@@ -212,6 +212,7 @@ export const fr = {
     faq: 'FAQ',
     rights: 'Tous droits réservés.',
     whatsapp: 'WhatsApp',
+    email: 'E-mail',
   },
   states: {
     loading: 'Chargement…',

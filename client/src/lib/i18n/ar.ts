@@ -206,6 +206,7 @@ export const ar: Dictionary = {
     faq: 'الأسئلة الشائعة',
     rights: 'جميع الحقوق محفوظة.',
     whatsapp: 'واتساب',
+    email: 'البريد الإلكتروني',
   },
   states: {
     loading: 'جارٍ التحميل…',

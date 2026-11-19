@@ -1,8 +1,10 @@
 import { Link } from 'react-router';
+import { Mail, MapPin } from 'lucide-react';
 import { pick, useLocale, useT } from '@/lib/i18n';
 import { paths } from '@/lib/paths';
 import type { StoreSettings } from '@/types/catalog';
 import { Container } from '../ui/Container';
+import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from '../ui/BrandIcons';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 const POLICY_KEYS = ['about', 'shipping', 'returns', 'faq', 'privacy', 'terms'] as const;
@@ -19,14 +21,18 @@ export function Footer({ settings }: { settings: StoreSettings | null }) {
       ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
       : null);
   const socials = [
-    { label: 'Instagram', href: settings?.instagramUrl },
-    { label: 'Facebook', href: settings?.facebookUrl },
-    { label: 'TikTok', href: settings?.tiktokUrl },
-  ].filter((s): s is { label: string; href: string } => Boolean(s.href));
+    { label: 'Instagram', href: settings?.instagramUrl, Icon: InstagramIcon },
+    { label: 'Facebook', href: settings?.facebookUrl, Icon: FacebookIcon },
+    { label: 'TikTok', href: settings?.tiktokUrl, Icon: TikTokIcon },
+  ].filter((s): s is typeof s & { href: string } => Boolean(s.href));
 
   const hasContact = Boolean(settings?.whatsappNumber || settings?.contactEmail || address);
 
   const linkClass = 'link-draw text-charcoal transition-colors hover:text-forest';
+  // Contact and social rows: icon at the reading start, underline on the text only (hover/focus).
+  const contactClass =
+    'group inline-flex items-start gap-2.5 text-charcoal transition-colors hover:text-forest';
+  const contactIcon = 'mt-px size-4 shrink-0 text-charcoal';
 
   return (
     <footer className="border-t border-line bg-white">
@@ -50,17 +56,24 @@ export function Footer({ settings }: { settings: StoreSettings | null }) {
                       href={`https://wa.me/${settings.whatsappNumber.replace(/\D/g, '')}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={linkClass}
-                      dir="ltr"
+                      className={contactClass}
                     >
-                      {t('footer', 'whatsapp')}: {settings.whatsappNumber}
+                      <WhatsAppIcon className={contactIcon} />
+                      <span className="sr-only">{t('footer', 'whatsapp')}</span>
+                      <span className="link-draw" dir="ltr">
+                        {settings.whatsappNumber}
+                      </span>
                     </a>
                   </li>
                 )}
                 {settings?.contactEmail && (
                   <li>
-                    <a href={`mailto:${settings.contactEmail}`} className={linkClass} dir="ltr">
-                      {settings.contactEmail}
+                    <a href={`mailto:${settings.contactEmail}`} className={contactClass}>
+                      <Mail className={contactIcon} aria-hidden="true" />
+                      <span className="sr-only">{t('footer', 'email')}</span>
+                      <span className="link-draw break-all" dir="ltr">
+                        {settings.contactEmail}
+                      </span>
                     </a>
                   </li>
                 )}
@@ -71,9 +84,10 @@ export function Footer({ settings }: { settings: StoreSettings | null }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${address} — ${t('footer', 'openInMaps')}`}
-                      className={`${linkClass} leading-relaxed`}
+                      className={`${contactClass} leading-relaxed`}
                     >
-                      {address}
+                      <MapPin className="mt-1 size-4 shrink-0 text-charcoal" aria-hidden="true" />
+                      <span className="link-draw">{address}</span>
                     </a>
                   </li>
                 )}
@@ -98,15 +112,16 @@ export function Footer({ settings }: { settings: StoreSettings | null }) {
             <div>
               <h2 className="text-sm font-semibold text-forest">{t('footer', 'follow')}</h2>
               <ul className="mt-5 space-y-3 text-sm">
-                {socials.map((s) => (
-                  <li key={s.label}>
+                {socials.map(({ label, href, Icon }) => (
+                  <li key={label}>
                     <a
-                      href={s.href}
+                      href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={linkClass}
+                      className={contactClass}
                     >
-                      {s.label}
+                      <Icon className={contactIcon} />
+                      <span className="link-draw">{label}</span>
                     </a>
                   </li>
                 ))}
