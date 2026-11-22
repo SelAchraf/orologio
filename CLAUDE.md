@@ -46,6 +46,7 @@ pnpm --filter server db:migrate           # prisma migrate dev
 pnpm --filter server db:seed              # first admin from ADMIN_EMAIL / ADMIN_PASSWORD / ADMIN_NAME
 pnpm --filter server db:seed:categories   # upsert categories from prisma/seeds/categories.json
 pnpm --filter server db:seed:delivery     # upsert indicative delivery fees from prisma/seeds/delivery-rates.json
+pnpm --filter server db:seed:pages        # create missing draft pages and FAQ questions (prisma/seeds/pages.json); never overwrites
 ```
 
 - Server tests hit a real PostgreSQL database (`DATABASE_URL`); without one, DB-backed tests fail.
@@ -62,7 +63,7 @@ pnpm --filter server db:seed:delivery     # upsert indicative delivery fees from
   `requireAuth` + `requireRole('ADMIN')` (`src/middleware/auth.ts`, session cookie + Origin CSRF check).
 - Feature modules in `src/modules/<name>/`: `<name>.router.ts`, `<name>.service.ts`,
   `<name>.schemas.ts`, `<name>.test.ts`. Modules: attributes, auth, boutique (in-shop sales, D-034),
-  brands, categories, dashboard, delivery, health, inventory, orders (public + `admin-orders.*`),
+  brands, categories, dashboard, delivery, faq (D-037), health, inventory, orders (public + `admin-orders.*`),
   pages, products (+ `images.*`), settings. Most export a public and an admin router.
 - Validation: `validate({ body, query, params })` from `src/middleware/validate.ts`; read parsed
   input with `getInput(res)` (Express 5 `req.query` is read-only).

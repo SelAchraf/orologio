@@ -140,7 +140,8 @@ select:not([multiple]):not([size]) {
 
 .link-draw:hover,
 .link-draw:focus-visible,
-.link-draw[aria-current='page'] {
+.link-draw[aria-current='page'],
+.link-draw[aria-current='true'] {
   background-size: 100% 1px;
 }
 

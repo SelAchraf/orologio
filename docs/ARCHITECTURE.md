@@ -24,6 +24,7 @@ The browser must never connect directly to PostgreSQL. All business operations g
 - Axios or a consistent fetch wrapper.
 - Zod for client-side form schemas where useful.
 - Lucide React.
+- Page content formatting (D-037): in-house parser and renderer (`features/info/content.ts`, `RichContent.tsx`), no Markdown dependency. Component tests use jsdom 27.4.0, `@testing-library/react`, `@testing-library/dom` and `@testing-library/user-event` (dev only).
 
 ### Server
 
@@ -94,7 +95,7 @@ Keep modules aligned with actual complexity. Do not create empty folders or boil
 The authoritative schema is `server/prisma/schema.prisma`; migrations live in `server/prisma/migrations/`. Summary of what was implemented, applying D-015 to D-021:
 
 - Localized text uses explicit `nameAr`/`nameFr`, `descriptionAr`/`descriptionFr` columns.
-- `User` (admins now, `CUSTOMER` role reserved), `Brand`, `Category`, `Product`, `ProductCategory` (many-to-many), `ProductImage` (Cloudinary `publicId`), `ProductVariant`, `StockMovement`, `DeliveryRate`, `Order`, `OrderItem`, `OrderStatusHistory`, `StoreSetting` (single row), `Page` (about, FAQ, policies).
+- `User` (admins now, `CUSTOMER` role reserved), `Brand`, `Category`, `Product`, `ProductCategory` (many-to-many), `ProductImage` (Cloudinary `publicId`), `ProductVariant`, `StockMovement`, `DeliveryRate`, `Order`, `OrderItem`, `OrderStatusHistory`, `StoreSetting` (single row), `Page` (about, FAQ, policies), `FaqItem` (FAQ questions, D-037).
 - Every product has at least one variant. Price (`Decimal(12,2)`) and `stockQuantity` live on the variant only. Variants are labelled (`nameAr`/`nameFr`) rather than modelled as structured option/value tables; add option tables only if the catalog proves to need them.
 - `ProductImage.variantId` (nullable, `onDelete: SetNull`, indexed) links an image to the variant it shows; `null` means shared by every variant, and deleting a variant leaves its images as shared images (D-029, migration `20261118131644_variant_images`). Images always stay on the product.
 - `StockMovement` is a signed ledger with `@@unique([orderId, variantId, type])`, which makes confirmation decrements and cancellation restores idempotent.
@@ -269,7 +270,7 @@ Potential admin endpoints:
 
 These are proposed contracts. Define request/response schemas, authorization, pagination, filtering, and error formats before implementation.
 
-Implemented so far (2026-11-15): public `GET /categories`, `GET /brands`, `GET /attributes` (D-027), `GET /products` (attribute filters `?<attribute-slug>=v1,v2`, D-027), `GET /products/:slug`, `GET /settings`, `GET /pages/:key`, `GET /delivery-rates`, `POST /orders/quote`, `POST /orders`; admin `/admin/auth/*`, `/admin/categories` (+ `PUT`/`DELETE /:id/image` for the collection picture, 2026-11-17), `/admin/brands` (+ `PUT`/`DELETE /:id/image` for the logo, 2026-11-17), `/admin/attributes` (+ `/:id/values`, D-027, 2026-11-17), `/admin/products` (+ variants, images), `/admin/inventory` (+ `/adjustments`, `/movements`), `/admin/delivery-rates`, `/admin/orders` (list, detail, internal note, `PATCH /:id/status`; the manual WhatsApp `POST` was removed by D-034), `/admin/boutique-sales` (D-034), `/admin/settings`, `/admin/pages`, `/admin/dashboard`. Errors use `{ error: { code, message, details? } }`; money is serialized as decimal strings.
+Implemented so far (2026-11-15): public `GET /categories`, `GET /brands`, `GET /attributes` (D-027), `GET /products` (attribute filters `?<attribute-slug>=v1,v2`, D-027), `GET /products/:slug`, `GET /settings`, `GET /pages` (published keys and titles, D-037), `GET /pages/:key` (the FAQ page adds `faq`, D-037), `GET /delivery-rates`, `POST /orders/quote`, `POST /orders`; admin `/admin/auth/*`, `/admin/categories` (+ `PUT`/`DELETE /:id/image` for the collection picture, 2026-11-17), `/admin/brands` (+ `PUT`/`DELETE /:id/image` for the logo, 2026-11-17), `/admin/attributes` (+ `/:id/values`, D-027, 2026-11-17), `/admin/products` (+ variants, images), `/admin/inventory` (+ `/adjustments`, `/movements`), `/admin/delivery-rates`, `/admin/orders` (list, detail, internal note, `PATCH /:id/status`; the manual WhatsApp `POST` was removed by D-034), `/admin/boutique-sales` (D-034), `/admin/settings`, `/admin/pages` (FAQ content optional, D-037), `/admin/faq` (+ `PUT /reorder`, D-037), `/admin/dashboard`. Errors use `{ error: { code, message, details? } }`; money is serialized as decimal strings.
 
 Stock movements (2026-11-19): `GET /admin/inventory/movements` is the admin stock ledger, newest first, paginated (`page`, `pageSize`, default 20). Filters: `search` (case-insensitive on SKU, variant `nameFr`/`nameAr`, product `nameFr`/`nameAr` and the note), `type` (`ORDER_CONFIRMED` \| `BOUTIQUE_SALE` \| `ORDER_CANCELLED` \| `MANUAL_ADJUSTMENT`), `productId`, `variantId`, `orderId`. Each row carries `variant.stockQuantity` (current stock, not the stock at the time of the movement) and `variant.product.image` (`{ url } | null`, the first image by `sortOrder`). `GET /admin/inventory` rows also carry `product.image`. Adjustments still go only through `POST /admin/inventory/adjustments`.
 

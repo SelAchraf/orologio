@@ -3,7 +3,9 @@ import type {
   AttributeFacet,
   Brand,
   Category,
+  FaqItem,
   InfoPage,
+  PageLink,
   PageMeta,
   Product,
   ProductQuery,
@@ -73,9 +75,20 @@ export async function fetchSettings(signal?: AbortSignal): Promise<StoreSettings
   return data.settings;
 }
 
-export async function fetchPage(key: string, signal?: AbortSignal): Promise<InfoPage> {
-  const { data } = await api.get<{ page: InfoPage }>(`${V1}/pages/${encodeURIComponent(key)}`, {
-    signal,
-  });
-  return data.page;
+/** A published page; the FAQ page also carries its published questions (D-037). */
+export async function fetchPage(
+  key: string,
+  signal?: AbortSignal,
+): Promise<{ page: InfoPage; faq: FaqItem[] }> {
+  const { data } = await api.get<{ page: InfoPage; faq?: FaqItem[] }>(
+    `${V1}/pages/${encodeURIComponent(key)}`,
+    { signal },
+  );
+  return { page: data.page, faq: data.faq ?? [] };
+}
+
+/** Keys and titles of the published pages, in page order. */
+export async function fetchPublishedPages(signal?: AbortSignal): Promise<PageLink[]> {
+  const { data } = await api.get<{ pages: PageLink[] }>(`${V1}/pages`, { signal });
+  return data.pages;
 }

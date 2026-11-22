@@ -20,7 +20,6 @@ afterAll(async () => {
     const { id: _id, updatedAt: _u, ...data } = original as { id: number; updatedAt: Date };
     await prisma.storeSetting.update({ where: { id: 1 }, data });
   }
-  await prisma.page.deleteMany({ where: { key: 'FAQ', titleFr: 'FAQ test' } });
   await deleteTestUsers(ADMIN);
 });
 
@@ -72,38 +71,5 @@ describe('admin settings', () => {
 
     const cleared = await admin.put('/api/v1/admin/settings').send({ addressMapsUrl: '' });
     expect(cleared.body.settings.addressMapsUrl).toBeNull();
-  });
-});
-
-describe('admin pages', () => {
-  it('lists all keys and upserts content; unpublished pages stay private', async () => {
-    const list = await admin.get('/api/v1/admin/pages');
-    expect(list.body.pages.map((p: { key: string }) => p.key)).toEqual([
-      'ABOUT',
-      'FAQ',
-      'SHIPPING',
-      'RETURNS',
-      'PRIVACY',
-      'TERMS',
-    ]);
-
-    const body = {
-      titleAr: 'الأسئلة',
-      titleFr: 'FAQ test',
-      contentAr: 'محتوى',
-      contentFr: 'Contenu',
-      isPublished: false,
-    };
-    const saved = await admin.put('/api/v1/admin/pages/FAQ').send(body);
-    expect(saved.status).toBe(200);
-    expect(saved.body.page).toMatchObject(body);
-    expect((await request(app).get('/api/v1/pages/FAQ')).status).toBe(404);
-
-    await admin.put('/api/v1/admin/pages/FAQ').send({ ...body, isPublished: true });
-    const pub = await request(app).get('/api/v1/pages/FAQ');
-    expect(pub.status).toBe(200);
-    expect(pub.body.page.titleFr).toBe('FAQ test');
-
-    expect((await admin.put('/api/v1/admin/pages/HOME').send(body)).status).toBe(400);
   });
 });

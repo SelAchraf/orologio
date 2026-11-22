@@ -140,3 +140,19 @@ export interface InfoPage {
   contentFr: string;
   updatedAt: string;
 }
+
+/** A published FAQ question (D-037), sent with the FAQ page. */
+export interface FaqItem {
+  id: string;
+  questionFr: string;
+  questionAr: string;
+  answerFr: string;
+  answerAr: string;
+}
+
+/** A published information page, for the links between pages. */
+export interface PageLink {
+  key: PageKey;
+  titleFr: string;
+  titleAr: string;
+}

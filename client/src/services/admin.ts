@@ -7,7 +7,9 @@ import type {
   AdminDeliveryRate,
   AdminOrder,
   AdminOrderRow,
+  AdminFaqItem,
   AdminPage,
+  FaqItemInput,
   AdminProduct,
   AdminSettings,
   AdminUser,
@@ -159,6 +161,27 @@ export async function upsertAdminPage(
 ): Promise<AdminPage> {
   const { data } = await api.put<{ page: AdminPage }>(`${A}/pages/${key}`, input, opts);
   return data.page;
+}
+
+// FAQ questions (D-037)
+export async function fetchAdminFaq(signal?: AbortSignal): Promise<AdminFaqItem[]> {
+  const { data } = await api.get<{ items: AdminFaqItem[] }>(`${A}/faq`, { ...opts, signal });
+  return data.items;
+}
+export async function createFaqItem(input: FaqItemInput): Promise<AdminFaqItem> {
+  const { data } = await api.post<{ item: AdminFaqItem }>(`${A}/faq`, input, opts);
+  return data.item;
+}
+export async function updateFaqItem(itemId: string, input: FaqItemInput): Promise<AdminFaqItem> {
+  const { data } = await api.put<{ item: AdminFaqItem }>(`${A}/faq/${id(itemId)}`, input, opts);
+  return data.item;
+}
+export async function deleteFaqItem(itemId: string): Promise<void> {
+  await api.delete(`${A}/faq/${id(itemId)}`, opts);
+}
+export async function reorderFaqItems(ids: string[]): Promise<AdminFaqItem[]> {
+  const { data } = await api.put<{ items: AdminFaqItem[] }>(`${A}/faq/reorder`, { ids }, opts);
+  return data.items;
 }
 
 // Catalog: products

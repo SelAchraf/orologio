@@ -1,14 +1,56 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { X } from 'lucide-react';
-import { NavLink } from 'react-router';
+import { ChevronDown, X } from 'lucide-react';
+import { Link } from 'react-router';
 import { useLocale, useT } from '@/lib/i18n';
 import { LanguageSwitcher } from './LanguageSwitcher';
+import type { NavItem } from './storeNav';
 
-export interface NavItem {
-  to: string;
-  label: string;
-  end?: boolean;
+const topLink =
+  'flex min-h-14 items-center border-b font-display text-2xl text-forest transition-colors hover:border-forest';
+
+/** An item with children: a button that shows its links indented below it (accordion). */
+function NavSection({ item, onNavigate }: { item: NavItem; onNavigate: () => void }) {
+  const id = useId();
+  // Open from the start when one of its links is the current page.
+  const [expanded, setExpanded] = useState(() => Boolean(item.children?.some((c) => c.current)));
+  return (
+    <div className="border-b border-line">
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls={id}
+        onClick={() => setExpanded((v) => !v)}
+        className="flex min-h-14 w-full items-center justify-between gap-3 text-start font-display text-2xl text-forest"
+      >
+        {item.label}
+        <ChevronDown
+          className={`size-5 shrink-0 transition-transform duration-200 motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
+      <ul id={id} hidden={!expanded} className="pb-3">
+        {item.children?.map((child) => (
+          <li key={child.to}>
+            <Link
+              to={child.to!}
+              aria-current={child.current}
+              onClick={onNavigate}
+              className={`flex min-h-11 items-center gap-3 ps-4 text-base transition-colors hover:text-forest ${
+                child.current ? 'text-forest' : 'text-charcoal'
+              }`}
+            >
+              <span
+                className={`size-1.5 shrink-0 rounded-full ${child.current ? 'bg-champagne' : 'bg-transparent'}`}
+                aria-hidden="true"
+              />
+              {child.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 export function MobileNav({
@@ -101,19 +143,21 @@ export function MobileNav({
               </button>
             </div>
             <nav className="mt-10 flex flex-col gap-1" aria-label={t('nav', 'menu')}>
-              {items.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  onClick={onClose}
-                  className={({ isActive }) =>
-                    `flex min-h-14 items-center border-b font-display text-2xl text-forest transition-colors hover:border-forest ${isActive ? 'border-forest' : 'border-line'}`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
+              {items.map((item) =>
+                item.children ? (
+                  <NavSection key={item.label} item={item} onNavigate={onClose} />
+                ) : (
+                  <Link
+                    key={item.to}
+                    to={item.to!}
+                    aria-current={item.current}
+                    onClick={onClose}
+                    className={`${topLink} ${item.current ? 'border-forest' : 'border-line'}`}
+                  >
+                    {item.label}
+                  </Link>
+                ),
+              )}
             </nav>
             <div className="mt-auto border-t border-line pt-6">
               <LanguageSwitcher />

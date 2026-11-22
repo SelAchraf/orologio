@@ -11,6 +11,7 @@ import {
   fetchBrands,
   fetchCategories,
   fetchPage,
+  fetchPublishedPages,
   fetchProduct,
   fetchProducts,
   fetchSettings,
@@ -20,7 +21,7 @@ import { HomePage, type HomeData } from '@/pages/HomePage';
 import { CatalogPage, type CatalogData } from '@/pages/CatalogPage';
 import { ProductPage, type ProductData } from '@/pages/ProductPage';
 import { ErrorPage } from '@/pages/ErrorPage';
-import { InfoPage } from '@/pages/InfoPage';
+import { InfoPage, type InfoPageLoaderData } from '@/pages/InfoPage';
 import { CartPage } from '@/pages/CartPage';
 import { CheckoutPage, type CheckoutData } from '@/pages/CheckoutPage';
 import { OrderConfirmationPage } from '@/pages/OrderConfirmationPage';
@@ -37,6 +38,7 @@ import {
   fetchAdminDeliveryRates,
   fetchAdminOrder,
   fetchAdminOrders,
+  fetchAdminFaq,
   fetchAdminPages,
   fetchAdminProduct,
   fetchAdminProducts,
@@ -94,11 +96,13 @@ async function layoutLoader({ params, request }: LoaderFunctionArgs): Promise<La
   } catch {
     /* storage unavailable */
   }
-  const [categories, settings] = await Promise.all([
+  const [categories, settings, pages] = await Promise.all([
     fetchCategories(request.signal),
     fetchSettings(request.signal).catch(() => null),
+    // Without the list, no page link is shown rather than links that may lead nowhere.
+    fetchPublishedPages(request.signal).catch(() => []),
   ]);
-  return { categories, settings };
+  return { categories, settings, pages };
 }
 
 async function homeLoader({ request }: LoaderFunctionArgs): Promise<HomeData> {
@@ -349,9 +353,13 @@ const adminRoutes = [
       {
         path: 'pages',
         element: <AdminPagesPage />,
-        loader: async ({ request }: LoaderFunctionArgs): Promise<AdminPagesData> => ({
-          pages: await fetchAdminPages(request.signal),
-        }),
+        loader: async ({ request }: LoaderFunctionArgs): Promise<AdminPagesData> => {
+          const [pages, faq] = await Promise.all([
+            fetchAdminPages(request.signal),
+            fetchAdminFaq(request.signal),
+          ]);
+          return { pages, faq };
+        },
       },
     ],
   },
@@ -386,9 +394,21 @@ export const router = createBrowserRouter([
           {
             path: 'pages/:key',
             element: <InfoPage />,
-            loader: async ({ params, request }: LoaderFunctionArgs) => ({
-              page: await fetchPage(params.key ?? '', request.signal),
-            }),
+            // Keys are upper case in the API; /pages/faq works as well as /pages/FAQ.
+            loader: async ({
+              params,
+              request,
+            }: LoaderFunctionArgs): Promise<InfoPageLoaderData> => {
+              const key = (params.key ?? '').toUpperCase();
+              const [{ page, faq }, pages, rates] = await Promise.all([
+                fetchPage(key, request.signal),
+                fetchPublishedPages(request.signal).catch(() => []),
+                key === 'SHIPPING'
+                  ? fetchDeliveryRates(request.signal).catch(() => null)
+                  : Promise.resolve(null),
+              ]);
+              return { page, faq, pages, rates };
+            },
           },
           {
             path: '*',

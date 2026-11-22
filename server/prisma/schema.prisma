@@ -457,3 +457,19 @@ model Page {
 
   @@map("pages")
 }
+
+/// One FAQ question and answer (D-037). Shown on the FAQ page, which must itself be published.
+model FaqItem {
+  id          String   @id @default(cuid())
+  questionFr  String
+  questionAr  String
+  answerFr    String
+  answerAr    String
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([sortOrder])
+  @@map("faq_items")
+}

@@ -142,6 +142,8 @@ weave of linen, nap of felt, soft shadow in the fold.
 
 ### 6. About page header — `about-header.jpg`
 
+> Not shown since 2026-11-22: the owner asked to remove the photo from the About page. The optimized files stay in `client/public/images/` until the owner decides to delete them.
+
 - **Purpose:** opens the About page, which is plain text today. Shows a place and a way of working without claiming a shop address or a team that has not been confirmed.
 - **Ratio and size:** 16:9, 1920 × 1080.
 - **Alt text:** FR "Une table de travail couverte de feutre vert près d'une fenêtre, avec un écrin fermé et un chiffon." / AR "طاولة عمل مغطاة بلبّاد أخضر قرب نافذة، وعليها علبة مغلقة وقطعة قماش."

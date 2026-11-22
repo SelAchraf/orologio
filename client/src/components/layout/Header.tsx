@@ -1,23 +1,30 @@
 import { useState } from 'react';
 import { Menu, ShoppingBag } from 'lucide-react';
-import { Link, NavLink } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { useLocale, useT } from '@/lib/i18n';
 import { paths } from '@/lib/paths';
+import type { PageKey } from '@/types/catalog';
 import { useCart } from '@/features/cart/useCart';
 import { Container } from '../ui/Container';
 import { LanguageSwitcher } from './LanguageSwitcher';
-import { MobileNav, type NavItem } from './MobileNav';
+import { MobileNav } from './MobileNav';
+import { NavDropdown } from './NavDropdown';
+import { buildStoreNav } from './storeNav';
 
-export function Header() {
+export function Header({ publishedPages }: { publishedPages: PageKey[] }) {
   const { locale } = useLocale();
   const t = useT();
   const [open, setOpen] = useState(false);
   const { count } = useCart();
 
-  const items: NavItem[] = [
-    { to: paths.home(locale), label: t('nav', 'home'), end: true },
-    { to: paths.shop(locale), label: t('nav', 'shop'), end: true },
-  ];
+  const { pathname, search } = useLocation();
+  const items = buildStoreNav(
+    locale,
+    (key) => t('nav', key),
+    pathname,
+    search,
+    publishedPages.includes('ABOUT'),
+  );
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ivory">
@@ -32,18 +39,20 @@ export function Header() {
         </Link>
 
         <nav className="hidden items-center gap-9 lg:flex" aria-label={t('nav', 'menu')}>
-          {items.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                `link-draw py-1 text-sm tracking-wide transition-colors hover:text-forest ${isActive ? 'text-forest' : 'text-charcoal'}`
-              }
-            >
-              {item.label}
-            </NavLink>
-          ))}
+          {items.map((item) =>
+            item.children ? (
+              <NavDropdown key={item.label} item={item} />
+            ) : (
+              <Link
+                key={item.to}
+                to={item.to!}
+                aria-current={item.current}
+                className={`link-draw py-1 text-sm tracking-wide transition-colors hover:text-forest ${item.current ? 'text-forest' : 'text-charcoal'}`}
+              >
+                {item.label}
+              </Link>
+            ),
+          )}
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-4">

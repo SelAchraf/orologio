@@ -84,6 +84,10 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [x] Variant-linked product images. `DONE` 2026-11-18 — D-029: nullable `ProductImage.variantId` (SetNull), upload/PATCH accept `variantId` (400 for another product's variant), `variantId` on admin and public detail only; admin "Cette photo montre" select and version tag per image; the storefront gallery shows the selected version's images, then shared ones, and restarts on its first image; the cart line takes the version's first image. 3 server tests, 4 client tests.
 - [x] Stock page as a movements ledger. `DONE` 2026-11-19 — `GET /admin/inventory/movements` gains `search` (SKU, variant and product names FR/AR, note), `type` and `productId` filters and returns the variant's current stock and the product's first image; the admin Stock page is now a paginated movements table (same look as Produits) with a filter bar (search, type) and an "Ajuster le stock" panel (`?adjust=1`) with a keyboard-accessible SKU combobox, live new-stock preview and the existing adjustment endpoint. Stock rules unchanged (D-018). 3 new server tests. Verified in headless Chrome (FR, AR, 390 px); multi-page pagination not exercised (only 4 movements in the local data).
 - [x] Admin image changes saved with the Save button. `DONE` 2026-11-22 — D-035: on product, category and brand edit pages image changes (add, replace, remove, reorder, variant link) are staged with previews, turn Save on through `useFormDirty`, and are sent only on Save (delete → upload → link → reorder); a failed step keeps the rest pending for a retry. No API change. 14 client unit tests; headless Chrome check with a mocked API (41 checks).
+- [x] Admin sidebar: pinned account block and collapsible rail. `DONE` 2026-11-22 — desktop sidebar is a full-height column (header, scrolling nav, account block pinned at the bottom); a toggle collapses it to a 4.5 rem icon rail (icons on every item, aria-label + title in the rail, "O" mark, compact language link, icon-only logout), remembered per browser in `localStorage` (`orologio.admin.sidebar`). Phones unchanged. Client only. Verified in headless Chrome with a mocked API (52 checks, FR/AR, 1440×900, 1280×600, 390).
+- [x] Storefront menu Accueil · Boutique · Genre · À propos. `DONE` 2026-11-22 — D-036: Genre dropdown (desktop disclosure, mobile accordion) linking to the shop filtered by gender; Boutique highlighted on shop, category and product pages; selected gender marked; About link. Client only. 16 new tests (nav rules, jsdom component tests); headless Chrome against the local API (76 checks, FR/AR, 1440/390).
+- [x] FAQ questions, formatted information pages and drafted content. `DONE` 2026-11-22 — D-037: `FaqItem` model and admin API, FAQ editor in the Pages screen (sent with Save, unsaved-changes guard), formatting subset with preview, storefront FAQ (search, accordion, deep links, contact block, JSON-LD), page layout (date, table of contents, links between pages), Shipping fee table, FR/AR drafts as `db:seed:pages` (unpublished, owner facts marked). 8 server and 30 client tests added.
+- [ ] Decide whether to add a CONTACT page (PROJECT §4.7). Today contact details live in the footer and the FAQ contact block; recommendation in PROGRESS 2026-11-22.
 
 ## Phase 7 — Quality and launch
 
@@ -95,7 +99,7 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [ ] Add SEO metadata, sitemap, and robots.txt.
 - [ ] Configure production environment and HTTPS.
 - [ ] Configure database backups and restore test.
-- [ ] Verify policies, contact details, and delivery claims.
+- [ ] Verify policies, contact details, and delivery claims. Includes replacing every `[À compléter : …]` / `[يُستكمل: …]` marker in the drafted pages and FAQ (D-037), then publishing them.
 - [ ] Perform end-to-end order tests.
 - [ ] Prepare deployment and rollback instructions.
 

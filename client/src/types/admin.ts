@@ -199,6 +199,20 @@ export interface AdminSettings {
 
 export type PageKey = 'ABOUT' | 'FAQ' | 'SHIPPING' | 'RETURNS' | 'PRIVACY' | 'TERMS';
 
+/** An FAQ question as the admin edits it (D-037). */
+export interface AdminFaqItem {
+  id: string;
+  questionFr: string;
+  questionAr: string;
+  answerFr: string;
+  answerAr: string;
+  sortOrder: number;
+  isPublished: boolean;
+  updatedAt: string;
+}
+
+export type FaqItemInput = Omit<AdminFaqItem, 'id' | 'sortOrder' | 'updatedAt'>;
+
 export interface AdminPage {
   key: PageKey;
   titleAr: string;

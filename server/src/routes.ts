@@ -14,6 +14,7 @@ import {
 import { adminInventoryRouter } from './modules/inventory/inventory.router.js';
 import { adminSettingsRouter, publicSettingsRouter } from './modules/settings/settings.router.js';
 import { adminPagesRouter, publicPagesRouter } from './modules/pages/pages.router.js';
+import { adminFaqRouter } from './modules/faq/faq.router.js';
 import { adminDashboardRouter } from './modules/dashboard/dashboard.router.js';
 import { adminDeliveryRouter, publicDeliveryRouter } from './modules/delivery/delivery.router.js';
 import { publicOrdersRouter } from './modules/orders/orders.router.js';
@@ -49,6 +50,7 @@ adminRouter.use('/orders', adminOrdersRouter);
 adminRouter.use('/boutique-sales', adminBoutiqueRouter);
 adminRouter.use('/settings', adminSettingsRouter);
 adminRouter.use('/pages', adminPagesRouter);
+adminRouter.use('/faq', adminFaqRouter);
 adminRouter.use('/dashboard', adminDashboardRouter);
 
 apiRouter.use('/admin', adminRouter);

@@ -1,0 +1,153 @@
+{
+  "pages": [
+    {
+      "key": "ABOUT",
+      "titleFr": "À propos",
+      "titleAr": "من نحن",
+      "contentFr": "OROLOGIO est une boutique de montres en Algérie. Nous choisissons chaque modèle pour son caractère, sa lisibilité et la façon dont il se porte au quotidien, et nous le présentons tel qu'il est : photos réelles, prix en dinars, disponibilité à jour.\n\n## Notre façon de travailler\n\n- **Une sélection resserrée.** Nous préférons peu de modèles bien choisis à un catalogue sans fin.\n- **Des prix clairs.** Chaque prix est affiché en dinars (DA) ; le montant de la livraison est indiqué avant que vous ne confirmiez la commande.\n- **Le paiement à la livraison.** Vous réglez en espèces à la réception de votre colis. Aucun paiement n'est demandé en ligne.\n- **Un appel avant chaque envoi.** Notre équipe vous appelle pour confirmer votre commande avant de l'expédier.\n\n## La boutique\n\nVous pouvez aussi découvrir nos montres sur place, dans notre boutique : [À compléter : adresse de la boutique]. Horaires d'ouverture : [À compléter : jours et horaires]. En boutique, le règlement se fait en espèces ou par carte.\n\n## Notre histoire\n\n[À compléter : quelques phrases sur la création d'OROLOGIO, son fondateur et ce qui vous a amené à la montre.]\n\n## Nous écrire\n\nPour toute question, écrivez-nous sur WhatsApp ou par e-mail : nos coordonnées figurent en bas de chaque page.",
+      "contentAr": "OROLOGIO متجر للساعات في الجزائر. نختار كل موديل لطابعه ووضوح قراءته وراحته في الاستعمال اليومي، ونعرضه كما هو: صور حقيقية، وأسعار بالدينار، وتوفّر محدَّث.\n\n## طريقتنا في العمل\n\n- **تشكيلة مختارة بعناية.** نفضّل عددًا محدودًا من الموديلات المنتقاة على كتالوج لا ينتهي.\n- **أسعار واضحة.** كل سعر معروض بالدينار الجزائري، وتكلفة التوصيل تظهر لك قبل تأكيد الطلب.\n- **الدفع عند الاستلام.** تدفع نقدًا عند استلام طردك، ولا نطلب أي دفع عبر الإنترنت.\n- **مكالمة قبل كل شحن.** يتصل بك فريقنا لتأكيد طلبك قبل إرساله.\n\n## المتجر\n\nيمكنك أيضًا معاينة ساعاتنا في متجرنا: [يُستكمل: عنوان المتجر]. أوقات العمل: [يُستكمل: الأيام والساعات]. الدفع في المتجر نقدًا أو بالبطاقة.\n\n## قصتنا\n\n[يُستكمل: بضع جمل عن تأسيس OROLOGIO وصاحبه وما الذي قاده إلى عالم الساعات.]\n\n## تواصل معنا\n\nلأي سؤال، راسلنا عبر واتساب أو البريد الإلكتروني؛ تجد بيانات الاتصال أسفل كل صفحة."
+    },
+    {
+      "key": "FAQ",
+      "titleFr": "Questions fréquentes",
+      "titleAr": "الأسئلة الشائعة",
+      "contentFr": "Les réponses aux questions que l'on nous pose le plus souvent sur la commande, la livraison et le paiement. Vous ne trouvez pas la vôtre ? Écrivez-nous, nous répondons volontiers.",
+      "contentAr": "إجابات عن أكثر الأسئلة التي تصلنا حول الطلب والتوصيل والدفع. لم تجد سؤالك؟ راسلنا وسنجيبك بكل سرور."
+    },
+    {
+      "key": "SHIPPING",
+      "titleFr": "Livraison",
+      "titleAr": "التوصيل",
+      "contentFr": "Nous livrons partout en Algérie, dans les wilayas proposées au moment de la commande. Vous payez en espèces à la réception : aucun paiement n'est demandé en ligne.\n\n## Deux modes de livraison\n\n- **À domicile** : le livreur vous apporte le colis à l'adresse indiquée lors de la commande.\n- **En point relais (stop desk)** : vous retirez le colis au point relais du transporteur dans votre wilaya. Ce mode n'existe pas dans toutes les wilayas ; il vous est proposé au moment de la commande lorsqu'il est disponible.\n\n## Délais de livraison\n\n- **Alger** : 24 à 48 heures.\n- **Nord et Hauts-Plateaux** : 2 à 4 jours ouvrables.\n- **Sud** : 3 à 6 jours ouvrables.\n\nCes délais sont indicatifs et courent à partir de la confirmation de votre commande. Ils peuvent varier selon la disponibilité du transporteur et les jours fériés.\n\n## Frais de livraison\n\nLes frais dépendent de votre wilaya et du mode choisi. Ils s'ajoutent au prix des articles, et le total exact s'affiche avant que vous ne confirmiez la commande. Le tableau ci-dessous donne les frais indicatifs par wilaya.\n\n## Comment se passe votre commande\n\n1. Vous commandez sur le site, sans créer de compte, et vous recevez une référence de commande.\n2. Notre équipe vous appelle au numéro indiqué pour confirmer la commande avant l'expédition.\n3. Dès l'expédition, nous vous appelons ou vous envoyons un message pour confirmer votre adresse et convenir du créneau de livraison.\n4. Vous réglez le montant total en espèces à la réception.\n\n## Un problème à la réception ?\n\nSi la montre reçue ne correspond pas à votre commande ou présente un défaut, contactez-nous **sous 48 heures** après réception. L'article doit être retourné dans son emballage d'origine, non porté. Les détails figurent sur la page [Retours et échanges](/fr/pages/RETURNS).",
+      "contentAr": "نوصّل طلباتكم إلى كل أنحاء الجزائر، في الولايات المتاحة عند إتمام الطلب. وتدفعون نقدًا عند الاستلام، فلا نطلب أي دفع عبر الإنترنت.\n\n## طريقتان للتوصيل\n\n- **إلى المنزل**: يسلّمكم عامل التوصيل الطرد في العنوان الذي أدخلتموه عند الطلب.\n- **في نقطة الاستلام (ستوب ديسك)**: تستلمون طردكم من نقطة الاستلام التابعة لشركة التوصيل في ولايتكم. هذه الطريقة غير متوفرة في كل الولايات، وتظهر لكم عند الطلب إن كانت متاحة.\n\n## مدة التوصيل\n\n- **الجزائر العاصمة**: من 24 إلى 48 ساعة.\n- **الشمال والهضاب العليا**: من 2 إلى 4 أيام عمل.\n- **الجنوب**: من 3 إلى 6 أيام عمل.\n\nهذه المدد تقديرية، وتُحتسب ابتداءً من تأكيد طلبكم، وقد تتغيّر حسب توفّر شركة التوصيل وأيام العطل.\n\n## تكاليف التوصيل\n\nتختلف التكلفة حسب ولايتكم وطريقة التوصيل التي تختارونها، وتُضاف إلى سعر المنتجات. يظهر لكم المبلغ الإجمالي بدقة قبل تأكيد الطلب. ويبيّن الجدول أدناه التكاليف التقديرية لكل ولاية.\n\n## مراحل طلبكم\n\n1. تطلبون عبر الموقع دون الحاجة إلى إنشاء حساب، وتحصلون على رقم مرجعي للطلب.\n2. يتصل بكم فريقنا على الرقم الذي أدخلتموه لتأكيد الطلب قبل الشحن.\n3. فور شحن الطرد، نتصل بكم أو نراسلكم لتأكيد العنوان والاتفاق على موعد التوصيل.\n4. تدفعون المبلغ الإجمالي نقدًا عند الاستلام.\n\n## مشكلة عند الاستلام؟\n\nإذا كانت الساعة التي استلمتموها لا تطابق طلبكم أو بها عيب، تواصلوا معنا **خلال 48 ساعة** من الاستلام. ويجب إرجاع المنتج في غلافه الأصلي ودون استعمال. التفاصيل في صفحة [الإرجاع والاستبدال](/ar/pages/RETURNS)."
+    },
+    {
+      "key": "RETURNS",
+      "titleFr": "Retours et échanges",
+      "titleAr": "الإرجاع والاستبدال",
+      "contentFr": "Nous voulons que votre montre vous plaise. Cette page explique ce que vous pouvez faire si ce n'est pas le cas.\n\n## Délai\n\nVous disposez de [À compléter : délai de retour ou d'échange en jours] à compter de la réception pour nous demander un retour ou un échange.\n\n## Conditions\n\n[À compléter : état exigé (montre non portée, film de protection, étiquettes, boîte et documents d'origine), articles exclus (par exemple bracelets ajustés ou articles personnalisés).]\n\n## Comment faire une demande\n\n1. Écrivez-nous sur WhatsApp ou par e-mail en indiquant votre référence de commande.\n2. Nous vous expliquons la suite : [À compléter : retour par transporteur ou dépôt en boutique, adresse de retour].\n3. Après vérification de l'article, nous procédons à l'échange ou au remboursement.\n\n## Frais de retour\n\n[À compléter : qui prend en charge les frais de retour, selon le motif (erreur de notre part, article défectueux, changement d'avis).]\n\n## Remboursement\n\n[À compléter : mode de remboursement (espèces en boutique, virement, autre) et délai après réception de l'article.]\n\n## Article défectueux ou erreur de commande\n\nSi vous recevez un article défectueux ou différent de votre commande, contactez-nous dès la réception. [À compléter : solution proposée et délai pour le signaler.]",
+      "contentAr": "نريد أن تنال ساعتك إعجابك. توضّح هذه الصفحة ما يمكنك فعله إن لم يكن الأمر كذلك.\n\n## المهلة\n\nلديك [يُستكمل: مهلة الإرجاع أو الاستبدال بالأيام] ابتداءً من تاريخ الاستلام لتطلب الإرجاع أو الاستبدال.\n\n## الشروط\n\n[يُستكمل: الحالة المطلوبة (ساعة غير مستعملة، بغلافها الواقي وملصقاتها وعلبتها ووثائقها الأصلية)، والمنتجات المستثناة (مثل السوار المعدَّل المقاس أو المنتجات المخصّصة).]\n\n## كيف تقدّم طلبك\n\n1. راسلنا عبر واتساب أو البريد الإلكتروني مع ذكر الرقم المرجعي لطلبك.\n2. نشرح لك الخطوات التالية: [يُستكمل: الإرجاع عبر شركة التوصيل أو في المتجر، وعنوان الإرجاع].\n3. بعد فحص المنتج، نقوم بالاستبدال أو بردّ المبلغ.\n\n## تكاليف الإرجاع\n\n[يُستكمل: من يتحمّل تكاليف الإرجاع حسب السبب (خطأ منّا، منتج معيب، تغيير رأي).]\n\n## ردّ المبلغ\n\n[يُستكمل: طريقة ردّ المبلغ (نقدًا في المتجر، تحويل، غير ذلك) ومدّته بعد استلامنا للمنتج.]\n\n## منتج معيب أو خطأ في الطلب\n\nإذا وصلك منتج معيب أو مختلف عمّا طلبت، تواصل معنا فور استلامه. [يُستكمل: الحل المقترح والمهلة المتاحة للإبلاغ.]"
+    },
+    {
+      "key": "PRIVACY",
+      "titleFr": "Politique de confidentialité",
+      "titleAr": "سياسة الخصوصية",
+      "contentFr": "Cette page explique quelles informations nous recueillons, pourquoi, et ce que nous en faisons.\n\n## Qui est responsable\n\nLes informations sont traitées par [À compléter : nom légal de l'entreprise, forme juridique, adresse du siège, RC et NIF].\n\n## Ce que nous recueillons\n\nLorsque vous passez commande, nous vous demandons uniquement ce qui est nécessaire pour vous livrer :\n\n- votre nom et prénom ;\n- votre numéro de téléphone ;\n- votre wilaya, votre commune et votre adresse de livraison ;\n- une note facultative que vous pouvez ajouter à la commande.\n\nVous n'avez pas de compte à créer, et nous ne recueillons aucune donnée de carte bancaire : le paiement se fait à la livraison.\n\n## Pourquoi nous les utilisons\n\n- Confirmer votre commande par téléphone avant l'expédition.\n- Préparer et livrer votre colis ; votre nom, votre téléphone et votre adresse sont transmis au transporteur à cette seule fin.\n- Répondre à vos questions et traiter un éventuel retour.\n\nNous n'envoyons pas de publicité et nous ne vendons pas vos informations.\n\n## Dans votre navigateur\n\nVotre panier et la langue choisie sont enregistrés dans votre navigateur (stockage local) pour les retrouver à votre prochaine visite. Ils ne nous sont pas envoyés tant que vous ne passez pas commande. Le site n'utilise pas d'outil de mesure d'audience ni de traceur publicitaire.\n\n## Durée de conservation\n\nNous conservons les informations d'une commande pendant [À compléter : durée de conservation et motif, par exemple obligations comptables].\n\n## Vos droits\n\nVous pouvez demander à consulter, corriger ou supprimer les informations qui vous concernent en nous écrivant : [À compléter : adresse e-mail ou moyen de contact dédié]. [À compléter : références de la loi applicable à la protection des données personnelles, à faire valider.]",
+      "contentAr": "توضّح هذه الصفحة المعلومات التي نجمعها، ولماذا نجمعها، وكيف نستعملها.\n\n## الجهة المسؤولة\n\nتتولّى معالجة المعلومات [يُستكمل: الاسم القانوني للمؤسسة، شكلها القانوني، عنوان مقرها، رقم السجل التجاري ورقم التعريف الجبائي].\n\n## ما الذي نجمعه\n\nعند الطلب، لا نطلب منك إلا ما نحتاجه لتوصيل طلبك:\n\n- اسمك ولقبك؛\n- رقم هاتفك؛\n- ولايتك وبلديتك وعنوان التوصيل؛\n- ملاحظة اختيارية يمكنك إضافتها إلى الطلب.\n\nلا تحتاج إلى إنشاء حساب، ولا نجمع أي بيانات لبطاقة بنكية، فالدفع يتم عند الاستلام.\n\n## لماذا نستعملها\n\n- لتأكيد طلبك هاتفيًا قبل الشحن.\n- لتجهيز طردك وتوصيله؛ ويُرسَل اسمك وهاتفك وعنوانك إلى شركة التوصيل لهذا الغرض وحده.\n- للإجابة عن أسئلتك ومعالجة أي طلب إرجاع.\n\nلا نرسل إليك إعلانات، ولا نبيع معلوماتك.\n\n## في متصفحك\n\nتُحفظ سلّة مشترياتك واللغة التي اخترتها في متصفحك (التخزين المحلي) لتجدها في زيارتك القادمة، ولا تصلنا إلا عند إتمام الطلب. لا يستعمل الموقع أدوات لقياس الزيارات ولا أدوات تتبّع إعلانية.\n\n## مدة الاحتفاظ\n\nنحتفظ بمعلومات الطلب لمدة [يُستكمل: مدة الاحتفاظ وسببها، مثل الالتزامات المحاسبية].\n\n## حقوقك\n\nيمكنك طلب الاطلاع على معلوماتك أو تصحيحها أو حذفها بمراسلتنا على: [يُستكمل: البريد الإلكتروني أو وسيلة الاتصال المخصّصة]. [يُستكمل: مراجع القانون المطبَّق على حماية المعطيات الشخصية، بعد التحقق منها.]"
+    },
+    {
+      "key": "TERMS",
+      "titleFr": "Conditions générales de vente",
+      "titleAr": "الشروط العامة للبيع",
+      "contentFr": "Ces conditions s'appliquent aux commandes passées sur le site OROLOGIO. En passant commande, vous les acceptez.\n\n## Le vendeur\n\n[À compléter : nom légal de l'entreprise, forme juridique, adresse, RC, NIF, téléphone et e-mail.]\n\n## Produits et prix\n\n- Les prix sont indiqués en dinars algériens (DA). Les frais de livraison s'ajoutent au prix des articles et sont indiqués avant la confirmation de la commande.\n- Le prix et la disponibilité de chaque article sont vérifiés au moment où vous passez commande.\n- [À compléter : prix TTC ou non, mentions fiscales éventuelles.]\n\n## Commande\n\n1. Vous choisissez vos articles, puis vous indiquez votre nom, votre téléphone, votre wilaya, votre commune et votre adresse.\n2. Vous recevez une référence de commande à l'écran.\n3. Notre équipe vous appelle pour confirmer la commande. La commande est expédiée seulement après cette confirmation.\n\nNous pouvons ne pas confirmer une commande si un article n'est plus disponible ou si nous ne parvenons pas à vous joindre. [À compléter : autres motifs de refus ou d'annulation, et possibilité pour le client d'annuler.]\n\n## Paiement\n\nLe paiement se fait uniquement à la livraison, en espèces, au livreur. Aucun paiement n'est demandé en ligne.\n\n## Livraison\n\nLa livraison est assurée en Algérie, à domicile ou en point relais selon les wilayas. Les modalités et les frais sont détaillés sur la page Livraison. [À compléter : transfert des risques et délais.]\n\n## Retours et échanges\n\nLes conditions sont détaillées sur la page Retours et échanges.\n\n## Garantie\n\n[À compléter : garantie proposée sur les montres (durée, ce qu'elle couvre et ne couvre pas, démarche), et garantie d'authenticité le cas échéant.]\n\n## Litiges\n\n[À compléter : droit applicable, démarche amiable et juridiction compétente, à faire valider.]",
+      "contentAr": "تنطبق هذه الشروط على الطلبات المقدَّمة عبر موقع OROLOGIO. وبتقديمك للطلب فإنك توافق عليها.\n\n## البائع\n\n[يُستكمل: الاسم القانوني للمؤسسة، شكلها القانوني، عنوانها، رقم السجل التجاري، رقم التعريف الجبائي، الهاتف والبريد الإلكتروني.]\n\n## المنتجات والأسعار\n\n- الأسعار معروضة بالدينار الجزائري. تُضاف تكاليف التوصيل إلى سعر المنتجات، وتظهر قبل تأكيد الطلب.\n- نتحقّق من سعر كل منتج ومن توفّره لحظة تقديم الطلب.\n- [يُستكمل: هل الأسعار شاملة للرسوم، والبيانات الجبائية عند الاقتضاء.]\n\n## الطلب\n\n1. تختار منتجاتك، ثم تُدخل اسمك وهاتفك وولايتك وبلديتك وعنوانك.\n2. يظهر لك رقم مرجعي للطلب على الشاشة.\n3. يتصل بك فريقنا لتأكيد الطلب، ولا يُشحن الطلب إلا بعد هذا التأكيد.\n\nقد لا نؤكّد الطلب إذا لم يعد أحد المنتجات متوفرًا أو إذا تعذّر علينا الاتصال بك. [يُستكمل: أسباب أخرى للرفض أو الإلغاء، وإمكانية إلغاء الطلب من طرف الزبون.]\n\n## الدفع\n\nيتم الدفع عند الاستلام فقط، نقدًا لعامل التوصيل. لا نطلب أي دفع عبر الإنترنت.\n\n## التوصيل\n\nيتم التوصيل داخل الجزائر، إلى المنزل أو إلى نقطة الاستلام حسب الولاية. التفاصيل والتكاليف مبيّنة في صفحة التوصيل. [يُستكمل: انتقال المسؤولية عن الطرد والمُدد.]\n\n## الإرجاع والاستبدال\n\nالشروط مفصّلة في صفحة الإرجاع والاستبدال.\n\n## الضمان\n\n[يُستكمل: الضمان المقدَّم على الساعات (مدته، وما يشمله وما لا يشمله، وإجراءاته)، وضمان الأصالة عند الاقتضاء.]\n\n## النزاعات\n\n[يُستكمل: القانون المطبَّق، والتسوية الودية، والجهة القضائية المختصة، بعد التحقق منها.]"
+    }
+  ],
+  "faq": [
+    {
+      "id": "faq-seed-commande",
+      "questionFr": "Comment passer commande ?",
+      "questionAr": "كيف أطلب ساعة؟",
+      "answerFr": "Ajoutez la montre à votre panier, puis cliquez sur **Passer la commande**. Indiquez votre nom, votre téléphone, votre wilaya, votre commune et votre adresse, choisissez le mode de livraison et confirmez. Une référence de commande s'affiche à l'écran.",
+      "answerAr": "أضف الساعة إلى السلّة، ثم اضغط على **إتمام الطلب**. أدخل اسمك وهاتفك وولايتك وبلديتك وعنوانك، واختر طريقة التوصيل، ثم أكّد الطلب. سيظهر لك رقم مرجعي للطلب على الشاشة."
+    },
+    {
+      "id": "faq-seed-compte",
+      "questionFr": "Dois-je créer un compte ?",
+      "questionAr": "هل عليّ إنشاء حساب؟",
+      "answerFr": "Non. Vous commandez directement, sans compte ni mot de passe.",
+      "answerAr": "لا. تطلب مباشرة دون حساب ولا كلمة سر."
+    },
+    {
+      "id": "faq-seed-paiement",
+      "questionFr": "Comment se fait le paiement ?",
+      "questionAr": "كيف يتم الدفع؟",
+      "answerFr": "Le paiement se fait à la livraison, en espèces, au livreur. Aucun paiement n'est demandé en ligne. En boutique, vous pouvez régler en espèces ou par carte.",
+      "answerAr": "يتم الدفع نقدًا لعامل التوصيل عند الاستلام، ولا نطلب أي دفع عبر الإنترنت. أما في المتجر، فيمكنك الدفع نقدًا أو بالبطاقة."
+    },
+    {
+      "id": "faq-seed-confirmation",
+      "questionFr": "Comment ma commande est-elle confirmée ?",
+      "questionAr": "كيف يتم تأكيد طلبي؟",
+      "answerFr": "Après votre commande, notre équipe vous appelle au numéro indiqué pour la confirmer. Votre colis n'est expédié qu'après cette confirmation. Gardez votre référence de commande à portée de main.",
+      "answerAr": "بعد تقديم الطلب، يتصل بك فريقنا على الرقم الذي أدخلته لتأكيده. لا يُشحن طردك إلا بعد هذا التأكيد، فاحتفظ برقم طلبك في متناولك."
+    },
+    {
+      "id": "faq-seed-zones",
+      "questionFr": "Livrez-vous partout en Algérie ?",
+      "questionAr": "هل توصلون إلى كل ولايات الجزائر؟",
+      "answerFr": "Nous livrons uniquement en Algérie, dans les wilayas proposées au moment de la commande. La liste et les frais indicatifs figurent sur la page [Livraison](/fr/pages/SHIPPING).",
+      "answerAr": "نوصّل داخل الجزائر فقط، إلى الولايات المتاحة عند الطلب. تجد القائمة والتكاليف التقديرية في صفحة [التوصيل](/ar/pages/SHIPPING)."
+    },
+    {
+      "id": "faq-seed-frais",
+      "questionFr": "Combien coûte la livraison ?",
+      "questionAr": "كم تكلّف خدمة التوصيل؟",
+      "answerFr": "Les frais dépendent de votre wilaya et du mode de livraison. Ils sont ajoutés au prix des articles et le total exact s'affiche avant que vous ne confirmiez la commande.",
+      "answerAr": "تختلف التكلفة حسب ولايتك وطريقة التوصيل، وتُضاف إلى سعر المنتجات. يظهر لك المبلغ الإجمالي بدقة قبل تأكيد الطلب."
+    },
+    {
+      "id": "faq-seed-stop-desk",
+      "questionFr": "Quelle différence entre la livraison à domicile et le point relais ?",
+      "questionAr": "ما الفرق بين التوصيل إلى المنزل والاستلام من نقطة الاستلام؟",
+      "answerFr": "À domicile, le livreur vous apporte le colis à votre adresse. En point relais (stop desk), vous le retirez au point relais du transporteur dans votre wilaya. Le point relais n'est pas proposé dans toutes les wilayas : il apparaît au moment de la commande lorsqu'il est disponible.",
+      "answerAr": "في التوصيل إلى المنزل، يسلّمك عامل التوصيل الطرد في عنوانك. أما في نقطة الاستلام (ستوب ديسك)، فتستلمه من نقطة الاستلام التابعة لشركة التوصيل في ولايتك. ولا تتوفر هذه الطريقة في كل الولايات، وتظهر لك عند الطلب إن كانت متاحة."
+    },
+    {
+      "id": "faq-seed-delai",
+      "questionFr": "Quel est le délai de livraison ?",
+      "questionAr": "كم تستغرق مدة التوصيل؟",
+      "answerFr": "Comptez [À compléter : délai indicatif en jours ouvrables] à partir de la confirmation de votre commande.",
+      "answerAr": "تستغرق عادةً [يُستكمل: المدة التقديرية بأيام العمل] ابتداءً من تأكيد طلبك."
+    },
+    {
+      "id": "faq-seed-annulation",
+      "questionFr": "Puis-je modifier ou annuler ma commande ?",
+      "questionAr": "هل يمكنني تعديل طلبي أو إلغاؤه؟",
+      "answerFr": "Vous pouvez nous l'indiquer lors de l'appel de confirmation. [À compléter : possibilité de modifier ou d'annuler une commande après sa confirmation ou son expédition.]",
+      "answerAr": "يمكنك إخبارنا بذلك أثناء مكالمة التأكيد. [يُستكمل: إمكانية تعديل الطلب أو إلغائه بعد تأكيده أو شحنه.]"
+    },
+    {
+      "id": "faq-seed-disponibilite",
+      "questionFr": "Que se passe-t-il si un article n'est plus disponible ?",
+      "questionAr": "ماذا يحدث إذا لم يعد المنتج متوفرًا؟",
+      "answerFr": "La disponibilité est vérifiée au moment de la commande, puis à sa confirmation. Si un article n'est plus disponible, nous vous le disons lors de l'appel et nous ne l'expédions pas.",
+      "answerAr": "نتحقّق من توفّر المنتج عند تقديم الطلب ثم عند تأكيده. وإذا لم يعد متوفرًا، نخبرك بذلك أثناء المكالمة ولا نشحنه."
+    },
+    {
+      "id": "faq-seed-retours",
+      "questionFr": "Puis-je retourner ou échanger une montre ?",
+      "questionAr": "هل يمكنني إرجاع ساعة أو استبدالها؟",
+      "answerFr": "Oui, selon les conditions de la page [Retours et échanges](/fr/pages/RETURNS) : [À compléter : délai et conditions principales].",
+      "answerAr": "نعم، وفق الشروط المبيّنة في صفحة [الإرجاع والاستبدال](/ar/pages/RETURNS): [يُستكمل: المهلة والشروط الأساسية]."
+    },
+    {
+      "id": "faq-seed-garantie",
+      "questionFr": "Les montres sont-elles garanties ?",
+      "questionAr": "هل الساعات مضمونة؟",
+      "answerFr": "[À compléter : garantie proposée, durée, ce qu'elle couvre et comment la faire valoir.]",
+      "answerAr": "[يُستكمل: الضمان المقدَّم ومدته وما يشمله وكيفية الاستفادة منه.]"
+    },
+    {
+      "id": "faq-seed-authenticite",
+      "questionFr": "Comment savoir si une montre est authentique ?",
+      "questionAr": "كيف أتأكد من أصالة الساعة؟",
+      "answerFr": "[À compléter : origine des montres, documents fournis (facture, carte de garantie) et engagement d'authenticité.]",
+      "answerAr": "[يُستكمل: مصدر الساعات، والوثائق المرفقة (فاتورة، بطاقة ضمان)، والالتزام بالأصالة.]"
+    },
+    {
+      "id": "faq-seed-boutique",
+      "questionFr": "Puis-je voir les montres en boutique ?",
+      "questionAr": "هل يمكنني معاينة الساعات في المتجر؟",
+      "answerFr": "Oui, vous pouvez nous rendre visite : [À compléter : adresse et horaires de la boutique]. En boutique, vous réglez en espèces ou par carte.",
+      "answerAr": "نعم، يسعدنا استقبالك: [يُستكمل: عنوان المتجر وأوقات العمل]. وفي المتجر يمكنك الدفع نقدًا أو بالبطاقة."
+    },
+    {
+      "id": "faq-seed-contact",
+      "questionFr": "Comment vous contacter ?",
+      "questionAr": "كيف أتواصل معكم؟",
+      "answerFr": "Écrivez-nous sur WhatsApp ou par e-mail : nos coordonnées sont en bas de chaque page et sous cette liste. WhatsApp nous sert à répondre à vos questions ; les commandes se passent sur le site.",
+      "answerAr": "راسلنا عبر واتساب أو البريد الإلكتروني؛ تجد بيانات الاتصال أسفل كل صفحة وتحت هذه القائمة. نستعمل واتساب للإجابة عن أسئلتكم، أما الطلبات فتتم عبر الموقع."
+    }
+  ]
+}

@@ -2,17 +2,19 @@ import { useEffect } from 'react';
 import { useAnimate } from 'framer-motion';
 import { Outlet, useLoaderData, useLocation, useNavigation } from 'react-router';
 import { useT } from '@/lib/i18n';
-import type { Category, StoreSettings } from '@/types/catalog';
+import type { Category, PageLink, StoreSettings } from '@/types/catalog';
 import { Header } from './Header';
 import { Footer } from './Footer';
 
 export interface LayoutData {
   categories: Category[];
   settings: StoreSettings | null;
+  /** Published information pages; only these get a footer link. */
+  pages: PageLink[];
 }
 
 export function SiteLayout() {
-  const { settings } = useLoaderData() as LayoutData;
+  const { settings, pages } = useLoaderData() as LayoutData;
   const navigation = useNavigation();
   const t = useT();
   const busy = navigation.state === 'loading';
@@ -38,7 +40,7 @@ export function SiteLayout() {
       >
         {t('nav', 'skipToContent')}
       </a>
-      <Header />
+      <Header publishedPages={pages.map((p) => p.key)} />
       <div
         className={`h-0.5 bg-champagne transition-opacity ${busy ? 'opacity-100' : 'opacity-0'}`}
         aria-hidden="true"
@@ -52,7 +54,7 @@ export function SiteLayout() {
       >
         <Outlet />
       </main>
-      <Footer settings={settings} />
+      <Footer settings={settings} publishedPages={pages.map((p) => p.key)} />
     </div>
   );
 }

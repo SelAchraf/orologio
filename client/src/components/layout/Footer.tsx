@@ -2,14 +2,21 @@ import { Link } from 'react-router';
 import { Mail, MapPin } from 'lucide-react';
 import { pick, useLocale, useT } from '@/lib/i18n';
 import { paths } from '@/lib/paths';
-import type { StoreSettings } from '@/types/catalog';
+import type { PageKey, StoreSettings } from '@/types/catalog';
 import { Container } from '../ui/Container';
 import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from '../ui/BrandIcons';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 const POLICY_KEYS = ['about', 'shipping', 'returns', 'faq', 'privacy', 'terms'] as const;
 
-export function Footer({ settings }: { settings: StoreSettings | null }) {
+export function Footer({
+  settings,
+  publishedPages,
+}: {
+  settings: StoreSettings | null;
+  /** Only published pages are linked; an unpublished page would show "Page introuvable". */
+  publishedPages: PageKey[];
+}) {
   const { locale } = useLocale();
   const t = useT();
   const storeName = settings ? pick(settings, 'storeName', locale) : 'OROLOGIO';
@@ -26,6 +33,9 @@ export function Footer({ settings }: { settings: StoreSettings | null }) {
     { label: 'TikTok', href: settings?.tiktokUrl, Icon: TikTokIcon },
   ].filter((s): s is typeof s & { href: string } => Boolean(s.href));
 
+  const policies = POLICY_KEYS.filter((key) =>
+    publishedPages.includes(key.toUpperCase() as PageKey),
+  );
   const hasContact = Boolean(settings?.whatsappNumber || settings?.contactEmail || address);
 
   const linkClass = 'link-draw text-charcoal transition-colors hover:text-forest';
@@ -95,18 +105,20 @@ export function Footer({ settings }: { settings: StoreSettings | null }) {
             </div>
           )}
 
-          <div>
-            <h2 className="text-sm font-semibold text-forest">{t('footer', 'policies')}</h2>
-            <ul className="mt-5 space-y-3 text-sm">
-              {POLICY_KEYS.map((key) => (
-                <li key={key}>
-                  <Link to={paths.page(locale, key.toUpperCase())} className={linkClass}>
-                    {t('footer', key)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {policies.length > 0 && (
+            <div>
+              <h2 className="text-sm font-semibold text-forest">{t('footer', 'policies')}</h2>
+              <ul className="mt-5 space-y-3 text-sm">
+                {policies.map((key) => (
+                  <li key={key}>
+                    <Link to={paths.page(locale, key.toUpperCase())} className={linkClass}>
+                      {t('footer', key)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {socials.length > 0 && (
             <div>
