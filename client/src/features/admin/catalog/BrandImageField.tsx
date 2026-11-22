@@ -1,95 +1,71 @@
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent } from 'react';
-import { ImagePlus, RefreshCw, Trash2 } from 'lucide-react';
+import { ImagePlus, RefreshCw, Trash2, Undo2 } from 'lucide-react';
 import { useT } from '@/lib/i18n';
-import { removeBrandImage, uploadBrandImage } from '@/services/admin';
-import type { AdminBrand } from '@/types/admin';
-import type { useAction } from '@/features/admin/useAction';
+import type { ActionMessage } from '@/features/admin/useAction';
 import { MAX_BYTES, TYPES } from './form';
+import type { ImageChange } from './imageDraft';
 
 const iconButton =
   'flex size-10 items-center justify-center border border-line bg-white text-forest transition-colors hover:border-forest disabled:cursor-not-allowed disabled:opacity-40';
 
 /**
- * Square logo well for one brand row: click or drop a file to upload, instant local preview,
- * replace and remove.
- *
- * With an existing `brand` the file is sent at once. On the creation row (`brand` null) the file
- * is only staged through `onStage`, and the row uploads it once the brand exists. The row owns
- * `action`, so its result message is shown across the full row width.
+ * Square logo well of the brand form: click or drop a file, instant local preview, replace and
+ * remove. Nothing is sent from here (D-035): the choice is kept in `change` and the page applies
+ * it when Save (or Create) is pressed. `savedUrl` is the saved logo.
  */
 export function BrandImageField({
-  brand,
+  savedUrl,
   name,
-  staged,
-  onStage,
-  onChanged,
-  action,
+  change,
+  onChange,
+  onMessage,
+  disabled,
 }: {
-  brand: AdminBrand | null;
+  savedUrl: string | null;
   /** Current brand name, for the monogram placeholder. */
   name: string;
-  staged?: File | null;
-  onStage?: (file: File | null) => void;
-  onChanged: () => void;
-  action: ReturnType<typeof useAction>;
+  change: ImageChange;
+  onChange: (change: ImageChange) => void;
+  onMessage: (msg: ActionMessage) => void;
+  /** True while the page saves. */
+  disabled: boolean;
 }) {
   const t = useT();
   const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
-  const { setMsg, busy, run } = action;
+  const busy = disabled;
   const [dragging, setDragging] = useState(false);
-  // Local preview of the file being uploaded to an existing brand.
-  const [preview, setPreview] = useState<string | null>(null);
 
-  // Local preview of the file staged on the creation row; released when it changes.
-  const stagedUrl = useMemo(() => (staged ? URL.createObjectURL(staged) : null), [staged]);
+  // Local preview of the chosen file; released when it changes.
+  const file = change && 'file' in change ? change.file : null;
+  const fileUrl = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
   useEffect(() => {
-    if (!stagedUrl) return;
-    return () => URL.revokeObjectURL(stagedUrl);
-  }, [stagedUrl]);
+    if (!fileUrl) return;
+    return () => URL.revokeObjectURL(fileUrl);
+  }, [fileUrl]);
 
-  const shown = preview ?? stagedUrl ?? brand?.imageUrl ?? null;
+  const removing = Boolean(change && 'remove' in change);
+  const shown = fileUrl ?? (removing ? null : savedUrl);
 
-  async function accept(file: File | undefined) {
-    if (!file) return;
-    if (!TYPES.includes(file.type) || file.size > MAX_BYTES) {
-      setMsg({ kind: 'error', text: t('adminCatalog', 'imageInvalid') });
+  function accept(picked: File | undefined) {
+    if (!picked) return;
+    if (!TYPES.includes(picked.type) || picked.size > MAX_BYTES) {
+      onMessage({ kind: 'error', text: t('adminCatalog', 'imageInvalid') });
       return;
     }
-    if (!brand) {
-      setMsg(null);
-      onStage?.(file);
-      return;
-    }
-    const local = URL.createObjectURL(file);
-    setPreview(local);
-    const ok = await run(() => uploadBrandImage(brand.id, file), {
-      success: t('adminCatalog', 'brandLogoSaved'),
-      error: t('adminCatalog', 'imageInvalid'),
-      unavailable: t('adminCatalog', 'uploadsUnavailable'),
-    });
-    setPreview(null);
-    URL.revokeObjectURL(local);
-    if (ok) onChanged();
+    onMessage(null);
+    onChange({ file: picked });
   }
 
-  async function remove() {
-    if (!brand) {
-      onStage?.(null);
-      return;
-    }
-    if (!window.confirm(t('adminCatalog', 'brandLogoConfirmRemove'))) return;
-    const ok = await run(() => removeBrandImage(brand.id), {
-      success: t('adminCatalog', 'brandLogoRemoved'),
-      error: t('admin', 'saveError'),
-    });
-    if (ok) onChanged();
+  function remove() {
+    onMessage(null);
+    onChange(savedUrl ? { remove: true } : null);
   }
 
   function onDrop(e: DragEvent<HTMLLabelElement>) {
     e.preventDefault();
     setDragging(false);
-    if (!busy) void accept(e.dataTransfer.files[0]);
+    if (!busy) accept(e.dataTransfer.files[0]);
   }
 
   const monogram = name.trim().charAt(0).toUpperCase();
@@ -122,7 +98,7 @@ export function BrandImageField({
           aria-describedby={`${inputId}-hint`}
           disabled={busy}
           onChange={(e) => {
-            void accept(e.currentTarget.files?.[0]);
+            accept(e.currentTarget.files?.[0]);
             e.currentTarget.value = '';
           }}
         />
@@ -132,7 +108,7 @@ export function BrandImageField({
             alt=""
             width={80}
             height={80}
-            className={`size-full bg-white object-contain p-1.5 transition-opacity ${busy ? 'opacity-40' : ''}`}
+            className={`size-full bg-white object-contain p-1.5 transition-opacity ${busy && file ? 'opacity-40' : ''}`}
           />
         ) : monogram ? (
           <span className="font-display text-3xl text-forest/40" aria-hidden="true">
@@ -141,7 +117,7 @@ export function BrandImageField({
         ) : (
           <ImagePlus className="size-6 text-muted" aria-hidden="true" />
         )}
-        {busy && (
+        {busy && change && (
           <span
             className="absolute size-5 animate-spin rounded-full border-2 border-forest border-t-transparent"
             aria-hidden="true"
@@ -177,5 +153,33 @@ export function BrandImageField({
         </div>
       )}
     </div>
+  );
+}
+
+/** Edit page: what Save will do with the logo, and a link to undo it. */
+export function BrandImagePending({
+  change,
+  onUndo,
+  disabled,
+}: {
+  change: ImageChange;
+  onUndo: () => void;
+  disabled: boolean;
+}) {
+  const t = useT();
+  if (!change) return null;
+  return (
+    <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+      {t('adminCatalog', 'file' in change ? 'brandLogoChangePending' : 'brandLogoRemovePending')}
+      <button
+        type="button"
+        className="inline-flex items-center gap-1 text-forest underline underline-offset-4 disabled:opacity-40"
+        onClick={onUndo}
+        disabled={disabled}
+      >
+        <Undo2 className="size-3.5" aria-hidden="true" />
+        {t('adminCatalog', 'imageUndo')}
+      </button>
+    </p>
   );
 }

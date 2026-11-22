@@ -3,15 +3,21 @@ import { useLoaderData, useNavigate, useRevalidator } from 'react-router';
 import { useLocale, useT } from '@/lib/i18n';
 import { adminPaths } from '@/lib/paths';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { createBrand, updateBrand, uploadBrandImage } from '@/services/admin';
+import { createBrand, removeBrandImage, updateBrand, uploadBrandImage } from '@/services/admin';
 import { ApiError } from '@/services/api';
 import type { AdminBrand } from '@/types/admin';
 import { Checkbox, Input, Label } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
-import { useAction } from '@/features/admin/useAction';
+import { useAction, type ActionMessage } from '@/features/admin/useAction';
 import { useFormDirty } from '@/features/admin/useFormDirty';
 import { SLUG_HTML_PATTERN, text } from '@/features/admin/catalog/form';
-import { BrandImageField } from '@/features/admin/catalog/BrandImageField';
+import { BrandImageField, BrandImagePending } from '@/features/admin/catalog/BrandImageField';
+import {
+  applyImageChange,
+  imageChangeSnapshot,
+  imageErrorKey,
+  type ImageChange,
+} from '@/features/admin/catalog/imageDraft';
 import {
   AdminFormActions,
   AdminFormHeader,
@@ -30,19 +36,26 @@ export function AdminBrandEditPage() {
   const t = useT();
   const navigate = useNavigate();
   const revalidator = useRevalidator();
-  const { msg, busy, run } = useAction();
-  const formRef = useRef<HTMLFormElement>(null);
-  const { dirty } = useFormDirty(formRef);
-  const logo = useAction();
-  // Name typed so far, for the logo placeholder; a logo chosen before the brand exists waits here.
+  const { msg, setMsg, busy, run } = useAction();
+  // Name typed so far, for the logo placeholder.
   const [name, setName] = useState(brand?.name ?? '');
-  const [stagedLogo, setStagedLogo] = useState<File | null>(null);
+  /**
+   * Logo change kept until Save (D-035). On the create page it can only be a new file, uploaded
+   * right after the brand is created.
+   */
+  const [logoChange, setLogoChange] = useState<ImageChange>(null);
+  const [logoMsg, setLogoMsg] = useState<ActionMessage>(null);
+  const [logoSaving, setLogoSaving] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const { dirty, reset } = useFormDirty(formRef, imageChangeSnapshot(logoChange));
+  const saving = busy || logoSaving;
   const title = brand ? brand.name : t('adminCatalog', 'newBrand');
   usePageMeta(title);
   const list = adminPaths.brands(locale);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (saving) return;
     const form = new FormData(e.currentTarget);
     const slug = text(form, 'slug');
     const base = { name: text(form, 'name'), isActive: form.get('isActive') === 'on' };
@@ -62,9 +75,26 @@ export function AdminBrandEditPage() {
     );
     if (!ok) return;
 
-    if (created && stagedLogo) {
+    if (brand && logoChange) {
+      setLogoSaving(true);
+      const failure = await applyImageChange(logoChange, {
+        upload: (file) => uploadBrandImage(brand.id, file),
+        remove: () => removeBrandImage(brand.id),
+      });
+      setLogoSaving(false);
+      if (failure) {
+        // The fields are saved; the logo change stays pending so Save can be pressed again.
+        reset('');
+        revalidator.revalidate();
+        const key = imageErrorKey(failure.step, failure.error);
+        setMsg({ kind: 'error', text: key ? t('adminCatalog', key) : t('admin', 'saveError') });
+        return;
+      }
+    }
+
+    if (created && logoChange && 'file' in logoChange) {
       try {
-        await uploadBrandImage(created.id, stagedLogo);
+        await uploadBrandImage(created.id, logoChange.file);
       } catch (err) {
         // The brand exists; open its edit page so the logo can be added again.
         const message =
@@ -94,19 +124,29 @@ export function AdminBrandEditPage() {
           </h2>
           <div className="sm:col-span-2">
             <BrandImageField
-              brand={brand}
+              savedUrl={brand?.imageUrl ?? null}
               name={name}
-              staged={stagedLogo}
-              onStage={setStagedLogo}
-              onChanged={() => revalidator.revalidate()}
-              action={logo}
+              change={logoChange}
+              onChange={setLogoChange}
+              onMessage={setLogoMsg}
+              disabled={saving}
             />
-            {!brand && stagedLogo && (
+            {!brand && logoChange && (
               <p className="mt-2 text-xs text-muted">{t('adminCatalog', 'brandLogoPending')}</p>
             )}
-            {logo.msg && (
+            {brand && (
+              <BrandImagePending
+                change={logoChange}
+                onUndo={() => {
+                  setLogoMsg(null);
+                  setLogoChange(null);
+                }}
+                disabled={saving}
+              />
+            )}
+            {logoMsg && (
               <div className="mt-3">
-                <Notice kind={logo.msg.kind}>{logo.msg.text}</Notice>
+                <Notice kind={logoMsg.kind}>{logoMsg.text}</Notice>
               </div>
             )}
           </div>
@@ -148,7 +188,7 @@ export function AdminBrandEditPage() {
         </section>
 
         <AdminFormActions
-          busy={busy}
+          busy={saving}
           cancelTo={list}
           msg={msg}
           dirty={brand ? dirty : undefined}

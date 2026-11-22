@@ -4,7 +4,15 @@ import { ArrowLeft } from 'lucide-react';
 import { pick, useLocale, useT } from '@/lib/i18n';
 import { adminPaths, paths } from '@/lib/paths';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { createProduct, deleteProduct, updateProduct, uploadProductImage } from '@/services/admin';
+import {
+  createProduct,
+  deleteProduct,
+  deleteProductImage,
+  reorderProductImages,
+  updateProduct,
+  updateProductImage,
+  uploadProductImage,
+} from '@/services/admin';
 import type {
   AdminAttribute,
   AdminBrand,
@@ -26,7 +34,18 @@ import {
 import { FieldError, FieldHint } from '@/features/admin/catalog/FieldError';
 import { VariantFields } from '@/features/admin/catalog/VariantFields';
 import { VariantsEditor } from '@/features/admin/catalog/VariantsEditor';
-import { ProductImagesField, type StagedImage } from '@/features/admin/catalog/ProductImagesField';
+import { ProductImagesField } from '@/features/admin/catalog/ProductImagesField';
+import {
+  applyProductImages,
+  countImageSteps,
+  draftFromSaved,
+  imageErrorKey,
+  pendingImagesSnapshot,
+  revokeDropped,
+  withKnownVariants,
+  type DraftImage,
+  type ProductImageApi,
+} from '@/features/admin/catalog/imageDraft';
 import { attributeName, valueLabel } from '@/features/catalog/attribute-labels';
 
 export interface AdminProductEditData {
@@ -45,6 +64,13 @@ export interface AdminProductEditData {
 const FORM_ID = 'product-form';
 /** Prefix of the first-variant inputs on the create page (ids `first-sku`, `first-price`…). */
 const FIRST = 'first';
+
+const imageApi: ProductImageApi = {
+  remove: deleteProductImage,
+  upload: (productId, file, variantId) => uploadProductImage(productId, file, { variantId }),
+  link: (productId, imageId, variantId) => updateProductImage(productId, imageId, { variantId }),
+  reorder: reorderProductImages,
+};
 
 /** Each attribute posts its value ids under `attr-<id>` (a select, or checkboxes when multiple). */
 function readProduct(form: FormData, attributes: AdminAttribute[]): ProductInput {
@@ -105,13 +131,25 @@ function ProductEditor({ product, categories, brands, attributes }: AdminProduct
   const revalidator = useRevalidator();
   const { msg, setMsg, busy, run } = useAction();
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [staged, setStaged] = useState<StagedImage[]>([]);
+  /**
+   * The gallery as it will be after Save: saved images and new files, in order (D-035). On the
+   * create page it holds only new files, uploaded once the product exists.
+   */
+  const [draftImages, setDraftImages] = useState<DraftImage[]>(() =>
+    draftFromSaved(product?.images ?? []),
+  );
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  // A variant deleted on this page shares its images on the server; forget links to it here too.
+  const images = product
+    ? withKnownVariants(draftImages, new Set(product.variants.map((v) => v.id)))
+    : draftImages;
+  const pendingImages = product ? pendingImagesSnapshot(product.images, images) : '';
   const formRef = useRef<HTMLFormElement>(null);
-  const { dirty } = useFormDirty(formRef);
+  const { dirty, reset } = useFormDirty(formRef, pendingImages);
   const selected = new Set(product?.categories.map((c) => c.id));
   const selectedValues = new Set(product?.attributeValues.map((v) => v.id));
-  const saving = busy || progress !== null;
+  // Also wait for fresh product data, which the next image save compares against.
+  const saving = busy || progress !== null || revalidator.state !== 'idle';
   const onChanged = () => revalidator.revalidate();
 
   /** Shared props for a product field: attached to the bar form, with its hint and error. */
@@ -148,6 +186,7 @@ function ProductEditor({ product, categories, brands, attributes }: AdminProduct
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (saving) return;
     const formEl = e.currentTarget;
     const form = new FormData(formEl);
     const found = collectFieldErrors(formEl, messageFor);
@@ -183,12 +222,35 @@ function ProductEditor({ product, categories, brands, attributes }: AdminProduct
           }),
         text409,
       );
-      // Like the category and brand pages: a successful save returns to the list with a notice.
-      if (ok) {
-        navigate(adminPaths.products(locale), {
-          state: { flash: { kind: 'success', text: t('admin', 'saved') } } satisfies FlashState,
-        });
+      if (!ok) return;
+
+      // The fields are saved; now the pending image changes, in a safe order (D-035).
+      if (pendingImages) {
+        const total = countImageSteps(product.images, images);
+        let done = 0;
+        setProgress({ done, total });
+        const result = await applyProductImages(product.id, product.images, images, imageApi, () =>
+          setProgress({ done: ++done, total }),
+        );
+        setProgress(null);
+        revokeDropped(images, result.draft);
+        if (result.failure) {
+          // Keep what was not applied as pending, so Save can be pressed again.
+          setDraftImages(result.draft);
+          reset('');
+          revalidator.revalidate();
+          const key = imageErrorKey(result.failure.step, result.failure.error);
+          setMsg({
+            kind: 'error',
+            text: key ? t('adminCatalog', key) : t('admin', 'saveError'),
+          });
+          return;
+        }
       }
+      // Like the category and brand pages: a successful save returns to the list with a notice.
+      navigate(adminPaths.products(locale), {
+        state: { flash: { kind: 'success', text: t('admin', 'saved') } } satisfies FlashState,
+      });
       return;
     }
 
@@ -205,15 +267,16 @@ function ProductEditor({ product, categories, brands, attributes }: AdminProduct
 
     // The product exists now: send the staged images in the order they were arranged.
     let failed = 0;
-    if (staged.length) {
-      setProgress({ done: 0, total: staged.length });
-      for (const [i, image] of staged.entries()) {
+    const files = images.flatMap((i) => (i.file ? [i.file] : []));
+    if (files.length) {
+      setProgress({ done: 0, total: files.length });
+      for (const [i, file] of files.entries()) {
         try {
-          await uploadProductImage(created.id, image.file, {});
+          await uploadProductImage(created.id, file, {});
         } catch {
           failed += 1;
         }
-        setProgress({ done: i + 1, total: staged.length });
+        setProgress({ done: i + 1, total: files.length });
       }
     }
     navigate(adminPaths.product(locale, created.id), {
@@ -436,10 +499,10 @@ function ProductEditor({ product, categories, brands, attributes }: AdminProduct
           </Card>
 
           <ProductImagesField
-            product={product}
-            staged={staged}
-            onStagedChange={setStaged}
-            onChanged={onChanged}
+            images={images}
+            onChange={setDraftImages}
+            variants={product?.variants ?? null}
+            disabled={saving}
           />
 
           <Card

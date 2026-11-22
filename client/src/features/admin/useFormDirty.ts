@@ -4,8 +4,9 @@ type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 /**
  * Snapshot of what the form would send: every named, enabled control (including controls joined
- * through the `form` attribute), in document order. File inputs are left out: on edit pages an
- * image is uploaded on its own, not by the Save button.
+ * through the `form` attribute), in document order. File inputs are left out: a file input is
+ * cleared after each pick, so it never holds the chosen image. Image fields keep their pending
+ * changes in React state instead and the page passes them as `extra` (D-035).
  */
 export function formSnapshot(form: HTMLFormElement) {
   const parts: string[] = [];
@@ -31,8 +32,10 @@ export function formSnapshot(form: HTMLFormElement) {
 /**
  * Whether a form differs from what it held when the page opened, so Save can stay disabled until
  * something changes. `extra` covers state that is not in form fields (e.g. a list kept in React
- * state); pass a stable string such as a JSON snapshot. Call `reset()` after a save that keeps the
- * page open, so the saved values become the new starting point.
+ * state, or pending image changes); pass a stable string such as a JSON snapshot. Call `reset()`
+ * after a save that keeps the page open, so the saved values become the new starting point. Pass
+ * `reset(extraBaseline)` when part of the extra state was not saved: e.g. `reset('')` when `extra`
+ * is '' for "no pending changes", so changes that are still pending keep Save enabled.
  */
 export function useFormDirty(formRef: RefObject<HTMLFormElement | null>, extra = '') {
   const baseline = useRef<string | null>(null);
@@ -69,11 +72,14 @@ export function useFormDirty(formRef: RefObject<HTMLFormElement | null>, extra =
     };
   }, [formRef]);
 
-  const reset = useCallback(() => {
-    if (formRef.current) baseline.current = formSnapshot(formRef.current);
-    setFormDirty(false);
-    setExtraBaseline(extra);
-  }, [formRef, extra]);
+  const reset = useCallback(
+    (extraBaseline: string = extra) => {
+      if (formRef.current) baseline.current = formSnapshot(formRef.current);
+      setFormDirty(false);
+      setExtraBaseline(extraBaseline);
+    },
+    [formRef, extra],
+  );
 
   return { dirty: formDirty || extra !== extraBaseline, reset };
 }

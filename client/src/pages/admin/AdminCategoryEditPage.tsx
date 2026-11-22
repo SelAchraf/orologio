@@ -3,15 +3,26 @@ import { useLoaderData, useNavigate, useRevalidator } from 'react-router';
 import { pick, useLocale, useT } from '@/lib/i18n';
 import { adminPaths } from '@/lib/paths';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { createCategory, updateCategory, uploadCategoryImage } from '@/services/admin';
+import {
+  createCategory,
+  removeCategoryImage,
+  updateCategory,
+  uploadCategoryImage,
+} from '@/services/admin';
 import { ApiError } from '@/services/api';
 import type { AdminCategory } from '@/types/admin';
 import { Checkbox, Input, Label } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
-import { useAction } from '@/features/admin/useAction';
+import { useAction, type ActionMessage } from '@/features/admin/useAction';
 import { useFormDirty } from '@/features/admin/useFormDirty';
 import { SLUG_HTML_PATTERN, text, textareaClass } from '@/features/admin/catalog/form';
 import { CategoryImageField } from '@/features/admin/catalog/CategoryImageField';
+import {
+  applyImageChange,
+  imageChangeSnapshot,
+  imageErrorKey,
+  type ImageChange,
+} from '@/features/admin/catalog/imageDraft';
 import {
   AdminFormActions,
   AdminFormHeader,
@@ -30,18 +41,24 @@ export function AdminCategoryEditPage() {
   const t = useT();
   const navigate = useNavigate();
   const revalidator = useRevalidator();
-  const { msg, busy, run } = useAction();
+  const { msg, setMsg, busy, run } = useAction();
+  /**
+   * Picture change kept until Save (D-035). On the create page it can only be a new file,
+   * uploaded right after the category is created.
+   */
+  const [imageChange, setImageChange] = useState<ImageChange>(null);
+  const [imageMsg, setImageMsg] = useState<ActionMessage>(null);
+  const [imageSaving, setImageSaving] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
-  const { dirty } = useFormDirty(formRef);
-  const image = useAction();
-  /** Image picked before the category exists; uploaded right after it is created. */
-  const [stagedImage, setStagedImage] = useState<File | null>(null);
+  const { dirty, reset } = useFormDirty(formRef, imageChangeSnapshot(imageChange));
+  const saving = busy || imageSaving;
   const title = category ? pick(category, 'name', locale) : t('adminCatalog', 'newCategory');
   usePageMeta(title);
   const list = adminPaths.categories(locale);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (saving) return;
     const form = new FormData(e.currentTarget);
     const slug = text(form, 'slug');
     const descriptionFr = text(form, 'descriptionFr');
@@ -78,9 +95,26 @@ export function AdminCategoryEditPage() {
     );
     if (!ok) return;
 
-    if (created && stagedImage) {
+    if (category && imageChange) {
+      setImageSaving(true);
+      const failure = await applyImageChange(imageChange, {
+        upload: (file) => uploadCategoryImage(category.id, file),
+        remove: () => removeCategoryImage(category.id),
+      });
+      setImageSaving(false);
+      if (failure) {
+        // The fields are saved; the picture change stays pending so Save can be pressed again.
+        reset('');
+        revalidator.revalidate();
+        const key = imageErrorKey(failure.step, failure.error);
+        setMsg({ kind: 'error', text: key ? t('adminCatalog', key) : t('admin', 'saveError') });
+        return;
+      }
+    }
+
+    if (created && imageChange && 'file' in imageChange) {
       try {
-        await uploadCategoryImage(created.id, stagedImage);
+        await uploadCategoryImage(created.id, imageChange.file);
       } catch (err) {
         // The category exists; open its edit page so the image can be added again.
         const message =
@@ -198,21 +232,22 @@ export function AdminCategoryEditPage() {
 
         <section className="border border-line bg-white p-6">
           <CategoryImageField
-            category={category}
-            staged={stagedImage}
-            onStage={setStagedImage}
-            onChanged={() => revalidator.revalidate()}
-            action={image}
+            savedUrl={category?.imageUrl ?? null}
+            isNew={!category}
+            change={imageChange}
+            onChange={setImageChange}
+            onMessage={setImageMsg}
+            disabled={saving}
           />
-          {image.msg && (
+          {imageMsg && (
             <div className="mt-3">
-              <Notice kind={image.msg.kind}>{image.msg.text}</Notice>
+              <Notice kind={imageMsg.kind}>{imageMsg.text}</Notice>
             </div>
           )}
         </section>
 
         <AdminFormActions
-          busy={busy}
+          busy={saving}
           cancelTo={list}
           msg={msg}
           dirty={category ? dirty : undefined}

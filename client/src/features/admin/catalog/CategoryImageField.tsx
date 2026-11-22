@@ -1,88 +1,70 @@
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent } from 'react';
-import { ImagePlus, RefreshCw, Trash2 } from 'lucide-react';
+import { ImagePlus, RefreshCw, Trash2, Undo2 } from 'lucide-react';
 import { useT } from '@/lib/i18n';
-import { removeCategoryImage, uploadCategoryImage } from '@/services/admin';
-import type { AdminCategory } from '@/types/admin';
-import type { useAction } from '@/features/admin/useAction';
+import type { ActionMessage } from '@/features/admin/useAction';
 import { MAX_BYTES, TYPES } from './form';
+import type { ImageChange } from './imageDraft';
 
 const iconButton =
   'flex min-h-10 items-center justify-center gap-2 border border-line bg-white px-3 text-sm text-forest transition-colors hover:border-forest disabled:cursor-not-allowed disabled:opacity-40';
 
 /**
  * The category's picture, shown on the home page Collections cards (3:2, cropped to fill).
- * Click or drop a file. For an existing `category` the file is uploaded at once; in the creation
- * form (`category` null) it is staged through `onStage` and uploaded once the category exists.
+ * Click or drop a file. Nothing is sent from here (D-035): picking, replacing or removing only
+ * sets `change`, with an instant preview, and the page applies it when Save (or Create) is
+ * pressed. `savedUrl` is the saved picture; `isNew` is true on the creation form.
  */
 export function CategoryImageField({
-  category,
-  staged,
-  onStage,
-  onChanged,
-  action,
+  savedUrl,
+  isNew,
+  change,
+  onChange,
+  onMessage,
+  disabled,
 }: {
-  category: AdminCategory | null;
-  staged: File | null;
-  onStage: (file: File | null) => void;
-  onChanged: () => void;
-  action: ReturnType<typeof useAction>;
+  savedUrl: string | null;
+  isNew: boolean;
+  change: ImageChange;
+  onChange: (change: ImageChange) => void;
+  onMessage: (msg: ActionMessage) => void;
+  /** True while the page saves. */
+  disabled: boolean;
 }) {
   const t = useT();
   const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
-  const { setMsg, busy, run } = action;
+  const busy = disabled;
   const [dragging, setDragging] = useState(false);
-  const [preview, setPreview] = useState<string | null>(null);
 
-  const stagedUrl = useMemo(() => (staged ? URL.createObjectURL(staged) : null), [staged]);
+  const file = change && 'file' in change ? change.file : null;
+  const fileUrl = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
   useEffect(() => {
-    if (!stagedUrl) return;
-    return () => URL.revokeObjectURL(stagedUrl);
-  }, [stagedUrl]);
+    if (!fileUrl) return;
+    return () => URL.revokeObjectURL(fileUrl);
+  }, [fileUrl]);
 
-  const shown = preview ?? stagedUrl ?? category?.imageUrl ?? null;
+  const removing = Boolean(change && 'remove' in change);
+  const shown = fileUrl ?? (removing ? null : savedUrl);
 
-  async function accept(file: File | undefined) {
-    if (!file) return;
-    if (!TYPES.includes(file.type) || file.size > MAX_BYTES) {
-      setMsg({ kind: 'error', text: t('adminCatalog', 'imageInvalid') });
+  function accept(picked: File | undefined) {
+    if (!picked) return;
+    if (!TYPES.includes(picked.type) || picked.size > MAX_BYTES) {
+      onMessage({ kind: 'error', text: t('adminCatalog', 'imageInvalid') });
       return;
     }
-    if (!category) {
-      setMsg({ kind: 'success', text: t('adminCatalog', 'categoryImagePending') });
-      onStage(file);
-      return;
-    }
-    const local = URL.createObjectURL(file);
-    setPreview(local);
-    const ok = await run(() => uploadCategoryImage(category.id, file), {
-      success: t('adminCatalog', 'categoryImageSaved'),
-      error: t('adminCatalog', 'imageInvalid'),
-      unavailable: t('adminCatalog', 'uploadsUnavailable'),
-    });
-    setPreview(null);
-    URL.revokeObjectURL(local);
-    if (ok) onChanged();
+    onMessage(isNew ? { kind: 'success', text: t('adminCatalog', 'categoryImagePending') } : null);
+    onChange({ file: picked });
   }
 
-  async function remove() {
-    if (!category) {
-      setMsg(null);
-      onStage(null);
-      return;
-    }
-    if (!window.confirm(t('adminCatalog', 'categoryImageConfirmRemove'))) return;
-    const ok = await run(() => removeCategoryImage(category.id), {
-      success: t('adminCatalog', 'categoryImageRemoved'),
-      error: t('admin', 'saveError'),
-    });
-    if (ok) onChanged();
+  function remove() {
+    onMessage(null);
+    onChange(savedUrl ? { remove: true } : null);
   }
 
   function onDrop(e: DragEvent<HTMLLabelElement>) {
     e.preventDefault();
     setDragging(false);
-    if (!busy) void accept(e.dataTransfer.files[0]);
+    if (!busy) accept(e.dataTransfer.files[0]);
   }
 
   return (
@@ -112,7 +94,7 @@ export function CategoryImageField({
           aria-describedby={`${inputId}-hint`}
           disabled={busy}
           onChange={(e) => {
-            void accept(e.currentTarget.files?.[0]);
+            accept(e.currentTarget.files?.[0]);
             e.currentTarget.value = '';
           }}
         />
@@ -120,7 +102,7 @@ export function CategoryImageField({
           <img
             src={shown}
             alt=""
-            className={`size-full object-cover transition-opacity ${busy ? 'opacity-40' : ''}`}
+            className={`size-full object-cover transition-opacity ${busy && file ? 'opacity-40' : ''}`}
           />
         ) : (
           <span className="flex flex-col items-center gap-2 text-sm text-muted">
@@ -128,7 +110,7 @@ export function CategoryImageField({
             {t('adminCatalog', 'categoryImagePick')}
           </span>
         )}
-        {busy && (
+        {busy && change && (
           <span
             className="absolute size-6 animate-spin rounded-full border-2 border-forest border-t-transparent"
             aria-hidden="true"
@@ -160,6 +142,24 @@ export function CategoryImageField({
             {t('adminCatalog', 'categoryImageRemove')}
           </button>
         </div>
+      )}
+
+      {!isNew && change && (
+        <p className="mt-2 flex max-w-sm flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+          {t('adminCatalog', file ? 'categoryImageChangePending' : 'categoryImageRemovePending')}
+          <button
+            type="button"
+            className="inline-flex items-center gap-1 text-forest underline underline-offset-4 disabled:opacity-40"
+            onClick={() => {
+              onMessage(null);
+              onChange(null);
+            }}
+            disabled={busy}
+          >
+            <Undo2 className="size-3.5" aria-hidden="true" />
+            {t('adminCatalog', 'imageUndo')}
+          </button>
+        </p>
       )}
     </div>
   );

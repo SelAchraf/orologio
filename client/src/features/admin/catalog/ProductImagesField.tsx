@@ -1,42 +1,23 @@
 import { useEffect, useId, useRef, useState, type DragEvent } from 'react';
-import { ArrowLeft, ArrowRight, ImagePlus, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ImagePlus, Undo2, X } from 'lucide-react';
 import { pick, useLocale, useT } from '@/lib/i18n';
-import {
-  deleteProductImage,
-  reorderProductImages,
-  updateProductImage,
-  uploadProductImage,
-} from '@/services/admin';
 import type { AdminProduct } from '@/types/admin';
 import { Label, Select } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
-import { useAction } from '../useAction';
+import type { ActionMessage } from '../useAction';
 import { MAX_BYTES, TYPES } from './form';
+import {
+  activeImages,
+  moveImage,
+  newDraftImage,
+  removeImage,
+  restoreImage,
+  setImageVariant,
+  type DraftImage,
+} from './imageDraft';
 
 /** Mirrors the server limits (D-012); the server validates again, including file content. */
 export const MAX_IMAGES = 12;
-
-/** An image picked on the create page, uploaded once the product exists. */
-export interface StagedImage {
-  key: string;
-  file: File;
-  /** Object URL for the preview; revoked when the image is removed or the page closes. */
-  url: string;
-}
-
-interface Tile {
-  key: string;
-  url: string;
-  /** Saved images only: the variant the image shows, null when shared (D-029). */
-  variantId?: string | null;
-}
-
-function move<T>(list: T[], from: number, to: number) {
-  const next = [...list];
-  const [item] = next.splice(from, 1);
-  next.splice(to, 0, item!);
-  return next;
-}
 
 const tileButton =
   'flex h-10 flex-1 items-center justify-center text-forest transition-colors hover:bg-ivory disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent';
@@ -45,64 +26,46 @@ const tileButton =
  * Product images: drop or pick files, thumbnails, drag (or arrow buttons) to reorder, remove,
  * and the variant the selected image shows (D-029).
  *
- * With a `product`, every change is sent at once through the image endpoints. Without one (create
- * page) the files are only staged in `staged`; the page uploads them in this order after creating
- * the product.
+ * Nothing is sent from here (D-035): every change edits the `images` draft, which mixes saved
+ * images and new files. The page sends the draft when its Save (or Create) button is pressed.
+ * `variants` is null on the create page, where no variant is saved yet to link an image to.
  */
 export function ProductImagesField({
-  product,
-  staged,
-  onStagedChange,
-  onChanged,
+  images,
+  onChange,
+  variants,
+  disabled,
 }: {
-  product: AdminProduct | null;
-  staged: StagedImage[];
-  onStagedChange: (images: StagedImage[]) => void;
-  onChanged: () => void;
+  images: DraftImage[];
+  onChange: (images: DraftImage[]) => void;
+  variants: AdminProduct['variants'] | null;
+  /** True while the page saves. */
+  disabled: boolean;
 }) {
   const { locale } = useLocale();
   const t = useT();
   const inputId = useId();
-  const { msg, setMsg, busy, run } = useAction();
+  const [msg, setMsg] = useState<ActionMessage>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [dragKey, setDragKey] = useState<string | null>(null);
   const [overKey, setOverKey] = useState<string | null>(null);
   const [fileOver, setFileOver] = useState(false);
-  // Previews of files being uploaded to an existing product.
-  const [uploading, setUploading] = useState<Tile[]>([]);
-  // Order shown while a reorder request runs; ignored once the product data is refreshed.
-  const [pendingOrder, setPendingOrder] = useState<{ base: unknown; ids: string[] } | null>(null);
+  const busy = disabled;
 
-  // Release staged previews when the page closes.
-  const stagedRef = useRef(staged);
+  // Release the previews of files still in the draft when the page closes.
+  const imagesRef = useRef(images);
   useEffect(() => {
-    stagedRef.current = staged;
-  }, [staged]);
-  useEffect(() => () => stagedRef.current.forEach((s) => URL.revokeObjectURL(s.url)), []);
+    imagesRef.current = images;
+  }, [images]);
+  useEffect(() => () => imagesRef.current.forEach((i) => i.file && URL.revokeObjectURL(i.url)), []);
 
-  let tiles: Tile[];
-  if (product) {
-    const images =
-      pendingOrder && pendingOrder.base === product.images
-        ? pendingOrder.ids
-            .map((id) => product.images.find((i) => i.id === id))
-            .filter((i) => i !== undefined)
-        : product.images;
-    tiles = images.map((i) => ({
-      key: i.id,
-      url: i.url,
-      variantId: i.variantId ?? null,
-    }));
-  } else {
-    tiles = staged;
-  }
-  const count = tiles.length + uploading.length;
+  const active = activeImages(images);
+  const count = active.length;
   const full = count >= MAX_IMAGES;
-  const selectedIndex = tiles.findIndex((tile) => tile.key === selected);
-  const selectedTile = selectedIndex >= 0 ? tiles[selectedIndex] : undefined;
-  const errors = { error: t('admin', 'saveError') };
+  const selectedIndex = active.findIndex((tile) => tile.key === selected);
+  const selectedTile = selectedIndex >= 0 ? active[selectedIndex] : undefined;
 
-  async function addFiles(list: FileList | null) {
+  function addFiles(list: FileList | null) {
     const files = Array.from(list ?? []);
     if (!files.length) return;
     const valid = files.filter((f) => TYPES.includes(f.type) && f.size <= MAX_BYTES);
@@ -114,82 +77,21 @@ export function ProductImagesField({
     } else {
       setMsg(null);
     }
-    if (!accepted.length) return;
-
-    if (!product) {
-      onStagedChange([
-        ...staged,
-        ...accepted.map((file) => ({
-          key: crypto.randomUUID(),
-          file,
-          url: URL.createObjectURL(file),
-        })),
-      ]);
-      return;
-    }
-
-    const previews = accepted.map((file) => ({
-      key: crypto.randomUUID(),
-      url: URL.createObjectURL(file),
-    }));
-    setUploading(previews);
-    const keepMsg = accepted.length < files.length;
-    const ok = await run(
-      async () => {
-        for (const file of accepted) await uploadProductImage(product.id, file, {});
-      },
-      {
-        error: t('adminCatalog', 'imageInvalid'),
-        conflict: t('adminCatalog', 'imageLimit'),
-        unavailable: t('adminCatalog', 'uploadsUnavailable'),
-      },
-    );
-    previews.forEach((p) => URL.revokeObjectURL(p.url));
-    setUploading([]);
-    if (ok && keepMsg) setMsg({ kind: 'error', text: t('adminCatalog', 'imageInvalid') });
-    onChanged();
+    if (accepted.length) onChange([...images, ...accepted.map(newDraftImage)]);
   }
 
-  async function reorder(from: number, to: number) {
-    if (from === to || to < 0 || to >= tiles.length) return;
-    if (!product) {
-      onStagedChange(move(staged, from, to));
-      return;
-    }
-    const ids = move(
-      tiles.map((tile) => tile.key),
-      from,
-      to,
-    );
-    setPendingOrder({ base: product.images, ids });
-    const ok = await run(() => reorderProductImages(product.id, ids), errors);
-    if (ok) onChanged();
-    else setPendingOrder(null);
+  function reorder(from: number, to: number) {
+    onChange(moveImage(images, from, to));
   }
 
-  async function remove(tile: Tile) {
+  function remove(tile: DraftImage) {
     if (selected === tile.key) setSelected(null);
-    if (!product) {
-      URL.revokeObjectURL(tile.url);
-      onStagedChange(staged.filter((s) => s.key !== tile.key));
-      return;
-    }
-    if (!window.confirm(t('adminCatalog', 'confirmDelete'))) return;
-    if (await run(() => deleteProductImage(product.id, tile.key), errors)) onChanged();
-  }
-
-  /** Links the selected image to one saved variant, or back to every variant (D-029). */
-  async function saveVariant(variantId: string | null) {
-    if (!product || !selectedTile) return;
-    const ok = await run(() => updateProductImage(product.id, selectedTile.key, { variantId }), {
-      ...errors,
-      success: t('admin', 'saved'),
-    });
-    if (ok) onChanged();
+    if (tile.file) URL.revokeObjectURL(tile.url);
+    onChange(removeImage(images, tile.key));
   }
 
   const variantName = (id: string | null | undefined) => {
-    const variant = id ? product?.variants.find((v) => v.id === id) : undefined;
+    const variant = id ? variants?.find((v) => v.id === id) : undefined;
     return variant ? pick(variant, 'name', locale) : null;
   };
 
@@ -209,7 +111,7 @@ export function ProductImagesField({
     if (!hasFiles(e)) return;
     e.preventDefault();
     setFileOver(false);
-    if (!full && !busy) void addFiles(e.dataTransfer.files);
+    if (!full && !busy) addFiles(e.dataTransfer.files);
   }
   function endTileDrag() {
     setDragKey(null);
@@ -233,12 +135,40 @@ export function ProductImagesField({
         </span>
       </div>
       <p className="mt-1 text-sm text-muted">
-        {t('adminCatalog', product ? 'imagesHintEdit' : 'imagesHintNew')}
+        {t('adminCatalog', variants ? 'imagesHintEdit' : 'imagesHintNew')}
       </p>
 
-      {count > 0 && (
+      {images.length > 0 && (
         <ul className="mt-4 grid grid-cols-2 gap-3 @sm:grid-cols-3">
-          {tiles.map((tile, index) => {
+          {images.map((tile) => {
+            const index = active.indexOf(tile);
+            if (tile.removed) {
+              return (
+                <li key={tile.key} className="flex flex-col border border-dashed border-line">
+                  <span className="relative block aspect-4/5 w-full overflow-hidden bg-ivory">
+                    <img
+                      src={tile.url}
+                      alt=""
+                      draggable={false}
+                      loading="lazy"
+                      className="size-full object-cover opacity-30 grayscale"
+                    />
+                    <span className="absolute inset-s-2 top-2 border border-line bg-white px-2 py-0.5 text-[11px] tracking-wider text-danger uppercase">
+                      {t('adminCatalog', 'imageRemovedBadge')}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    className={`${tileButton} gap-2 border-t border-line text-sm`}
+                    onClick={() => onChange(restoreImage(images, tile.key))}
+                    disabled={busy || full}
+                  >
+                    <Undo2 className="size-4" aria-hidden="true" />
+                    {t('adminCatalog', 'imageRestore')}
+                  </button>
+                </li>
+              );
+            }
             const isSelected = tile.key === selected;
             return (
               <li
@@ -258,8 +188,8 @@ export function ProductImagesField({
                   if (!dragKey) return;
                   e.preventDefault();
                   e.stopPropagation();
-                  void reorder(
-                    tiles.findIndex((x) => x.key === dragKey),
+                  reorder(
+                    active.findIndex((x) => x.key === dragKey),
                     index,
                   );
                   endTileDrag();
@@ -274,9 +204,9 @@ export function ProductImagesField({
                 <button
                   type="button"
                   onClick={() => setSelected(isSelected ? null : tile.key)}
-                  // Selecting opens the version link, which needs a saved product.
-                  disabled={!product}
-                  aria-pressed={product ? isSelected : undefined}
+                  // Selecting opens the version link, which needs saved variants.
+                  disabled={!variants}
+                  aria-pressed={variants ? isSelected : undefined}
                   aria-label={t('adminCatalog', 'imageSelect', { n: index + 1 })}
                   className="relative block aspect-4/5 w-full overflow-hidden bg-ivory disabled:cursor-[inherit]"
                 >
@@ -285,11 +215,16 @@ export function ProductImagesField({
                     alt=""
                     draggable={false}
                     loading="lazy"
-                    className="size-full object-cover"
+                    className={`size-full object-cover transition-opacity ${busy && tile.file ? 'opacity-40' : ''}`}
                   />
                   {index === 0 && (
                     <span className="absolute inset-s-2 top-2 bg-forest px-2 py-0.5 text-[11px] tracking-wider text-ivory uppercase">
                       {t('adminCatalog', 'imageMain')}
+                    </span>
+                  )}
+                  {tile.file && variants && (
+                    <span className="absolute inset-e-2 top-2 border border-line bg-white/95 px-2 py-0.5 text-[11px] tracking-wider text-forest uppercase">
+                      {t('adminCatalog', 'imageNewBadge')}
                     </span>
                   )}
                   {variantName(tile.variantId) && (
@@ -313,7 +248,7 @@ export function ProductImagesField({
                     type="button"
                     className={tileButton}
                     onClick={() => reorder(index, index + 1)}
-                    disabled={busy || index === tiles.length - 1}
+                    disabled={busy || index === active.length - 1}
                     aria-label={t('adminCatalog', 'imageMoveLater', { n: index + 1 })}
                     title={t('adminCatalog', 'imageMoveLater', { n: index + 1 })}
                   >
@@ -333,15 +268,6 @@ export function ProductImagesField({
               </li>
             );
           })}
-          {uploading.map((tile) => (
-            <li key={tile.key} className="flex flex-col border border-line" aria-hidden="true">
-              <span className="relative block aspect-4/5 w-full overflow-hidden bg-ivory">
-                <img src={tile.url} alt="" className="size-full object-cover opacity-40" />
-                <span className="absolute inset-0 m-auto size-6 animate-spin rounded-full border-2 border-forest border-t-transparent" />
-              </span>
-              <span className="h-10 border-t border-line" />
-            </li>
-          ))}
         </ul>
       )}
 
@@ -357,9 +283,7 @@ export function ProductImagesField({
       >
         <ImagePlus className="size-6 text-forest" aria-hidden="true" />
         <span className="text-sm font-medium text-forest">
-          {busy && uploading.length
-            ? t('adminCatalog', 'uploading')
-            : t('adminCatalog', full ? 'imageLimit' : 'imageDrop')}
+          {t('adminCatalog', full ? 'imageLimit' : 'imageDrop')}
         </span>
         <span id={`${inputId}-hint`} className="text-xs text-muted">
           {t('adminCatalog', 'imageHint')}
@@ -373,7 +297,7 @@ export function ProductImagesField({
           aria-describedby={`${inputId}-hint`}
           disabled={full || busy}
           onChange={(e) => {
-            void addFiles(e.currentTarget.files);
+            addFiles(e.currentTarget.files);
             e.currentTarget.value = '';
           }}
         />
@@ -385,7 +309,7 @@ export function ProductImagesField({
         </div>
       )}
 
-      {product && selectedTile && (
+      {variants && selectedTile && (
         <div className="mt-4 border-t border-line pt-4">
           <h3 className="text-sm font-semibold text-forest">
             {t('adminCatalog', 'imageAltTitle', { n: selectedIndex + 1 })}
@@ -400,10 +324,12 @@ export function ProductImagesField({
               defaultValue={selectedTile.variantId ?? ''}
               disabled={busy}
               aria-describedby={`image-variant-${selectedTile.key}-hint`}
-              onChange={(e) => void saveVariant(e.currentTarget.value || null)}
+              onChange={(e) =>
+                onChange(setImageVariant(images, selectedTile.key, e.currentTarget.value || null))
+              }
             >
               <option value="">{t('adminCatalog', 'imageVariantAll')}</option>
-              {product.variants.map((v) => (
+              {variants.map((v) => (
                 <option key={v.id} value={v.id}>
                   {pick(v, 'name', locale)}
                   {v.isActive ? '' : ` (${t('adminCatalog', 'inactive')})`}
