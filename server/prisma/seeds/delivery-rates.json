@@ -367,7 +367,7 @@
     "wilayaCode": 53,
     "nameFr": "In Salah",
     "homeFee": "900",
-    "stopDeskFee": null,
+    "stopDeskFee": "600",
     "isActive": true
   },
   {

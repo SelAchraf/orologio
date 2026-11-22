@@ -378,7 +378,7 @@ Phase 7: responsive/RTL/accessibility QA on real devices, security review, SEO, 
 ### 2026-11-19 — Indicative delivery fees for all 58 wilayas
 
 - `server/prisma/seeds/delivery-rates.json` + `prisma/seed-delivery-rates.ts` (`pnpm --filter server db:seed:delivery`): idempotent upsert through `delivery.service.upsert`, validated with the admin schema; each row's `nameFr` must match the reference name for its code.
-- Source: the public indicative table at dropdz.space/livraison-algerie (2026; carrier and origin wilaya not stated; Oran is the cheapest destination, so likely not shipped from Alger). Its codes 49–58 do not follow the official numbering, so rows were matched by name. In Salah has no stop desk (`null`). Home 450–1 700 DA, stop desk 250–1 100 DA.
+- Source: the public indicative table at dropdz.space/livraison-algerie (2026; carrier and origin wilaya not stated; Oran is the cheapest destination, so likely not shipped from Alger). Its codes 49–58 do not follow the official numbering, so rows were matched by name. In Salah had no stop desk in the source; it was given 600 DA (same as Adrar and Tamanrasset) on 2026-11-22. Home 450–1 700 DA, stop desk 250–1 100 DA.
 - Run on the local database: 57 created, 1 updated (an existing rate was overwritten); read back 58 rates, all active. Real carrier prices (e.g. Yalidine contract from Alger) still to be confirmed by the owner.
 
 ### 2026-11-19 — 69 wilayas (D-033)

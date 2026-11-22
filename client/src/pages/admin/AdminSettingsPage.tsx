@@ -1,5 +1,7 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useCallback, useRef, useState, type FormEvent } from 'react';
 import { useFormDirty } from '@/features/admin/useFormDirty';
+import { useFadingSuccess } from '@/features/admin/useFadingSuccess';
+import type { ActionMessage } from '@/features/admin/useAction';
 import { useLoaderData, useRevalidator } from 'react-router';
 import { useT } from '@/lib/i18n';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -50,7 +52,9 @@ export function AdminSettingsPage() {
   const revalidator = useRevalidator();
   const t = useT();
   usePageMeta(t('adminSettings', 'title'));
-  const [msg, setMsg] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
+  const [msg, setMsg] = useState<ActionMessage>(null);
+  const clearMsg = useCallback(() => setMsg(null), []);
+  useFadingSuccess(msg, clearMsg);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -117,11 +121,11 @@ export function AdminSettingsPage() {
             )}
           </div>
         ))}
-        <div className="sm:col-span-2">
-          {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
-          <Button type="submit" className="mt-3" loading={busy} disabled={!dirty}>
+        <div className="flex flex-wrap items-center gap-6 pt-1 sm:col-span-2" aria-live="polite">
+          <Button type="submit" loading={busy} disabled={!dirty}>
             {busy ? t('admin', 'saving') : t('admin', 'save')}
           </Button>
+          {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
         </div>
       </form>
     </div>

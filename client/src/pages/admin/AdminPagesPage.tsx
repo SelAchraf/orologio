@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLoaderData, useRevalidator } from 'react-router';
 import { Eye, PencilLine } from 'lucide-react';
 import { useT } from '@/lib/i18n';
@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/Button';
 import { Checkbox, Input, Label } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 import { useFormDirty } from '@/features/admin/useFormDirty';
+import { useFadingSuccess } from '@/features/admin/useFadingSuccess';
 import { useUnsavedChangesGuard } from '@/features/admin/useUnsavedChangesGuard';
 import type { ActionMessage } from '@/features/admin/useAction';
 import { hasPlaceholder } from '@/features/info/content';
@@ -85,6 +86,7 @@ function PageEditor({
   const [msg, setMsg] = useState<ActionMessage>(() =>
     justSaved ? { kind: 'success', text: t('admin', 'saved') } : null,
   );
+  const clearMsg = useCallback(() => setMsg(null), []);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState(false);
   const [text, setText] = useState<PageText>({
@@ -103,6 +105,7 @@ function PageEditor({
   const { dirty, reset } = useFormDirty(formRef, pendingFaq);
 
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
+  useFadingSuccess(msg, clearMsg);
   // A new change replaces the "saved" message with the usual hint.
   const [seenDirty, setSeenDirty] = useState(dirty);
   if (dirty !== seenDirty) {
@@ -110,8 +113,11 @@ function PageEditor({
     if (dirty && msg?.kind === 'success') setMsg(null);
   }
 
-  const set = (key: keyof PageText) => (e: { currentTarget: { value: string } }) =>
-    setText((prev) => ({ ...prev, [key]: e.currentTarget.value }));
+  // Read the value now: currentTarget is null once the event has been dispatched.
+  const set = (key: keyof PageText) => (e: { currentTarget: { value: string } }) => {
+    const value = e.currentTarget.value;
+    setText((prev) => ({ ...prev, [key]: value }));
+  };
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
