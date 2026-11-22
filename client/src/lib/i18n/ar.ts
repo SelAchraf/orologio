@@ -201,7 +201,6 @@ export const ar: Dictionary = {
     email: 'البريد الإلكتروني',
   },
   info: {
-    updatedOn: 'آخر تحديث: {date}',
     onThisPage: 'في هذه الصفحة',
     otherPages: 'صفحات أخرى',
     faqSearch: 'ابحث عن سؤال',

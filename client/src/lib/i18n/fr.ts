@@ -203,7 +203,6 @@ export const fr = {
     email: 'E-mail',
   },
   info: {
-    updatedOn: 'Mis à jour le {date}',
     onThisPage: 'Sur cette page',
     otherPages: 'Autres pages',
     faqSearch: 'Rechercher une question',

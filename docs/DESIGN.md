@@ -143,7 +143,7 @@ Design and verify at mobile, tablet, and desktop widths.
 
 ## Information pages and FAQ (D-037)
 
-- One reading column (~68ch) on the ivory page: display-font title, "Mis à jour le …" in muted small text, then a hairline rule and the content. `##` titles in the display font (forest), `###` in semibold forest, list markers in champagne, links forest with a champagne hairline that turns into the drawn underline on hover.
+- One reading column (~68ch) on the ivory page: display-font title (no "last updated" date), then a hairline rule and the content. `##` titles in the display font (forest), `###` in semibold forest, list markers in champagne, links forest with a champagne hairline that turns into the drawn underline on hover.
 - Pages with three or more `##` sections get "Sur cette page": a sticky list beside the column from `lg` (start border, champagne on hover), and a bordered box under the title on smaller screens. Logical properties throughout, so the list sits on the left in Arabic.
 - Each page ends with a discreet "Autres pages" row (small caps label, link-draw links) to the other published pages. The ABOUT page has no header photograph (removed at the owner's request, 2026-11-22).
 - FAQ: optional intro in a larger muted size, a search field with a leading icon and a clear button, then an accordion of hairline-separated rows; each question is a display-font button with a champagne plus that becomes a minus; answers open with a height and opacity transition (220 ms, none under reduced motion). An empty search shows a dashed box with the message and a clear button. Below, "Vous n'avez pas trouvé votre réponse ?" in a white panel with a champagne start border and the store's WhatsApp, e-mail and phone links styled like the footer's.

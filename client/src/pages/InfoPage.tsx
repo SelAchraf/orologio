@@ -70,19 +70,12 @@ export function InfoPage() {
     ...(page.key === 'SHIPPING' ? [{ id: FEES_SECTION_ID, text: t('info', 'feesTitle') }] : []),
   ];
   const showToc = toc.length >= TOC_MIN;
-  const updated = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-DZ' : 'fr-DZ', {
-    dateStyle: 'long',
-    numberingSystem: 'latn',
-  }).format(new Date(page.updatedAt));
   const others = pages.filter((p) => p.key !== page.key);
 
   const article = (
     <article className={showToc ? 'min-w-0' : 'mx-auto max-w-[68ch]'}>
       <header>
         <h1 className="font-display text-display-2 text-forest">{title}</h1>
-        <p className="mt-3 text-sm text-muted">
-          <time dateTime={page.updatedAt}>{t('info', 'updatedOn', { date: updated })}</time>
-        </p>
       </header>
       {showToc && <Toc entries={toc} className="mt-8 border border-line bg-white p-5 lg:hidden" />}
 
