@@ -319,10 +319,18 @@ export interface VariantInput {
 
 export interface ProductListQuery {
   page?: number;
+  pageSize?: number;
   search?: string;
   isPublished?: 'true' | 'false';
+  isFeatured?: 'true' | 'false';
   categoryId?: string;
   brandId?: string;
+}
+
+/** How many products are featured, and the most allowed at once (D-039). */
+export interface FeaturedSlots {
+  count: number;
+  max: number;
 }
 
 export interface StockRow {

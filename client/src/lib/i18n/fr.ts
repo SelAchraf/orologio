@@ -27,7 +27,6 @@ export const fr = {
       'Une sélection de montres choisies pour leur caractère. Paiement à la livraison partout en Algérie.',
     heroCta: 'Découvrir la boutique',
     featured: 'Sélection',
-    newArrivals: 'Nouveautés',
     collections: 'Collections',
     collectionsHint:
       'Les collections tournent lentement. Faites glisser pour les parcourir, ou utilisez les flèches du clavier.',
@@ -92,6 +91,7 @@ export const fr = {
     inStock: 'En stock',
     lowStock: 'Dernières pièces',
     outOfStock: 'Épuisé',
+    newBadge: 'Nouveau',
     variant: 'Version',
     description: 'Description',
     brand: 'Marque',
@@ -444,6 +444,14 @@ export const fr = {
     published: 'Publié',
     draft: 'Brouillon',
     featured: 'Mis en avant',
+    notFeatured: 'Non mis en avant',
+    featuredFilter: 'Mise en avant',
+    featuredSlots: '{count} / {max} produits mis en avant',
+    featuredFull: 'limite atteinte',
+    featuredLimitHint:
+      'Limite atteinte : {max} produits sont déjà mis en avant. Retirez-en un pour mettre celui-ci en avant.',
+    featuredLimitError:
+      'Enregistrement impossible : {max} produits sont déjà mis en avant. Retirez-en un, puis réessayez.',
     apply: 'Filtrer',
     reset: 'Réinitialiser',
     results: '{count} produit(s)',

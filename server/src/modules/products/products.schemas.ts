@@ -90,6 +90,10 @@ export const adminListProductsSchema = {
       .enum(['true', 'false'])
       .transform((v) => v === 'true')
       .optional(),
+    isFeatured: z
+      .enum(['true', 'false'])
+      .transform((v) => v === 'true')
+      .optional(),
     categoryId: z.string().min(1).optional(),
     brandId: z.string().min(1).optional(),
   }),

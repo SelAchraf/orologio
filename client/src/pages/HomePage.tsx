@@ -13,14 +13,14 @@ import { CollectionsRing } from '@/components/home/CollectionsRing';
 import { PhotoBanner } from '@/components/home/PhotoBanner';
 
 export interface HomeData {
-  featured: Product[];
-  newArrivals: Product[];
+  /** Featured products, or the newest ones when none is featured (D-038). */
+  selection: Product[];
   /** Active brands that have a logo; the brand band is skipped when empty. */
   brands: (Brand & { imageUrl: string })[];
 }
 
 export function HomePage() {
-  const { featured, newArrivals, brands } = useLoaderData() as HomeData;
+  const { selection, brands } = useLoaderData() as HomeData;
   const { categories, settings } = useRouteLoaderData('layout') as LayoutData;
   const { locale } = useLocale();
   const t = useT();
@@ -86,7 +86,14 @@ export function HomePage() {
         </Container>
       </section>
 
-      {featured.length > 0 && (
+      {/* Static divider band: no reveal or parallax. */}
+      <div className="aspect-3/2 overflow-hidden bg-forest sm:aspect-21/9">
+        <SiteImage name="divider-strap" alt="" sizes="100vw" className="size-full object-cover" />
+      </div>
+
+      <CollectionsRing categories={categories} />
+
+      {selection.length > 0 && (
         <section>
           <Container className="py-section">
             <SectionHeading
@@ -100,38 +107,12 @@ export function HomePage() {
                 </Link>
               }
             />
-            <ProductGrid products={featured} />
+            <ProductGrid products={selection} />
           </Container>
         </section>
       )}
 
-      {/* Static divider band: no reveal or parallax. */}
-      <div className="aspect-3/2 overflow-hidden bg-forest sm:aspect-21/9">
-        <SiteImage name="divider-strap" alt="" sizes="100vw" className="size-full object-cover" />
-      </div>
-
-      <CollectionsRing categories={categories} />
-
-      {newArrivals.length > 0 && (
-        <section>
-          <Container className="py-section">
-            <SectionHeading
-              title={t('home', 'newArrivals')}
-              action={
-                <Link
-                  to={`${paths.shop(locale)}?sort=newest`}
-                  className="link-draw shrink-0 text-sm font-medium text-forest"
-                >
-                  {t('home', 'viewAll')}
-                </Link>
-              }
-            />
-            <ProductGrid products={newArrivals} />
-          </Container>
-        </section>
-      )}
-
-      {/* Placed after the newest pieces and before the house's story: who the house carries. */}
+      {/* Placed after the selection and before the house's story: who the house carries. */}
       <BrandMarquee brands={brands} />
 
       {/* The house's story on a full-bleed photograph; its overlay and copy enter in view (D-031). */}

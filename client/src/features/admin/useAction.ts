@@ -10,6 +10,8 @@ interface ActionText {
   conflict?: string;
   /** Shown instead of `error` on HTTP 503 (feature not configured on the server). */
   unavailable?: string;
+  /** Shown for a specific API error code (`FEATURED_LIMIT`, …); wins over `conflict`. */
+  codes?: Record<string, string>;
 }
 
 /** Busy flag and result message for one admin mutation; picks the message from the HTTP status. */
@@ -29,7 +31,10 @@ export function useAction() {
       setMsg({
         kind: 'error',
         text:
-          (status === 409 && text.conflict) || (status === 503 && text.unavailable) || text.error,
+          (err instanceof ApiError && text.codes?.[err.code]) ||
+          (status === 409 && text.conflict) ||
+          (status === 503 && text.unavailable) ||
+          text.error,
       });
       return false;
     } finally {

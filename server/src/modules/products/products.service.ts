@@ -312,9 +312,29 @@ function variantData(input: VariantInput) {
 // Admin
 // ---------------------------------------------------------------------------
 
+/** Most products that can be featured at once; the home "Sélection" shows up to 8 (D-038, D-039). */
+export const MAX_FEATURED_PRODUCTS = 8;
+/** Advisory lock key that serialises featuring, so two saves cannot both take the last slot. */
+const FEATURED_LOCK_KEY = 7_039_001;
+
+/** Refuses to feature one more product once MAX_FEATURED_PRODUCTS are featured (409). */
+async function assertFeaturedSlot(tx: Prisma.TransactionClient) {
+  await tx.$executeRawUnsafe(`SELECT pg_advisory_xact_lock(${FEATURED_LOCK_KEY})`);
+  const featured = await tx.product.count({ where: { isFeatured: true } });
+  if (featured >= MAX_FEATURED_PRODUCTS) {
+    throw new AppError(
+      409,
+      'FEATURED_LIMIT',
+      `At most ${MAX_FEATURED_PRODUCTS} products can be featured`,
+      { max: MAX_FEATURED_PRODUCTS },
+    );
+  }
+}
+
 export async function listAdmin(query: AdminListProductsQuery) {
   const where: Prisma.ProductWhereInput = {
     ...(query.isPublished !== undefined ? { isPublished: query.isPublished } : {}),
+    ...(query.isFeatured !== undefined ? { isFeatured: query.isFeatured } : {}),
     ...(query.brandId ? { brandId: query.brandId } : {}),
     ...(query.categoryId ? { categories: { some: { categoryId: query.categoryId } } } : {}),
     ...(query.search
@@ -327,7 +347,7 @@ export async function listAdmin(query: AdminListProductsQuery) {
         }
       : {}),
   };
-  const [rows, total] = await prisma.$transaction([
+  const [rows, total, featured] = await prisma.$transaction([
     prisma.product.findMany({
       where,
       select: adminListSelect,
@@ -335,8 +355,13 @@ export async function listAdmin(query: AdminListProductsQuery) {
       ...paginate(query),
     }),
     prisma.product.count({ where }),
+    prisma.product.count({ where: { isFeatured: true } }),
   ]);
-  return { products: rows.map(toAdminProduct), meta: pageMeta(query, total) };
+  return {
+    products: rows.map(toAdminProduct),
+    meta: pageMeta(query, total),
+    featured: { count: featured, max: MAX_FEATURED_PRODUCTS },
+  };
 }
 
 export async function getAdmin(id: string) {
@@ -350,6 +375,7 @@ export async function create(input: CreateProductInput) {
     const { variants, categoryIds, attributeValueIds, slug: preferredSlug, ...fields } = input;
     const slug = await resolveSlug(tx, preferredSlug, fields.nameFr);
     await assertBrandExists(tx, fields.brandId);
+    if (fields.isFeatured) await assertFeaturedSlot(tx);
     const categories = await assertCategoriesExist(tx, categoryIds);
     const values = attributeValueIds ? await loadAttributeValues(tx, attributeValueIds) : [];
     const gender = legacyGender(values) ?? fields.gender;
@@ -399,6 +425,7 @@ export async function update(id: string, input: UpdateProductInput) {
         id: true,
         nameFr: true,
         isPublished: true,
+        isFeatured: true,
         _count: { select: { variants: { where: { isActive: true } } } },
       },
     });
@@ -409,6 +436,8 @@ export async function update(id: string, input: UpdateProductInput) {
       ? await resolveSlug(tx, preferredSlug, existing.nameFr, id)
       : undefined;
     await assertBrandExists(tx, fields.brandId);
+    // Only a product becoming featured needs a free slot; editing a featured one never does.
+    if (fields.isFeatured === true && !existing.isFeatured) await assertFeaturedSlot(tx);
 
     if (isPublished === true && !existing.isPublished && existing._count.variants === 0) {
       throw AppError.conflict('Cannot publish a product without an active variant');

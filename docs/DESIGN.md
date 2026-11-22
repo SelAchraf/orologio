@@ -64,7 +64,7 @@ Define reusable tokens and components for:
 - Header/navigation and mobile navigation. Storefront menu (D-036): Accueil · Boutique · Genre ▾ · À propos (only while the ABOUT page is published), then the language switcher and the cart. "Genre" is a button that opens a panel (desktop) or an accordion (mobile drawer) with Homme, Femme, Mixte, Enfant, each linking to the shop filtered by `?gender=`. Boutique stays highlighted on the shop, category and product pages; the Genre button is never highlighted, the selected gender is marked inside the panel (forest text, champagne dot). Ivory panel with a hairline border under the header, fade and 6 px slide in ≤ 200 ms, none under reduced motion.
 - Announcement strip (only for real, current information).
 - Buttons and links.
-- Product cards.
+- Product cards. One badge at most, top start corner of the photo (11 px, medium, tracked upper case): "Épuisé" on ivory with a hairline border, or, while in stock and published within the last 30 days, "Nouveau" on forest with ivory text (D-038). Out of stock wins.
 - Product gallery.
 - Price and stock indicators.
 - Category/collection tiles.

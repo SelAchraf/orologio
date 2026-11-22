@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { pick, useLocale, useT } from '@/lib/i18n';
 import { paths } from '@/lib/paths';
 import type { Product } from '@/types/catalog';
+import { isNewProduct } from '@/features/catalog/new-product';
 import { PriceTag } from './PriceTag';
 
 /** The card has no entrance of its own; the grid animates it (D-032). */
@@ -29,10 +30,17 @@ export function ProductCard({ product }: { product: Product }) {
               {t('product', 'noImage')}
             </div>
           )}
-          {!product.inStock && (
+          {/* One badge at most, top start corner over the photo: "Épuisé" wins over "Nouveau" (D-038). */}
+          {!product.inStock ? (
             <span className="absolute inset-s-3 top-3 border border-line bg-ivory px-2.5 py-1 text-[11px] font-medium tracking-wider text-charcoal uppercase">
               {t('product', 'outOfStock')}
             </span>
+          ) : (
+            isNewProduct(product.publishedAt) && (
+              <span className="absolute inset-s-3 top-3 border border-forest bg-forest px-2.5 py-1 text-[11px] font-medium tracking-wider text-ivory uppercase">
+                {t('product', 'newBadge')}
+              </span>
+            )
           )}
         </div>
         <div className="mt-5 space-y-1.5">

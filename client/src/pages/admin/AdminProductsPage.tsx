@@ -5,7 +5,7 @@ import { adminPaths } from '@/lib/paths';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { deleteProduct } from '@/services/admin';
 import type { PageMeta } from '@/types/catalog';
-import type { AdminProduct } from '@/types/admin';
+import type { AdminProduct, FeaturedSlots } from '@/types/admin';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Input, Label, Select } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
@@ -16,6 +16,7 @@ import { FlashNotice } from '@/features/admin/AdminFormPage';
 export interface AdminProductsData {
   products: AdminProduct[];
   meta: PageMeta;
+  featured: FeaturedSlots;
 }
 
 /** Lowest price among active variants, for display only. */
@@ -25,7 +26,7 @@ function priceFrom(product: AdminProduct) {
 }
 
 export function AdminProductsPage() {
-  const { products, meta } = useLoaderData() as AdminProductsData;
+  const { products, meta, featured } = useLoaderData() as AdminProductsData;
   const [params] = useSearchParams();
   const { locale } = useLocale();
   const t = useT();
@@ -56,7 +57,10 @@ export function AdminProductsPage() {
       <FlashNotice />
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
 
-      <Form method="get" className="grid gap-3 border border-line bg-white p-4 sm:grid-cols-4">
+      <Form
+        method="get"
+        className="grid gap-3 border border-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-5"
+      >
         <div className="sm:col-span-2">
           <Label htmlFor="search">{t('adminCatalog', 'search')}</Label>
           <Input
@@ -79,6 +83,14 @@ export function AdminProductsPage() {
             <option value="false">{t('adminCatalog', 'draft')}</option>
           </Select>
         </div>
+        <div>
+          <Label htmlFor="isFeatured">{t('adminCatalog', 'featuredFilter')}</Label>
+          <Select id="isFeatured" name="isFeatured" defaultValue={params.get('isFeatured') ?? ''}>
+            <option value="">{t('adminCatalog', 'all')}</option>
+            <option value="true">{t('adminCatalog', 'featured')}</option>
+            <option value="false">{t('adminCatalog', 'notFeatured')}</option>
+          </Select>
+        </div>
         <div className="flex items-end gap-2">
           <Button type="submit" variant="secondary">
             {t('adminCatalog', 'apply')}
@@ -92,9 +104,14 @@ export function AdminProductsPage() {
         </div>
       </Form>
 
-      <p className="text-sm text-muted" aria-live="polite">
-        {t('adminCatalog', 'results', { count: meta.total })}
-      </p>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-sm text-muted">
+        <p aria-live="polite">{t('adminCatalog', 'results', { count: meta.total })}</p>
+        {/* The home "Sélection" shows the featured products; at most `max` at once (D-039). */}
+        <p>
+          {t('adminCatalog', 'featuredSlots', { ...featured })}
+          {featured.count >= featured.max && ` · ${t('adminCatalog', 'featuredFull')}`}
+        </p>
+      </div>
 
       {products.length === 0 ? (
         <p className="border border-dashed border-line p-8 text-center text-muted">

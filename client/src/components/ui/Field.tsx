@@ -62,7 +62,10 @@ export function Checkbox({
   ...rest
 }: InputHTMLAttributes<HTMLInputElement> & { id: string; label: string }) {
   return (
-    <label htmlFor={id} className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm">
+    <label
+      htmlFor={id}
+      className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm has-disabled:cursor-not-allowed has-disabled:text-muted"
+    >
       <input id={id} type="checkbox" className="size-4.5 shrink-0 accent-forest" {...rest} />
       {label}
     </label>

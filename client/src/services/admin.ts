@@ -23,6 +23,7 @@ import type {
   OrderStatus,
   PageKey,
   ProductInput,
+  FeaturedSlots,
   ProductListQuery,
   StockMovement,
   StockMovementsQuery,
@@ -188,8 +189,12 @@ export async function reorderFaqItems(ids: string[]): Promise<AdminFaqItem[]> {
 export async function fetchAdminProducts(
   query: ProductListQuery,
   signal?: AbortSignal,
-): Promise<{ products: AdminProduct[]; meta: PageMeta }> {
-  const { data } = await api.get<{ products: AdminProduct[]; meta: PageMeta }>(`${A}/products`, {
+): Promise<{ products: AdminProduct[]; meta: PageMeta; featured: FeaturedSlots }> {
+  const { data } = await api.get<{
+    products: AdminProduct[];
+    meta: PageMeta;
+    featured: FeaturedSlots;
+  }>(`${A}/products`, {
     ...opts,
     params: clean(query),
     signal,

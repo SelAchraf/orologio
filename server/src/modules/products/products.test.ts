@@ -12,6 +12,8 @@ const app = createApp();
 let admin: Awaited<ReturnType<typeof adminSession>>;
 let brandId: string;
 let categoryId: string;
+/** Products featured outside this file; set aside while it runs so the 8-slot limit is predictable. */
+let otherFeaturedIds: string[] = [];
 
 async function cleanup() {
   await prisma.product.deleteMany({ where: { slug: { startsWith: PREFIX } } });
@@ -51,6 +53,15 @@ function baseProduct(suffix: string, overrides: Record<string, unknown> = {}) {
 
 beforeAll(async () => {
   await cleanup();
+  const others = await prisma.product.findMany({
+    where: { isFeatured: true },
+    select: { id: true },
+  });
+  otherFeaturedIds = others.map((p) => p.id);
+  await prisma.product.updateMany({
+    where: { id: { in: otherFeaturedIds } },
+    data: { isFeatured: false },
+  });
   admin = await adminSession(app, ADMIN);
   const brand = await admin.post('/api/v1/admin/brands').send({ name: `${PREFIX} Brand` });
   brandId = brand.body.brand.id;
@@ -62,6 +73,10 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await cleanup();
+  await prisma.product.updateMany({
+    where: { id: { in: otherFeaturedIds } },
+    data: { isFeatured: true },
+  });
   await deleteTestUsers(ADMIN);
 });
 
@@ -205,6 +220,70 @@ describe('admin products', () => {
     const created = await admin.post('/api/v1/admin/products').send(baseProduct('delete'));
     const del = await admin.delete(`/api/v1/admin/products/${created.body.product.id}`);
     expect(del.status).toBe(204);
+  });
+
+  it('filters by featured and refuses to feature more than 8 products', async () => {
+    const before = await admin.get('/api/v1/admin/products?pageSize=1');
+    expect(before.body.featured.max).toBe(8);
+    const free = 8 - (before.body.featured.count as number);
+    expect(free).toBeGreaterThan(0);
+
+    const featuredIds: string[] = [];
+    for (let i = 0; i < free; i++) {
+      const res = await admin
+        .post('/api/v1/admin/products')
+        .send(baseProduct(`feat${i}`, { isFeatured: true }));
+      expect(res.status).toBe(201);
+      featuredIds.push(res.body.product.id);
+    }
+
+    // A ninth one is refused, on create and on update.
+    const ninth = await admin
+      .post('/api/v1/admin/products')
+      .send(baseProduct('feat-extra', { isFeatured: true }));
+    expect(ninth.status).toBe(409);
+    expect(ninth.body.error.code).toBe('FEATURED_LIMIT');
+    const plain = await admin.post('/api/v1/admin/products').send(baseProduct('feat-plain'));
+    expect(plain.status).toBe(201);
+    const plainId = plain.body.product.id as string;
+    const promote = await admin
+      .patch(`/api/v1/admin/products/${plainId}`)
+      .send({ isFeatured: true });
+    expect(promote.status).toBe(409);
+    expect(promote.body.error.code).toBe('FEATURED_LIMIT');
+
+    // Editing a product that is already featured still works at the limit.
+    const edit = await admin
+      .patch(`/api/v1/admin/products/${featuredIds[0]}`)
+      .send({ isFeatured: true, nameFr: `${PREFIX} Montre renamed` });
+    expect(edit.status).toBe(200);
+
+    const onlyFeatured = await admin.get(
+      `/api/v1/admin/products?search=${PREFIX}&isFeatured=true&pageSize=100`,
+    );
+    expect(onlyFeatured.status).toBe(200);
+    expect(onlyFeatured.body.featured).toEqual({ count: 8, max: 8 });
+    expect(onlyFeatured.body.meta.total).toBe(8);
+    expect(onlyFeatured.body.products.every((p: { isFeatured: boolean }) => p.isFeatured)).toBe(
+      true,
+    );
+    const notFeatured = await admin.get(
+      `/api/v1/admin/products?search=${PREFIX}&isFeatured=false&pageSize=100`,
+    );
+    const notFeaturedIds = notFeatured.body.products.map((p: { id: string }) => p.id);
+    expect(notFeaturedIds).toContain(plainId);
+    expect(notFeatured.body.products.some((p: { isFeatured: boolean }) => p.isFeatured)).toBe(
+      false,
+    );
+
+    // Freeing a slot lets another product in.
+    const unfeature = await admin
+      .patch(`/api/v1/admin/products/${featuredIds[0]}`)
+      .send({ isFeatured: false });
+    expect(unfeature.status).toBe(200);
+    const retry = await admin.patch(`/api/v1/admin/products/${plainId}`).send({ isFeatured: true });
+    expect(retry.status).toBe(200);
+    expect(retry.body.product.isFeatured).toBe(true);
   });
 });
 

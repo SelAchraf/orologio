@@ -18,6 +18,7 @@ import type {
   AdminBrand,
   AdminCategory,
   AdminProduct,
+  FeaturedSlots,
   ProductInput,
 } from '@/types/admin';
 import { Checkbox, Input, Label, Select } from '@/components/ui/Field';
@@ -54,6 +55,8 @@ export interface AdminProductEditData {
   categories: AdminCategory[];
   brands: AdminBrand[];
   attributes: AdminAttribute[];
+  /** Featured products and the limit (D-039); the checkbox is locked when no slot is left. */
+  featured: FeaturedSlots;
 }
 
 /**
@@ -124,13 +127,20 @@ function StatusBadge({ published }: { published: boolean }) {
   );
 }
 
-function ProductEditor({ product, categories, brands, attributes }: AdminProductEditData) {
+function ProductEditor({
+  product,
+  categories,
+  brands,
+  attributes,
+  featured,
+}: AdminProductEditData) {
   const { locale } = useLocale();
   const t = useT();
   const navigate = useNavigate();
   const revalidator = useRevalidator();
   const { msg, setMsg, busy, run } = useAction();
   const [errors, setErrors] = useState<FieldErrors>({});
+  const featuredFull = !product?.isFeatured && featured.count >= featured.max;
   /**
    * The gallery as it will be after Save: saved images and new files, in order (D-035). On the
    * create page it holds only new files, uploaded once the product exists.
@@ -210,6 +220,7 @@ function ProductEditor({ product, categories, brands, attributes }: AdminProduct
     const text409 = {
       error: t('admin', 'saveError'),
       conflict: t('adminCatalog', 'productConflict'),
+      codes: { FEATURED_LIMIT: t('adminCatalog', 'featuredLimitError', { max: featured.max }) },
     };
 
     if (product) {
@@ -488,13 +499,23 @@ function ProductEditor({ product, categories, brands, attributes }: AdminProduct
               ) : (
                 <p className="text-sm text-muted">{t('adminCatalog', 'draftHint')}</p>
               )}
-              <Checkbox
-                id="isFeatured"
-                form={FORM_ID}
-                name="isFeatured"
-                label={t('adminCatalog', 'isFeatured')}
-                defaultChecked={product?.isFeatured ?? false}
-              />
+              <div>
+                <Checkbox
+                  id="isFeatured"
+                  form={FORM_ID}
+                  name="isFeatured"
+                  label={t('adminCatalog', 'isFeatured')}
+                  defaultChecked={product?.isFeatured ?? false}
+                  // A product already featured keeps its slot; another one needs a free slot.
+                  disabled={featuredFull}
+                  aria-describedby="isFeatured-hint"
+                />
+                <p id="isFeatured-hint" className="ms-7 text-xs text-muted">
+                  {featuredFull
+                    ? t('adminCatalog', 'featuredLimitHint', { max: featured.max })
+                    : t('adminCatalog', 'featuredSlots', { ...featured })}
+                </p>
+              </div>
             </div>
           </Card>
 

@@ -76,6 +76,7 @@ import { AdminInventoryPage, type AdminInventoryData } from '@/pages/admin/Admin
 import { isMovementType } from '@/features/admin/inventory/movements';
 import type { OrderSource, OrderStatus } from '@/types/admin';
 import { queryFromSearchParams } from '@/features/catalog/query';
+import { loadHomeSelection } from '@/features/catalog/home-selection';
 
 function detectLocale(): Locale {
   const stored = (() => {
@@ -106,16 +107,14 @@ async function layoutLoader({ params, request }: LoaderFunctionArgs): Promise<La
 }
 
 async function homeLoader({ request }: LoaderFunctionArgs): Promise<HomeData> {
-  const [featured, newest, brands] = await Promise.all([
-    fetchProducts({ featured: true, pageSize: 8 }, request.signal),
-    fetchProducts({ sort: 'newest', pageSize: 8 }, request.signal),
+  const [selection, brands] = await Promise.all([
+    // Featured products, or the newest ones when none is featured (D-038).
+    loadHomeSelection(fetchProducts, request.signal),
     // The brand band is optional: if brands cannot load, the home page still renders without it.
     fetchBrands(request.signal).catch((): Awaited<ReturnType<typeof fetchBrands>> => []),
   ]);
-  const featuredIds = new Set(featured.products.map((p) => p.id));
   return {
-    featured: featured.products,
-    newArrivals: newest.products.filter((p) => !featuredIds.has(p.id)).slice(0, 4),
+    selection,
     brands: brands.filter((b): b is HomeData['brands'][number] => Boolean(b.imageUrl)),
   };
 }
@@ -185,11 +184,13 @@ async function adminOrdersLoader({ request }: LoaderFunctionArgs): Promise<Admin
 async function adminProductsLoader({ request }: LoaderFunctionArgs): Promise<AdminProductsData> {
   const p = new URL(request.url).searchParams;
   const published = p.get('isPublished');
+  const featured = p.get('isFeatured');
   return fetchAdminProducts(
     {
       page: Number(p.get('page') ?? 1) || 1,
       search: p.get('search')?.trim() || undefined,
       isPublished: published === 'true' || published === 'false' ? published : undefined,
+      isFeatured: featured === 'true' || featured === 'false' ? featured : undefined,
     },
     request.signal,
   );
@@ -200,13 +201,15 @@ async function adminProductLoader({
   params,
   request,
 }: LoaderFunctionArgs): Promise<AdminProductEditData> {
-  const [product, categories, brands, attributes] = await Promise.all([
+  const [product, categories, brands, attributes, featured] = await Promise.all([
     params.id ? fetchAdminProduct(params.id, request.signal) : null,
     fetchAdminCategories(request.signal),
     fetchAdminBrands(request.signal),
     fetchAdminAttributes(request.signal),
+    // Only the featured slots are needed (D-039): the smallest page of the list carries them.
+    fetchAdminProducts({ pageSize: 1 }, request.signal).then((r) => r.featured),
   ]);
-  return { product, categories, brands, attributes };
+  return { product, categories, brands, attributes, featured };
 }
 
 // Category, brand and attribute forms serve both the "new" route (no id) and the edit route.

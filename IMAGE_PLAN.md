@@ -42,7 +42,7 @@ or 3D-render look, cluttered props.
 | --- | ------------------------- | ---------------------------------------------------------------- | ------ | ---------------- |
 | 1   | `hero-home.jpg`           | Home hero, full-bleed background of the section (D-030)          | ≈4:5   | 1856 × 2304      |
 | 2   | `story-atelier.jpg`       | Home, "La boutique OROLOGIO", full-bleed background (D-031)      | 3:2    | 2496 × 1664      |
-| 3   | `divider-strap.jpg`       | Home, band between "Sélection" and "Collections"                 | 21:9   | 2520 × 1080      |
+| 3   | `divider-strap.jpg`       | Home, band between the trust strip and "Collections" (D-038)     | 21:9   | 2520 × 1080      |
 | 4   | ~~`shop-banner.jpg`~~     | Removed 2026-11-17 — the all-watches view has no banner          | —      | —                |
 | 5   | `collection-fallback.jpg` | Collection tiles and category header with no image of their own  | 3:2    | 1500 × 1000      |
 | 6   | `about-header.jpg`        | About page, above the text                                       | 16:9   | 1920 × 1080      |
