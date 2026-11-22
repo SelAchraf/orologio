@@ -10,6 +10,8 @@ The site should feel like a refined watch boutique: editorial, confident, calm, 
 
 Use the supplied OROLOGIO logo as the source of truth. Do not redraw, distort, recolor, crop, or add effects to the logo without approval.
 
+Approved logo versions (owner request, 2026-11-22) live in `client/public/brand/`: the supplied logo with its background removed, as transparent PNGs in the two brand colors and ivory (`orologio-logo-{forest,champagne,ivory}.png`), plus the "Ŏ" glyph alone (`orologio-mark-*.png`). Use them through `components/ui/Logo.tsx`: forest on light grounds (header, mobile menu, footer, admin sidebar and login), champagne or ivory on forest grounds, the mark only where the full logo does not fit (collapsed admin rail).
+
 Initial palette sampled/approximated from the supplied logo:
 
 - Forest green: `#0D2D1E`

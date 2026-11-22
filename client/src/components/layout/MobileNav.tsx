@@ -1,3 +1,4 @@
+import { Logo } from '../ui/Logo';
 import { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown, X } from 'lucide-react';
@@ -129,9 +130,7 @@ export function MobileNav({
             transition={{ type: 'tween', ease: [0.16, 1, 0.3, 1], duration: reduce ? 0 : 0.3 }}
           >
             <div className="flex items-center justify-between">
-              <span className="font-display text-2xl tracking-[0.2em] text-forest" dir="ltr">
-                OROLOGIO
-              </span>
+              <Logo className="h-8" />
               <button
                 ref={closeRef}
                 type="button"

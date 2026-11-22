@@ -6,6 +6,7 @@ import { paths } from '@/lib/paths';
 import type { PageKey } from '@/types/catalog';
 import { useCart } from '@/features/cart/useCart';
 import { Container } from '../ui/Container';
+import { Logo } from '../ui/Logo';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { MobileNav } from './MobileNav';
 import { NavDropdown } from './NavDropdown';
@@ -31,11 +32,10 @@ export function Header({ publishedPages }: { publishedPages: PageKey[] }) {
       <Container className="flex h-16 items-center justify-between gap-6 sm:h-20">
         <Link
           to={paths.home(locale)}
-          className="font-display text-2xl tracking-[0.2em] text-forest transition-opacity hover:opacity-80 sm:text-3xl"
+          className="shrink-0 transition-opacity hover:opacity-80"
           aria-label={t('meta', 'siteName')}
-          dir="ltr"
         >
-          OROLOGIO
+          <Logo alt="" className="h-8 sm:h-10" />
         </Link>
 
         <nav className="hidden items-center gap-9 lg:flex" aria-label={t('nav', 'menu')}>
