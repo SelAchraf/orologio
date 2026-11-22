@@ -47,6 +47,7 @@ pnpm --filter server db:seed              # first admin from ADMIN_EMAIL / ADMIN
 pnpm --filter server db:seed:categories   # upsert categories from prisma/seeds/categories.json
 pnpm --filter server db:seed:delivery     # upsert indicative delivery fees from prisma/seeds/delivery-rates.json
 pnpm --filter server db:seed:pages        # create missing draft pages and FAQ questions (prisma/seeds/pages.json); never overwrites
+pnpm --filter server db:seed:demo-products  # demo watch catalog from client/public/watches + prisma/seeds/demo-products.json (Cloudinary required); `-- --reset` deletes demo-* products
 ```
 
 - Server tests hit a real PostgreSQL database (`DATABASE_URL`); without one, DB-backed tests fail.

@@ -1,0 +1,900 @@
+[
+  {
+    "folder": "men/ref-10205-37n-nin",
+    "images": ["01.jpg", "02.jpg", "03.jpg", "04.jpg"],
+    "gender": "MEN",
+    "slug": "demo-chronographe-de-plongee-noir-cadran-brun-10205-37n-nin",
+    "nameFr": "Chronographe de plongée noir cadran brun",
+    "nameAr": "ساعة غوص كرونوغراف سوداء بمينا بني",
+    "descriptionFr": "Chronographe de plongée au boîtier noir et à la lunette tournante graduée, avec un cadran brun aux chiffres et aiguilles cuivrés. Il dispose de trois compteurs, d’un guichet date à 4 h et d’une étanchéité de 220 m indiquée sur le cadran. Bracelet en caoutchouc noir avec boucle déployante en acier. Référence : 10205-37N-NIN.",
+    "descriptionAr": "كرونوغراف غوص بعلبة سوداء وإطار دوّار مدرّج، مع مينا بني بأرقام وعقارب نحاسية اللون. يضم ثلاثة عدادات ونافذة للتاريخ عند الساعة 4، ومقاومة للماء حتى 220 م كما هو مبيّن على المينا. سوار من المطاط الأسود بمشبك قابل للطي من الفولاذ. المرجع: ⁦10205-37N-NIN⁩.",
+    "brand": null,
+    "categories": ["montres-de-plongee", "montres-chronographe"],
+    "attributes": {
+      "display": "analog",
+      "strap": "rubber-silicone",
+      "water-resistance": "200m-plus"
+    },
+    "isFeatured": true,
+    "variants": [
+      {
+        "sku": "DEMO-M-001",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "145000",
+        "stockQuantity": 3,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "men/ref-47838-47",
+    "images": ["01.jpg", "02.jpg", "03.jpg", "04.jpg"],
+    "gender": "MEN",
+    "slug": "demo-montre-lunette-ceramique-ton-or-rose-47838-47",
+    "nameFr": "Montre lunette céramique ton or rose",
+    "nameAr": "ساعة بإطار سيراميك بلون الذهب الوردي",
+    "descriptionFr": "Montre au boîtier et au bracelet en métal ton or rose, avec une lunette en céramique brune. Le cadran sombre porte des index appliqués or rose et un guichet date à 3 h. Fermoir déployant et style habillé pour tous les jours. Référence : 47838-47.",
+    "descriptionAr": "ساعة بعلبة وسوار معدنيين بلون الذهب الوردي، مع إطار من السيراميك البني. يحمل المينا الداكن مؤشرات بارزة بلون الذهب الوردي ونافذة للتاريخ عند الساعة 3. مشبك قابل للطي وطابع أنيق يناسب الاستعمال اليومي. المرجع: ⁦47838-47⁩.",
+    "brand": null,
+    "categories": ["montres-habillees", "montres-casual"],
+    "attributes": {
+      "display": "analog",
+      "strap": "metal-bracelet"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-M-002",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "38000",
+        "stockQuantity": 6,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "men/ref-47888-55",
+    "images": ["01.jpg", "02.jpg", "03.jpg", "04.jpg"],
+    "gender": "MEN",
+    "slug": "demo-montre-acier-cadran-noir-chiffres-arabes-47888-55",
+    "nameFr": "Montre acier cadran noir chiffres arabes",
+    "nameAr": "ساعة فولاذية بمينا أسود وأرقام بارزة",
+    "descriptionFr": "Montre en acier au cadran noir, avec chiffres arabes, index bâton et guichet date à 3 h. La lunette crantée et le bracelet à maillons en acier lui donnent un caractère net et polyvalent. Le cadran porte la mention « Sapphire ». Référence : 47888-55.",
+    "descriptionAr": "ساعة من الفولاذ بمينا أسود، بأرقام بارزة ومؤشرات عصوية ونافذة للتاريخ عند الساعة 3. يمنحها الإطار المحزّز والسوار الفولاذي المفصلي طابعاً واضحاً ومتعدد الاستعمالات. يحمل المينا عبارة «Sapphire». المرجع: ⁦47888-55⁩.",
+    "brand": null,
+    "categories": ["montres-casual", "montres-habillees"],
+    "attributes": {
+      "display": "analog",
+      "strap": "metal-bracelet"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-M-003",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "32000",
+        "stockQuantity": 7,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "men/ref-47891-55",
+    "images": ["01.jpg", "02.jpg", "03.jpg", "04.jpg"],
+    "gender": "MEN",
+    "slug": "demo-chronographe-acier-cadran-gris-47891-55",
+    "nameFr": "Chronographe acier cadran gris",
+    "nameAr": "ساعة كرونوغراف فولاذية بمينا رمادي",
+    "descriptionFr": "Chronographe en acier au cadran gris anthracite guilloché, avec trois compteurs et grands chiffres arabes. La lunette crantée et les poussoirs cannelés encadrent un ensemble robuste, porté sur un bracelet à maillons en acier. Référence : 47891-55.",
+    "descriptionAr": "ساعة كرونوغراف من الفولاذ بمينا رمادي داكن منقوش، مع ثلاثة عدادات وأرقام كبيرة. يحيط الإطار المحزّز والأزرار المضلعة بتصميم متين، مع سوار فولاذي مفصلي. المرجع: ⁦47891-55⁩.",
+    "brand": null,
+    "categories": ["montres-chronographe", "montres-casual"],
+    "attributes": {
+      "display": "analog",
+      "strap": "metal-bracelet"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-M-004",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "42000",
+        "stockQuantity": 5,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "men/ref-47893-95",
+    "images": ["01.jpg", "02.jpg", "03.jpg", "04.jpg"],
+    "gender": "MEN",
+    "slug": "demo-chronographe-ton-or-rose-bracelet-silicone-noir-47893-95",
+    "nameFr": "Chronographe ton or rose bracelet silicone noir",
+    "nameAr": "ساعة كرونوغراف بلون الذهب الوردي وسوار سيليكون أسود",
+    "descriptionFr": "Chronographe au boîtier ton or rose et à la lunette crantée noire, avec un cadran gris, trois compteurs et des chiffres or rose. Il est monté sur un bracelet en silicone noir, confortable au quotidien. Référence : 47893-95.",
+    "descriptionAr": "ساعة كرونوغراف بعلبة بلون الذهب الوردي وإطار محزّز أسود، مع مينا رمادي وثلاثة عدادات وأرقام بلون الذهب الوردي. مركّبة على سوار من السيليكون الأسود مريح للاستعمال اليومي. المرجع: ⁦47893-95⁩.",
+    "brand": null,
+    "categories": ["montres-chronographe", "montres-sport"],
+    "attributes": {
+      "display": "analog",
+      "strap": "rubber-silicone"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-M-005",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "44000",
+        "stockQuantity": 4,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "men/ref-47897-37",
+    "images": ["01.jpg", "02.jpg", "03.jpg", "04.jpg"],
+    "gender": "MEN",
+    "slug": "demo-montre-multifonction-cadran-bleu-ton-or-rose-47897-37",
+    "nameFr": "Montre multifonction cadran bleu ton or rose",
+    "nameAr": "ساعة متعددة الوظائف بمينا أزرق بلون الذهب الوردي",
+    "descriptionFr": "Montre multifonction au boîtier ton or rose et au cadran bleu soleillé, avec trois sous-cadrans pour le jour, la date et l’affichage 24 heures. Bracelet en cuir noir à boucle ardillon. Référence : 47897-37.",
+    "descriptionAr": "ساعة متعددة الوظائف بعلبة بلون الذهب الوردي ومينا أزرق لامع، مع ثلاثة موانئ فرعية لليوم والتاريخ ونظام 24 ساعة. سوار من الجلد الأسود بإبزيم تقليدي. المرجع: ⁦47897-37⁩.",
+    "brand": null,
+    "categories": ["montres-habillees", "montres-casual"],
+    "attributes": {
+      "display": "analog",
+      "strap": "leather"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-M-006",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "36000",
+        "stockQuantity": 6,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "men/ref-65003-3-nin",
+    "images": ["01.jpg", "02.jpg", "03.jpg", "04.jpg"],
+    "gender": "MEN",
+    "slug": "demo-montre-classique-cadran-noir-petite-seconde-65003-3-nin",
+    "nameFr": "Montre classique cadran noir petite seconde",
+    "nameAr": "ساعة كلاسيكية بمينا أسود وعداد ثوانٍ صغير",
+    "descriptionFr": "Montre classique au boîtier en acier poli et au cadran noir épuré, avec index bâton, petite seconde à 6 h et guichet date à 3 h. Bracelet en cuir noir à motif croco. Référence : 65003-3-NIN.",
+    "descriptionAr": "ساعة كلاسيكية بعلبة من الفولاذ المصقول ومينا أسود بسيط، مع مؤشرات عصوية وعداد ثوانٍ صغير عند الساعة 6 ونافذة للتاريخ عند الساعة 3. سوار من الجلد الأسود بنقشة جلد التمساح. المرجع: ⁦65003-3-NIN⁩.",
+    "brand": null,
+    "categories": ["montres-habillees"],
+    "attributes": {
+      "display": "analog",
+      "strap": "leather"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-M-007",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "78000",
+        "stockQuantity": 4,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "men/ref-81332-35",
+    "images": ["01.jpeg", "02.jpeg", "03.jpeg", "04.jpg"],
+    "gender": "MEN",
+    "slug": "demo-montre-acier-cadran-bleu-index-sertis-81332-35",
+    "nameFr": "Montre acier cadran bleu index sertis",
+    "nameAr": "ساعة فولاذية بمينا أزرق ومؤشرات مرصّعة",
+    "descriptionFr": "Montre en acier au cadran bleu soleillé, avec index sertis de pierres, chiffres or rose et guichet date à 6 h. Le bracelet à maillons en acier se ferme par une boucle déployante. Référence : 81332-35.",
+    "descriptionAr": "ساعة من الفولاذ بمينا أزرق لامع، مع مؤشرات مرصّعة بالأحجار وأرقام بلون الذهب الوردي ونافذة للتاريخ عند الساعة 6. يُغلق السوار الفولاذي المفصلي بمشبك قابل للطي. المرجع: ⁦81332-35⁩.",
+    "brand": null,
+    "categories": ["montres-habillees"],
+    "attributes": {
+      "display": "analog",
+      "strap": "metal-bracelet"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-M-008",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "62000",
+        "stockQuantity": 5,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "men/ref-81359-90",
+    "images": ["01.jpeg", "02.jpeg", "03.jpeg", "04.jpg"],
+    "gender": "MEN",
+    "slug": "demo-montre-lunette-cannelee-ton-or-rose-cadran-argente-81359-90",
+    "nameFr": "Montre lunette cannelée ton or rose cadran argenté",
+    "nameAr": "ساعة بإطار مضلّع بلون الذهب الوردي ومينا فضي",
+    "descriptionFr": "Montre habillée au boîtier ton or rose et à la lunette cannelée, avec un cadran argenté soleillé et des index or rose. Bracelet en cuir brun aux surpiqûres ton sur ton. Référence : 81359-90.",
+    "descriptionAr": "ساعة أنيقة بعلبة بلون الذهب الوردي وإطار مضلّع، مع مينا فضي لامع ومؤشرات بلون الذهب الوردي. سوار من الجلد البني بخياطة بنفس اللون. المرجع: ⁦81359-90⁩.",
+    "brand": null,
+    "categories": ["montres-habillees"],
+    "attributes": {
+      "display": "analog",
+      "strap": "leather"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-M-009",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "58000",
+        "stockQuantity": 5,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "men/ref-81393-57",
+    "images": ["01.jpeg", "02.jpeg", "03.jpeg", "04.jpg"],
+    "gender": "MEN",
+    "slug": "demo-montre-de-plongee-acier-lunette-bleue-81393-57",
+    "nameFr": "Montre de plongée acier lunette bleue",
+    "nameAr": "ساعة غوص فولاذية بإطار أزرق",
+    "descriptionFr": "Montre de plongée en acier avec lunette tournante bleue graduée et cadran noir à motif vagues. Larges index blancs, guichet date à 3 h et étanchéité de 200 m indiquée sur le cadran. Bracelet à maillons en acier avec boucle déployante. Référence : 81393-57.",
+    "descriptionAr": "ساعة غوص من الفولاذ بإطار دوّار أزرق مدرّج ومينا أسود بنقشة الأمواج. مؤشرات بيضاء عريضة ونافذة للتاريخ عند الساعة 3 ومقاومة للماء حتى 200 م كما هو مبيّن على المينا. سوار فولاذي مفصلي بمشبك قابل للطي. المرجع: ⁦81393-57⁩.",
+    "brand": null,
+    "categories": ["montres-de-plongee", "montres-sport"],
+    "attributes": {
+      "display": "analog",
+      "strap": "metal-bracelet",
+      "water-resistance": "200m-plus"
+    },
+    "isFeatured": true,
+    "variants": [
+      {
+        "sku": "DEMO-M-010",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "85000",
+        "stockQuantity": 4,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "men/ref-81397-57",
+    "images": ["01.jpeg", "02.jpeg", "03.jpeg", "04.jpg"],
+    "gender": "MEN",
+    "slug": "demo-montre-de-plongee-lunette-noire-et-bleue-bracelet-caoutchouc-81397-57",
+    "nameFr": "Montre de plongée lunette noire et bleue bracelet caoutchouc",
+    "nameAr": "ساعة غوص بإطار أسود وأزرق وسوار مطاطي",
+    "descriptionFr": "Montre de plongée en acier à la lunette tournante bicolore noire et bleue, avec cadran noir à motif vagues et guichet date à 3 h. Étanchéité de 200 m indiquée sur le cadran. Bracelet en caoutchouc noir texturé. Référence : 81397-57.",
+    "descriptionAr": "ساعة غوص من الفولاذ بإطار دوّار بلونين أسود وأزرق، مع مينا أسود بنقشة الأمواج ونافذة للتاريخ عند الساعة 3. مقاومة للماء حتى 200 م كما هو مبيّن على المينا. سوار من المطاط الأسود المنقوش. المرجع: ⁦81397-57⁩.",
+    "brand": null,
+    "categories": ["montres-de-plongee", "montres-sport"],
+    "attributes": {
+      "display": "analog",
+      "strap": "rubber-silicone",
+      "water-resistance": "200m-plus"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-M-011",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "79000",
+        "stockQuantity": 5,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "men/ref-81413-57",
+    "images": ["01.jpeg", "02.jpeg", "03.jpeg", "04.jpg"],
+    "gender": "MEN",
+    "slug": "demo-montre-sport-acier-lunette-tachymetre-81413-57",
+    "nameFr": "Montre sport acier lunette tachymètre",
+    "nameAr": "ساعة رياضية فولاذية بإطار تاكيمتر",
+    "descriptionFr": "Montre sport en acier avec lunette noire graduée en tachymètre et cadran noir soleillé. Index appliqués, guichet date à 3 h et étanchéité de 100 m indiquée sur le cadran. Bracelet à maillons en acier. Référence : 81413-57.",
+    "descriptionAr": "ساعة رياضية من الفولاذ بإطار أسود مدرّج بمقياس التاكيمتر ومينا أسود لامع. مؤشرات بارزة ونافذة للتاريخ عند الساعة 3 ومقاومة للماء حتى 100 م كما هو مبيّن على المينا. سوار فولاذي مفصلي. المرجع: ⁦81413-57⁩.",
+    "brand": null,
+    "categories": ["montres-sport", "montres-casual"],
+    "attributes": {
+      "display": "analog",
+      "strap": "metal-bracelet",
+      "water-resistance": "100m"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-M-012",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "68000",
+        "stockQuantity": 6,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "men/ref-401123-37",
+    "images": ["01.jpg", "02.jpg", "03.jpg"],
+    "gender": "MEN",
+    "slug": "demo-chronographe-acier-cadran-bleu-compteurs-argentes-401123-37",
+    "nameFr": "Chronographe acier cadran bleu compteurs argentés",
+    "nameAr": "ساعة كرونوغراف فولاذية بمينا أزرق وعدادات فضية",
+    "descriptionFr": "Chronographe en acier au cadran bleu dégradé, avec trois compteurs argentés et des index bâton. Le cadran indique une étanchéité de 10 ATM (100 m). Bracelet à maillons en acier à fermoir déployant. Référence : 401123-37.",
+    "descriptionAr": "ساعة كرونوغراف من الفولاذ بمينا أزرق متدرّج، مع ثلاثة عدادات فضية ومؤشرات عصوية. يشير المينا إلى مقاومة للماء حتى 10 ATM (100 م). سوار فولاذي مفصلي بمشبك قابل للطي. المرجع: ⁦401123-37⁩.",
+    "brand": null,
+    "categories": ["montres-chronographe", "montres-habillees"],
+    "attributes": {
+      "display": "analog",
+      "strap": "metal-bracelet",
+      "water-resistance": "100m"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-M-013",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "45000",
+        "stockQuantity": 6,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "men/ref-2510625",
+    "images": ["01.jpeg", "02.jpeg", "03.jpeg", "04.jpg"],
+    "gender": "MEN",
+    "slug": "demo-montre-cadran-nacre-motif-lune-et-etoiles-2510625",
+    "nameFr": "Montre cadran nacré motif lune et étoiles",
+    "nameAr": "ساعة بمينا صدفي بنقشة القمر والنجوم",
+    "descriptionFr": "Montre en acier au cadran nacré, avec chiffres romains et une ouverture décorative bleue ornée d’une lune et d’étoiles. Bracelet en cuir bordeaux brillant avec boucle ardillon. Référence : 2510625.",
+    "descriptionAr": "ساعة من الفولاذ بمينا صدفي، بأرقام رومانية وفتحة زخرفية زرقاء مزيّنة بقمر ونجوم. سوار من الجلد العنابي اللامع بإبزيم تقليدي. المرجع: ⁦2510625⁩.",
+    "brand": null,
+    "categories": ["montres-habillees"],
+    "attributes": {
+      "display": "analog",
+      "strap": "leather"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-M-014",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "48000",
+        "stockQuantity": 3,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "men/ref-mm0020-05",
+    "images": ["01.jpeg", "02.jpeg", "03.jpeg"],
+    "gender": "MEN",
+    "slug": "demo-montre-multifonction-cadran-blanc-lunette-blanche-mm0020-05",
+    "nameFr": "Montre multifonction cadran blanc lunette blanche",
+    "nameAr": "ساعة متعددة الوظائف بمينا وإطار أبيضين",
+    "descriptionFr": "Montre multifonction en métal argenté, avec lunette blanche graduée et cadran blanc à trois sous-cadrans, dont un pour le jour de la semaine. Bracelet à maillons en métal. Référence : MM0020-05.",
+    "descriptionAr": "ساعة متعددة الوظائف من المعدن الفضي، بإطار أبيض مدرّج ومينا أبيض بثلاثة موانئ فرعية، منها مؤشر لأيام الأسبوع. سوار معدني مفصلي. المرجع: ⁦MM0020-05⁩.",
+    "brand": null,
+    "categories": ["montres-casual"],
+    "attributes": {
+      "display": "analog",
+      "strap": "metal-bracelet"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-M-015",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "17000",
+        "stockQuantity": 10,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "men/ref-np35983-2",
+    "images": ["01.jpeg", "02.jpeg", "03.jpeg", "04.jpg"],
+    "gender": "MEN",
+    "slug": "demo-chronographe-noir-details-or-rose-bracelet-caoutchouc-np35983-2",
+    "nameFr": "Chronographe noir détails or rose bracelet caoutchouc",
+    "nameAr": "ساعة كرونوغراف سوداء بتفاصيل بلون الذهب الوردي",
+    "descriptionFr": "Chronographe au boîtier noir et à la lunette ornée de vis or rose, avec un cadran noir guilloché, des chiffres or rose et trois compteurs cerclés de blanc. Guichet date entre 4 h et 5 h et bracelet en caoutchouc noir. Référence : NP35983-2.",
+    "descriptionAr": "ساعة كرونوغراف بعلبة سوداء وإطار مزيّن بمسامير بلون الذهب الوردي، مع مينا أسود منقوش وأرقام بلون الذهب الوردي وثلاثة عدادات بحواف بيضاء. نافذة للتاريخ بين الساعة 4 و5 وسوار من المطاط الأسود. المرجع: ⁦NP35983-2⁩.",
+    "brand": null,
+    "categories": ["montres-chronographe", "montres-sport"],
+    "attributes": {
+      "display": "analog",
+      "strap": "rubber-silicone"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-M-016",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "34000",
+        "stockQuantity": 5,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "men/ref-np62223-2r",
+    "images": ["01.jpeg", "02.jpeg", "03.jpeg", "04.jpeg", "05.jpg"],
+    "gender": "MEN",
+    "slug": "demo-chronographe-noir-et-rouge-bracelet-caoutchouc-np62223-2r",
+    "nameFr": "Chronographe noir et rouge bracelet caoutchouc",
+    "nameAr": "ساعة كرونوغراف بالأسود والأحمر وسوار مطاطي",
+    "descriptionFr": "Chronographe sportif au boîtier noir, avec lunette et cadran rehaussés de rouge, trois compteurs et guichet date à 4 h. Le fond en acier 316L indique une étanchéité de 10 ATM (100 m). Bracelet en caoutchouc noir texturé. Référence : NP62223-2R.",
+    "descriptionAr": "ساعة كرونوغراف رياضية بعلبة سوداء، مع إطار ومينا بلمسات حمراء وثلاثة عدادات ونافذة للتاريخ عند الساعة 4. يشير الغطاء الخلفي من فولاذ 316L إلى مقاومة للماء حتى 10 ATM (100 م). سوار من المطاط الأسود المنقوش. المرجع: ⁦NP62223-2R⁩.",
+    "brand": null,
+    "categories": ["montres-chronographe", "montres-sport"],
+    "attributes": {
+      "display": "analog",
+      "strap": "rubber-silicone",
+      "water-resistance": "100m"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-M-017",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "46000",
+        "stockQuantity": 4,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "women/25504-37rp-apr2",
+    "images": ["01.jpg", "02.jpg", "03.jpg", "04.jpg"],
+    "gender": "WOMEN",
+    "slug": "demo-montre-lunette-sertie-cadran-blanc-a-fleur-25504-37rp-apr2",
+    "nameFr": "Montre lunette sertie cadran blanc à fleur",
+    "nameAr": "ساعة بإطار مرصّع ومينا أبيض بزهرة",
+    "descriptionFr": "Montre féminine au boîtier ton or rose, avec une lunette sertie d’une double rangée de pierres et un cadran blanc rayonnant orné d’une fleur. Index sertis et bracelet en cuir blanc à motif croco. Référence : 25504-37RP-APR2.",
+    "descriptionAr": "ساعة نسائية بعلبة بلون الذهب الوردي، بإطار مرصّع بصفّين من الأحجار ومينا أبيض بنقش دائري تزيّنه زهرة. مؤشرات مرصّعة وسوار من الجلد الأبيض بنقشة جلد التمساح. المرجع: ⁦25504-37RP-APR2⁩.",
+    "brand": null,
+    "categories": ["montres-habillees"],
+    "attributes": {
+      "display": "analog",
+      "strap": "leather"
+    },
+    "isFeatured": true,
+    "variants": [
+      {
+        "sku": "DEMO-W-001",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "98000",
+        "stockQuantity": 3,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "women/47890-95",
+    "images": ["01.jpg", "02.jpg", "03.jpg", "04.jpg"],
+    "gender": "WOMEN",
+    "slug": "demo-montre-ton-or-rose-cadran-blanc-index-sertis-47890-95",
+    "nameFr": "Montre ton or rose cadran blanc index sertis",
+    "nameAr": "ساعة بلون الذهب الوردي بمينا أبيض ومؤشرات مرصّعة",
+    "descriptionFr": "Montre au boîtier et au bracelet ton or rose, avec une lunette crantée et un cadran blanc guilloché aux index sertis. Guichet date à 3 h ; le cadran porte la mention « Diamonds & Sapphire ». Référence : 47890-95.",
+    "descriptionAr": "ساعة بعلبة وسوار بلون الذهب الوردي، مع إطار محزّز ومينا أبيض منقوش بمؤشرات مرصّعة. نافذة للتاريخ عند الساعة 3، ويحمل المينا عبارة «Diamonds & Sapphire». المرجع: ⁦47890-95⁩.",
+    "brand": null,
+    "categories": ["montres-habillees"],
+    "attributes": {
+      "display": "analog",
+      "strap": "metal-bracelet"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-W-002",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "52000",
+        "stockQuantity": 4,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "women/47894-55",
+    "images": ["01.jpg", "02.jpeg", "03.jpg", "04.jpg"],
+    "gender": "WOMEN",
+    "slug": "demo-chronographe-ton-or-rose-cadran-gris-47894-55",
+    "nameFr": "Chronographe ton or rose cadran gris",
+    "nameAr": "ساعة كرونوغراف بلون الذهب الوردي بمينا رمادي",
+    "descriptionFr": "Chronographe au boîtier ton or rose et à la lunette crantée, avec un cadran gris, trois compteurs et des chiffres or rose. Bracelet en silicone noir. Référence : 47894-55.",
+    "descriptionAr": "ساعة كرونوغراف بعلبة بلون الذهب الوردي وإطار محزّز، مع مينا رمادي وثلاثة عدادات وأرقام بلون الذهب الوردي. سوار من السيليكون الأسود. المرجع: ⁦47894-55⁩.",
+    "brand": null,
+    "categories": ["montres-chronographe", "montres-casual"],
+    "attributes": {
+      "display": "analog",
+      "strap": "rubber-silicone"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-W-003",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "44000",
+        "stockQuantity": 5,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "women/85018-3-nin",
+    "images": ["01.jpg", "02.jpg", "03.jpg", "04.jpg"],
+    "gender": "WOMEN",
+    "slug": "demo-montre-coeur-ouvert-cadran-noir-85018-3-nin",
+    "nameFr": "Montre cœur ouvert cadran noir",
+    "nameAr": "ساعة بقلب مكشوف ومينا أسود",
+    "descriptionFr": "Montre classique au boîtier en acier, avec un cadran noir strié dont l’ouverture laisse voir le balancier du mouvement. Index bâton appliqués et bracelet en cuir noir à motif croco. Référence : 85018-3-NIN.",
+    "descriptionAr": "ساعة كلاسيكية بعلبة من الفولاذ، مع مينا أسود مخطّط تكشف فتحته عن رقّاص الحركة. مؤشرات عصوية بارزة وسوار من الجلد الأسود بنقشة جلد التمساح. المرجع: ⁦85018-3-NIN⁩.",
+    "brand": null,
+    "categories": ["montres-habillees", "montres-squelette"],
+    "attributes": {
+      "display": "analog",
+      "strap": "leather"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-W-004",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "125000",
+        "stockQuantity": 3,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "women/ref-81465-57",
+    "images": ["01.jpg", "02.jpg", "03.jpg", "04.jpg"],
+    "gender": "WOMEN",
+    "slug": "demo-montre-multifonction-ton-or-rose-cadran-noir-81465-57",
+    "nameFr": "Montre multifonction ton or rose cadran noir",
+    "nameAr": "ساعة متعددة الوظائف بلون الذهب الوردي ومينا أسود",
+    "descriptionFr": "Montre multifonction au boîtier ton or rose, avec un cadran noir, des index or rose et trois sous-cadrans pour le jour, la date et l’affichage 24 heures. Bracelet en cuir brun à motif croco. Référence : 81465-57.",
+    "descriptionAr": "ساعة متعددة الوظائف بعلبة بلون الذهب الوردي، مع مينا أسود ومؤشرات بلون الذهب الوردي وثلاثة موانئ فرعية لليوم والتاريخ ونظام 24 ساعة. سوار من الجلد البني بنقشة جلد التمساح. المرجع: ⁦81465-57⁩.",
+    "brand": null,
+    "categories": ["montres-habillees"],
+    "attributes": {
+      "display": "analog",
+      "strap": "leather"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-W-005",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "64000",
+        "stockQuantity": 4,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "women/ref-401032-90",
+    "images": ["01.jpg", "02.jpg", "03.jpg", "04.jpg"],
+    "gender": "WOMEN",
+    "slug": "demo-montre-maille-milanaise-or-rose-cadran-nacre-401032-90",
+    "nameFr": "Montre maille milanaise or rose cadran nacré",
+    "nameAr": "ساعة بسوار شبكي بلون الذهب الوردي ومينا صدفي",
+    "descriptionFr": "Montre féminine au boîtier ton or rose, avec un cadran nacré entouré d’un anneau scintillant et des index ponctuels. Bracelet en maille milanaise ton or rose. Référence : 401032-90.",
+    "descriptionAr": "ساعة نسائية بعلبة بلون الذهب الوردي، مع مينا صدفي تحيط به حلقة لامعة ومؤشرات نقطية. سوار شبكي بلون الذهب الوردي. المرجع: ⁦401032-90⁩.",
+    "brand": null,
+    "categories": ["montres-habillees", "montres-casual"],
+    "attributes": {
+      "display": "analog",
+      "strap": "mesh"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-W-006",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "34000",
+        "stockQuantity": 7,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "women/ref-461040-93",
+    "images": ["01.jpg", "02.jpg", "03.jpg", "04.jpg"],
+    "gender": "WOMEN",
+    "slug": "demo-montre-bicolore-cadran-gris-chiffres-romains-sertis-461040-93",
+    "nameFr": "Montre bicolore cadran gris chiffres romains sertis",
+    "nameAr": "ساعة بلونين بمينا رمادي وأرقام رومانية مرصّعة",
+    "descriptionFr": "Montre fine au bracelet bicolore acier et or rose, avec un cadran gris anthracite et des chiffres romains XII et VI sertis de pierres. Index bâton or rose et couronne assortie. Référence : 461040-93.",
+    "descriptionAr": "ساعة رفيعة بسوار بلونين الفولاذي والذهبي الوردي، مع مينا رمادي داكن ورقمين رومانيين XII وVI مرصّعين بالأحجار. مؤشرات عصوية بلون الذهب الوردي وتاج متناسق. المرجع: ⁦461040-93⁩.",
+    "brand": null,
+    "categories": ["montres-habillees"],
+    "attributes": {
+      "display": "analog",
+      "strap": "metal-bracelet"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-W-007",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "30000",
+        "stockQuantity": 8,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "women/ref-461090-57",
+    "images": ["01.jpg", "02.jpg", "03.jpg"],
+    "gender": "WOMEN",
+    "slug": "demo-montre-multifonction-or-rose-lunette-sertie-cadran-noir-461090-57",
+    "nameFr": "Montre multifonction or rose lunette sertie cadran noir",
+    "nameAr": "ساعة متعددة الوظائف بلون الذهب الوردي بإطار مرصّع",
+    "descriptionFr": "Montre multifonction au boîtier et au bracelet ton or rose, avec une lunette sertie de pierres et un cadran noir à trois sous-cadrans rosés. Un modèle lumineux qui passe facilement de la journée au soir. Référence : 461090-57.",
+    "descriptionAr": "ساعة متعددة الوظائف بعلبة وسوار بلون الذهب الوردي، مع إطار مرصّع بالأحجار ومينا أسود بثلاثة موانئ فرعية وردية. تصميم لامع يرافقك من النهار إلى المساء. المرجع: ⁦461090-57⁩.",
+    "brand": null,
+    "categories": ["montres-habillees", "montres-casual"],
+    "attributes": {
+      "display": "analog",
+      "strap": "metal-bracelet"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-W-008",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "40000",
+        "stockQuantity": 5,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "women/ref-471052-35",
+    "images": ["01.jpg", "02.jpg", "03.jpg", "04.jpg"],
+    "gender": "WOMEN",
+    "slug": "demo-montre-multifonction-bleue-cuir-bleu-471052-35",
+    "nameFr": "Montre multifonction bleue cuir bleu",
+    "nameAr": "ساعة متعددة الوظائف زرقاء بسوار جلدي أزرق",
+    "descriptionFr": "Montre multifonction au boîtier ton or rose et à la lunette bleue, avec un cadran bleu à trois sous-cadrans et une couronne ornée d’un cabochon rouge. Bracelet en cuir bleu. Référence : 471052-35.",
+    "descriptionAr": "ساعة متعددة الوظائف بعلبة بلون الذهب الوردي وإطار أزرق، مع مينا أزرق بثلاثة موانئ فرعية وتاج مزيّن بحجر أحمر. سوار من الجلد الأزرق. المرجع: ⁦471052-35⁩.",
+    "brand": null,
+    "categories": ["montres-casual", "montres-habillees"],
+    "attributes": {
+      "display": "analog",
+      "strap": "leather"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-W-009",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "36000",
+        "stockQuantity": 6,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "women/ref-471146-15-2",
+    "images": ["01.jpg", "02.jpg", "03.jpg", "04.jpg"],
+    "gender": "WOMEN",
+    "slug": "demo-montre-lunette-facettee-maille-milanaise-bleue-471146-15-2",
+    "nameFr": "Montre lunette facettée maille milanaise bleue",
+    "nameAr": "ساعة بإطار متعدد الأوجه وسوار شبكي أزرق",
+    "descriptionFr": "Montre en acier à la lunette facettée, avec un cadran argenté, des index sertis de pierres et des chiffres or rose. Bracelet en maille milanaise bleue. Référence : 471146-15-2.",
+    "descriptionAr": "ساعة من الفولاذ بإطار متعدد الأوجه، مع مينا فضي ومؤشرات مرصّعة بالأحجار وأرقام بلون الذهب الوردي. سوار شبكي أزرق. المرجع: ⁦471146-15-2⁩.",
+    "brand": null,
+    "categories": ["montres-casual"],
+    "attributes": {
+      "display": "analog",
+      "strap": "mesh"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-W-010",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "34000",
+        "stockQuantity": 6,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "women/ref-mc0100-15",
+    "images": ["01.jpeg", "02.jpeg", "03.jpeg"],
+    "gender": "WOMEN",
+    "slug": "demo-montre-coussin-ton-or-rose-cuir-marron-mc0100-15",
+    "nameFr": "Montre coussin ton or rose cuir marron",
+    "nameAr": "ساعة بعلبة وسادية بلون الذهب الوردي وسوار جلدي بني",
+    "descriptionFr": "Montre au boîtier coussin ton or rose, avec un cadran blanc, des chiffres et index or rose et une couronne à cabochon bleu. Bracelet en cuir marron grainé. Référence : MC0100-15.",
+    "descriptionAr": "ساعة بعلبة وسادية الشكل بلون الذهب الوردي، مع مينا أبيض وأرقام ومؤشرات بلون الذهب الوردي وتاج بحجر أزرق. سوار من الجلد البني المحبّب. المرجع: ⁦MC0100-15⁩.",
+    "brand": null,
+    "categories": ["montres-casual"],
+    "attributes": {
+      "display": "analog",
+      "strap": "leather"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-W-011",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "16000",
+        "stockQuantity": 12,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "women/ref-mm7106-57",
+    "images": ["01.jpeg", "02.jpeg", "03.jpeg"],
+    "gender": "WOMEN",
+    "slug": "demo-montre-doree-cadran-noir-maille-milanaise-mm7106-57",
+    "nameFr": "Montre dorée cadran noir maille milanaise",
+    "nameAr": "ساعة ذهبية اللون بمينا أسود وسوار شبكي",
+    "descriptionFr": "Montre au boîtier ton or, avec un cadran noir soleillé, des index bâton et des chiffres dorés. Bracelet en maille milanaise dorée. Référence : MM7106-57.",
+    "descriptionAr": "ساعة بعلبة بلون الذهب، مع مينا أسود لامع ومؤشرات عصوية وأرقام ذهبية. سوار شبكي ذهبي اللون. المرجع: ⁦MM7106-57⁩.",
+    "brand": null,
+    "categories": ["montres-casual", "montres-habillees"],
+    "attributes": {
+      "display": "analog",
+      "strap": "mesh"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-W-012",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "15000",
+        "stockQuantity": 12,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "women/ref-wm62242-1",
+    "images": ["01.jpeg", "02.jpeg", "03.jpeg", "04.jpg"],
+    "gender": "WOMEN",
+    "slug": "demo-montre-acier-lunette-sertie-chiffres-romains-wm62242-1",
+    "nameFr": "Montre acier lunette sertie chiffres romains",
+    "nameAr": "ساعة فولاذية بإطار مرصّع وأرقام رومانية",
+    "descriptionFr": "Montre en acier à la lunette et au protège-couronne sertis de pierres, avec un cadran argenté guilloché et de grands chiffres romains noirs. Bracelet à maillons en acier. Référence : WM62242-1.",
+    "descriptionAr": "ساعة من الفولاذ بإطار وواقي تاج مرصّعين بالأحجار، مع مينا فضي منقوش وأرقام رومانية سوداء كبيرة. سوار فولاذي مفصلي. المرجع: ⁦WM62242-1⁩.",
+    "brand": null,
+    "categories": ["montres-habillees"],
+    "attributes": {
+      "display": "analog",
+      "strap": "metal-bracelet"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-W-013",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "42000",
+        "stockQuantity": 4,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "women/ref47887-99",
+    "images": ["01.jpg", "02.jpg", "03.jpg", "04.jpg"],
+    "gender": "WOMEN",
+    "slug": "demo-montre-bicolore-cadran-blanc-chiffres-dores-47887-99",
+    "nameFr": "Montre bicolore cadran blanc chiffres dorés",
+    "nameAr": "ساعة بلونين بمينا أبيض وأرقام ذهبية",
+    "descriptionFr": "Montre en acier à la lunette ton or rose, avec un cadran blanc guilloché, des chiffres dorés et un guichet date à 3 h. Bracelet à maillons en acier ; le cadran porte la mention « Gold & Sapphire ». Référence : 47887-99.",
+    "descriptionAr": "ساعة من الفولاذ بإطار بلون الذهب الوردي، مع مينا أبيض منقوش وأرقام ذهبية ونافذة للتاريخ عند الساعة 3. سوار فولاذي مفصلي، ويحمل المينا عبارة «Gold & Sapphire». المرجع: ⁦47887-99⁩.",
+    "brand": null,
+    "categories": ["montres-habillees", "montres-casual"],
+    "attributes": {
+      "display": "analog",
+      "strap": "metal-bracelet"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-W-014",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "48000",
+        "stockQuantity": 4,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "women/ref2512960-2",
+    "images": ["01.jpeg", "02.jpeg", "03.jpeg", "04.jpg"],
+    "gender": "WOMEN",
+    "slug": "demo-montre-doree-lunette-sertie-cadran-blanc-2512960-2",
+    "nameFr": "Montre dorée lunette sertie cadran blanc",
+    "nameAr": "ساعة ذهبية اللون بإطار مرصّع ومينا أبيض",
+    "descriptionFr": "Montre délicate au boîtier et au bracelet ton or, avec une lunette sertie de pierres et un cadran blanc rayonnant. Chiffres 12 et 6 et index appliqués dorés ; le cadran porte la mention « Sapphire ». Référence : 2512960-2.",
+    "descriptionAr": "ساعة رقيقة بعلبة وسوار بلون الذهب، مع إطار مرصّع بالأحجار ومينا أبيض بنقش إشعاعي. رقما 12 و6 ومؤشرات ذهبية بارزة، ويحمل المينا عبارة «Sapphire». المرجع: ⁦2512960-2⁩.",
+    "brand": null,
+    "categories": ["montres-habillees"],
+    "attributes": {
+      "display": "analog",
+      "strap": "metal-bracelet"
+    },
+    "isFeatured": true,
+    "variants": [
+      {
+        "sku": "DEMO-W-015",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "46000",
+        "stockQuantity": 4,
+        "isDefault": true
+      }
+    ]
+  },
+  {
+    "folder": "women/rp61112-1b",
+    "images": ["01.png", "02.jpg", "03.jpg", "04.jpg"],
+    "gender": "WOMEN",
+    "slug": "demo-montre-blanche-lunette-graduee-ton-or-rose-rp61112-1b",
+    "nameFr": "Montre blanche lunette graduée ton or rose",
+    "nameAr": "ساعة بيضاء بإطار مدرّج بلون الذهب الوردي",
+    "descriptionFr": "Montre au boîtier ton or rose et à la lunette blanche graduée, avec un cadran blanc aux chiffres et index or rose. Le fond en acier indique une étanchéité de 5 ATM (50 m). Bracelet en cuir blanc. Référence : RP61112-1B.",
+    "descriptionAr": "ساعة بعلبة بلون الذهب الوردي وإطار أبيض مدرّج، مع مينا أبيض بأرقام ومؤشرات بلون الذهب الوردي. يشير الغطاء الخلفي من الفولاذ إلى مقاومة للماء حتى 5 ATM (50 م). سوار من الجلد الأبيض. المرجع: ⁦RP61112-1B⁩.",
+    "brand": null,
+    "categories": ["montres-casual", "montres-sport"],
+    "attributes": {
+      "display": "analog",
+      "strap": "leather",
+      "water-resistance": "50m"
+    },
+    "isFeatured": false,
+    "variants": [
+      {
+        "sku": "DEMO-W-016",
+        "nameFr": "Standard",
+        "nameAr": "قياسية",
+        "price": "38000",
+        "stockQuantity": 5,
+        "isDefault": true
+      }
+    ]
+  }
+]
