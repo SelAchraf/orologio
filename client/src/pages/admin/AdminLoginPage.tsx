@@ -1,3 +1,4 @@
+import { Logo } from '@/components/ui/Logo';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { useLocale, useT } from '@/lib/i18n';
@@ -39,9 +40,7 @@ export function AdminLoginPage() {
   return (
     <main id="main" className="flex min-h-dvh items-center justify-center bg-ivory px-4">
       <form onSubmit={onSubmit} className="w-full max-w-sm border border-line bg-white p-8">
-        <p className="font-display text-2xl tracking-[0.2em] text-forest" dir="ltr">
-          OROLOGIO
-        </p>
+        <Logo className="h-9" />
         <h1 className="mt-2 text-base font-semibold text-charcoal">{t('admin', 'login')}</h1>
         <div className="mt-6 space-y-4">
           <div>

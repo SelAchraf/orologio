@@ -4,6 +4,7 @@ import { pick, useLocale, useT } from '@/lib/i18n';
 import { paths } from '@/lib/paths';
 import type { PageKey, StoreSettings } from '@/types/catalog';
 import { Container } from '../ui/Container';
+import { Logo } from '../ui/Logo';
 import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from '../ui/BrandIcons';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
@@ -48,9 +49,7 @@ export function Footer({
     <footer className="border-t border-line bg-white">
       <Container className="grid gap-12 py-14 sm:py-16 md:grid-cols-12 md:gap-10">
         <div className="md:col-span-5 lg:col-span-4">
-          <p className="font-display text-2xl tracking-[0.2em] text-forest" dir="ltr">
-            OROLOGIO
-          </p>
+          <Logo className="h-11" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">{t('meta', 'tagline')}</p>
         </div>
 

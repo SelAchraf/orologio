@@ -1,3 +1,4 @@
+import { Logo } from '@/components/ui/Logo';
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate, useRouteLoaderData } from 'react-router';
 import {
@@ -180,19 +181,11 @@ export function AdminLayout() {
           }`}
         >
           <div className={`min-w-0 ${rail ? 'lg:hidden' : ''}`}>
-            <p className="font-display text-xl tracking-[0.2em] text-forest" dir="ltr">
-              OROLOGIO
-            </p>
-            <p className="text-sm whitespace-nowrap text-muted">{t('admin', 'title')}</p>
+            <Logo className="h-8" />
+            <p className="mt-1.5 text-sm whitespace-nowrap text-muted">{t('admin', 'title')}</p>
           </div>
           {/* Short mark in the collapsed rail. */}
-          <p
-            className={`hidden font-display text-2xl leading-none text-forest ${rail ? 'lg:block' : ''}`}
-            dir="ltr"
-          >
-            <span aria-hidden="true">O</span>
-            <span className="sr-only">OROLOGIO</span>
-          </p>
+          <Logo mark className={`hidden h-8 ${rail ? 'lg:block' : ''}`} />
           {/* Phones: the two icons cross-fade and turn into each other. */}
           <button
             ref={menuButton}
