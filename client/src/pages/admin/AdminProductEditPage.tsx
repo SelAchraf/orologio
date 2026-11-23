@@ -34,6 +34,7 @@ import {
 } from '@/features/admin/catalog/fieldErrors';
 import { FieldError, FieldHint } from '@/features/admin/catalog/FieldError';
 import { VariantFields } from '@/features/admin/catalog/VariantFields';
+import { barcodeErrorMessage } from '@/features/admin/catalog/barcodeMessages';
 import { VariantsEditor } from '@/features/admin/catalog/VariantsEditor';
 import { ProductImagesField } from '@/features/admin/catalog/ProductImagesField';
 import {
@@ -172,6 +173,7 @@ function ProductEditor({
   function messageFor(el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) {
     const v = el.validity;
     if (v.valueMissing) return t('admin', 'required');
+    if (v.customError) return el.validationMessage;
     if (v.patternMismatch) {
       if (el.name === 'slug') return t('adminCatalog', 'slugFormat');
       if (el.name === 'sku') return t('adminCatalog', 'skuFormat');
@@ -221,6 +223,8 @@ function ProductEditor({
       error: t('admin', 'saveError'),
       conflict: t('adminCatalog', 'productConflict'),
       codes: { FEATURED_LIMIT: t('adminCatalog', 'featuredLimitError', { max: featured.max }) },
+      // A barcode (or SKU) already used elsewhere names its owner (D-040).
+      describe: (err: unknown) => barcodeErrorMessage(err, t, locale),
     };
 
     if (product) {

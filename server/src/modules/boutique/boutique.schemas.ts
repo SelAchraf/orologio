@@ -31,7 +31,7 @@ export const createSaleSchema = {
     .strict(),
 };
 
-/** Variant lookup for the sale screen: SKU (exact or partial, e.g. a barcode scan), name, or brand. */
+/** Variant lookup for the sale screen: SKU or barcode (exact, e.g. a scan), SKU, name, or brand. */
 export const searchVariantsSchema = {
   query: z.object({ search: z.string().trim().min(1).max(100) }),
 };

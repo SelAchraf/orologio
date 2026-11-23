@@ -4,12 +4,21 @@ import { AppError } from '../../lib/errors.js';
 import { slugify } from '../../lib/slug.js';
 import { decimal } from '../../lib/money.js';
 import { paginate, pageMeta } from '../../lib/pagination.js';
+import { normalizeBarcode } from '../../lib/barcode.js';
 import {
   attributeConditions,
   resolveAttributeFilters,
   type ResolvedAttributeFilter,
 } from '../attributes/attribute-filters.js';
 import type { AttributeFilters } from '../attributes/attributes.schemas.js';
+import { isUniqueViolation } from '../orders/orders.service.js';
+import {
+  assertBarcodesFree,
+  assertSkusNotBarcodes,
+  barcodeInUse,
+  lockCodes,
+  normalizeList,
+} from './barcodes.service.js';
 import type {
   AdminListProductsQuery,
   CreateProductInput,
@@ -38,6 +47,12 @@ const variantSelect = {
   isActive: true,
   sortOrder: true,
 } as const;
+
+/** Admin payloads add the variant's supplier barcodes (D-040); public payloads never do. */
+const adminVariantSelect = {
+  ...variantSelect,
+  barcodes: { select: { id: true, code: true }, orderBy: { createdAt: 'asc' } },
+} satisfies Prisma.ProductVariantSelect;
 
 const imageSelect = { id: true, url: true, altAr: true, altFr: true, sortOrder: true } as const;
 /** Detail responses also say which variant each image shows (D-029); list responses do not. */
@@ -85,7 +100,10 @@ const adminListSelect = {
   categories: { select: { category: { select: categorySelect } } },
   attributeValues: attributeValuesSelect,
   images: { select: imageSelect, orderBy: { sortOrder: 'asc' } },
-  variants: { select: variantSelect, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] },
+  variants: {
+    select: adminVariantSelect,
+    orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+  },
 } satisfies Prisma.ProductSelect;
 
 const publicListSelect = {
@@ -193,7 +211,9 @@ async function assertCategoriesExist(tx: Tx, categoryIds: string[]) {
   return unique;
 }
 
+/** SKUs must be unique among SKUs and must not equal another variant's barcode (D-040). */
 async function assertSkusFree(tx: Tx, skus: string[], excludeVariantId?: string) {
+  await lockCodes(tx);
   const duplicatesInInput = skus.filter((s, i) => skus.indexOf(s) !== i);
   if (duplicatesInInput.length) {
     throw AppError.badRequest('Duplicate SKUs in request', [
@@ -205,6 +225,45 @@ async function assertSkusFree(tx: Tx, skus: string[], excludeVariantId?: string)
     select: { sku: true },
   });
   if (clash) throw AppError.conflict(`SKU "${clash.sku}" is already in use`);
+  await assertSkusNotBarcodes(tx, skus, excludeVariantId);
+}
+
+/**
+ * Normalized barcodes of variants being created, checked together: valid, no duplicate in the
+ * request, none equal to another new variant's SKU, none already used (D-040).
+ */
+async function prepareNewBarcodes(
+  tx: Tx,
+  variants: VariantInput[],
+  product: { nameFr: string; nameAr: string },
+) {
+  const perVariant = variants.map((v) => normalizeList(v.barcodes ?? []));
+  normalizeList(perVariant.flat());
+  for (const [i, codes] of perVariant.entries()) {
+    for (const code of codes) {
+      const other = variants.find(
+        (v, j) =>
+          j !== i && [code, code.replace(/^0(?=[0-9]{12}$)/, '')].includes(v.sku.toUpperCase()),
+      );
+      if (other) {
+        throw barcodeInUse(code, {
+          sku: other.sku,
+          productNameFr: product.nameFr,
+          productNameAr: product.nameAr,
+        });
+      }
+    }
+  }
+  await assertBarcodesFree(tx, perVariant.flat());
+  return perVariant;
+}
+
+/** A unique violation raised by a barcode insert becomes a 409, never a 500. */
+function rethrowBarcodeRace(err: unknown): never {
+  if (isUniqueViolation(err)) {
+    throw AppError.conflict('A SKU or barcode was taken by another save; reload and try again');
+  }
+  throw err;
 }
 
 /** Ensures exactly one default among the product's variants, preferring `preferredId` when given. */
@@ -304,8 +363,18 @@ async function replaceAttributeValues(
   }
 }
 
-function variantData(input: VariantInput) {
-  return { ...input, price: decimal(input.price) };
+function variantData(
+  { barcodes: _barcodes, ...input }: VariantInput,
+  codes: string[] = [],
+  actorId?: string,
+) {
+  return {
+    ...input,
+    price: decimal(input.price),
+    ...(codes.length
+      ? { barcodes: { create: codes.map((code) => ({ code, createdById: actorId ?? null })) } }
+      : {}),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -331,21 +400,35 @@ async function assertFeaturedSlot(tx: Prisma.TransactionClient) {
   }
 }
 
+/**
+ * Admin product search: product name (FR/AR), variant SKU, or a variant barcode (D-040). A barcode
+ * matches partially as typed (spaces ignored) or exactly once normalized, so a scan, AZERTY input,
+ * Arabic digits or the 12-digit UPC form of a stored EAN-13 all find the product.
+ */
+function adminSearchConditions(search: string): Prisma.ProductWhereInput[] {
+  const typed = search.replace(/\s+/g, '').toUpperCase();
+  const scanned = normalizeBarcode(search);
+  const codes = [...new Set([typed, ...(scanned.ok ? [scanned.code] : [])])].filter(Boolean);
+  return [
+    { nameFr: { contains: search, mode: 'insensitive' } },
+    { nameAr: { contains: search, mode: 'insensitive' } },
+    { variants: { some: { sku: { contains: search, mode: 'insensitive' } } } },
+    ...(scanned.ok
+      ? [{ variants: { some: { sku: { equals: scanned.code, mode: 'insensitive' as const } } } }]
+      : []),
+    ...codes.map((code) => ({
+      variants: { some: { barcodes: { some: { code: { contains: code } } } } },
+    })),
+  ];
+}
+
 export async function listAdmin(query: AdminListProductsQuery) {
   const where: Prisma.ProductWhereInput = {
     ...(query.isPublished !== undefined ? { isPublished: query.isPublished } : {}),
     ...(query.isFeatured !== undefined ? { isFeatured: query.isFeatured } : {}),
     ...(query.brandId ? { brandId: query.brandId } : {}),
     ...(query.categoryId ? { categories: { some: { categoryId: query.categoryId } } } : {}),
-    ...(query.search
-      ? {
-          OR: [
-            { nameFr: { contains: query.search, mode: 'insensitive' } },
-            { nameAr: { contains: query.search, mode: 'insensitive' } },
-            { variants: { some: { sku: { contains: query.search, mode: 'insensitive' } } } },
-          ],
-        }
-      : {}),
+    ...(query.search ? { OR: adminSearchConditions(query.search) } : {}),
   };
   const [rows, total, featured] = await prisma.$transaction([
     prisma.product.findMany({
@@ -370,51 +453,54 @@ export async function getAdmin(id: string) {
   return toAdminProduct(row);
 }
 
-export async function create(input: CreateProductInput) {
-  return prisma.$transaction(async (tx) => {
-    const { variants, categoryIds, attributeValueIds, slug: preferredSlug, ...fields } = input;
-    const slug = await resolveSlug(tx, preferredSlug, fields.nameFr);
-    await assertBrandExists(tx, fields.brandId);
-    if (fields.isFeatured) await assertFeaturedSlot(tx);
-    const categories = await assertCategoriesExist(tx, categoryIds);
-    const values = attributeValueIds ? await loadAttributeValues(tx, attributeValueIds) : [];
-    const gender = legacyGender(values) ?? fields.gender;
-    const valueIds = attributeValueIds
-      ? values.map((v) => v.id)
-      : await genderValueIds(tx, fields.gender);
-    await assertSkusFree(
-      tx,
-      variants.map((v) => v.sku),
-    );
+export async function create(input: CreateProductInput, actorId?: string) {
+  return prisma
+    .$transaction(async (tx) => {
+      const { variants, categoryIds, attributeValueIds, slug: preferredSlug, ...fields } = input;
+      const slug = await resolveSlug(tx, preferredSlug, fields.nameFr);
+      await assertBrandExists(tx, fields.brandId);
+      if (fields.isFeatured) await assertFeaturedSlot(tx);
+      const categories = await assertCategoriesExist(tx, categoryIds);
+      const values = attributeValueIds ? await loadAttributeValues(tx, attributeValueIds) : [];
+      const gender = legacyGender(values) ?? fields.gender;
+      const valueIds = attributeValueIds
+        ? values.map((v) => v.id)
+        : await genderValueIds(tx, fields.gender);
+      await assertSkusFree(
+        tx,
+        variants.map((v) => v.sku),
+      );
+      const barcodes = await prepareNewBarcodes(tx, variants, fields);
 
-    const product = await tx.product.create({
-      data: {
-        ...fields,
-        gender,
-        slug,
-        categories: { create: categories.map((categoryId) => ({ categoryId })) },
-        attributeValues: { create: valueIds.map((attributeValueId) => ({ attributeValueId })) },
-        variants: { create: variants.map(variantData) },
-      },
-      select: { id: true },
-    });
-    const preferredDefault = variants.findIndex((v) => v.isDefault);
-    const created = await tx.productVariant.findMany({
-      where: { productId: product.id },
-      select: { id: true, sku: true },
-    });
-    const preferredId =
-      preferredDefault >= 0
-        ? created.find((c) => c.sku === variants[preferredDefault]!.sku)?.id
-        : undefined;
-    await normalizeDefaultVariant(tx, product.id, preferredId);
+      const product = await tx.product.create({
+        data: {
+          ...fields,
+          gender,
+          slug,
+          categories: { create: categories.map((categoryId) => ({ categoryId })) },
+          attributeValues: { create: valueIds.map((attributeValueId) => ({ attributeValueId })) },
+          variants: { create: variants.map((v, i) => variantData(v, barcodes[i], actorId)) },
+        },
+        select: { id: true },
+      });
+      const preferredDefault = variants.findIndex((v) => v.isDefault);
+      const created = await tx.productVariant.findMany({
+        where: { productId: product.id },
+        select: { id: true, sku: true },
+      });
+      const preferredId =
+        preferredDefault >= 0
+          ? created.find((c) => c.sku === variants[preferredDefault]!.sku)?.id
+          : undefined;
+      await normalizeDefaultVariant(tx, product.id, preferredId);
 
-    const row = await tx.product.findUniqueOrThrow({
-      where: { id: product.id },
-      select: adminProductSelect,
-    });
-    return toAdminProduct(row);
-  });
+      const row = await tx.product.findUniqueOrThrow({
+        where: { id: product.id },
+        select: adminProductSelect,
+      });
+      return toAdminProduct(row);
+    })
+    .catch(rethrowBarcodeRace);
 }
 
 export async function update(id: string, input: UpdateProductInput) {
@@ -505,22 +591,28 @@ export async function remove(id: string) {
   await prisma.product.delete({ where: { id } });
 }
 
-export async function addVariant(productId: string, input: VariantInput) {
-  return prisma.$transaction(async (tx) => {
-    const product = await tx.product.findUnique({ where: { id: productId }, select: { id: true } });
-    if (!product) throw AppError.notFound('Product not found');
-    await assertSkusFree(tx, [input.sku]);
-    const variant = await tx.productVariant.create({
-      data: { ...variantData(input), productId },
-      select: { id: true },
-    });
-    await normalizeDefaultVariant(tx, productId, input.isDefault ? variant.id : undefined);
-    const row = await tx.product.findUniqueOrThrow({
-      where: { id: productId },
-      select: adminProductSelect,
-    });
-    return toAdminProduct(row);
-  });
+export async function addVariant(productId: string, input: VariantInput, actorId?: string) {
+  return prisma
+    .$transaction(async (tx) => {
+      const product = await tx.product.findUnique({
+        where: { id: productId },
+        select: { id: true, nameFr: true, nameAr: true },
+      });
+      if (!product) throw AppError.notFound('Product not found');
+      await assertSkusFree(tx, [input.sku]);
+      const [codes] = await prepareNewBarcodes(tx, [input], product);
+      const variant = await tx.productVariant.create({
+        data: { ...variantData(input, codes, actorId), productId },
+        select: { id: true },
+      });
+      await normalizeDefaultVariant(tx, productId, input.isDefault ? variant.id : undefined);
+      const row = await tx.product.findUniqueOrThrow({
+        where: { id: productId },
+        select: adminProductSelect,
+      });
+      return toAdminProduct(row);
+    })
+    .catch(rethrowBarcodeRace);
 }
 
 export async function updateVariant(

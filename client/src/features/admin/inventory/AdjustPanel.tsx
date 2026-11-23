@@ -7,9 +7,23 @@ import { Button } from '@/components/ui/Button';
 import { Input, Label } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
+import { normalizeBarcode } from '@/lib/barcode';
+import { AttachCodePanel, type AttachOption } from '@/features/admin/catalog/AttachCodePanel';
 
 const MIN_CHARS = 2;
 const DEBOUNCE_MS = 250;
+
+/** Variants offered by the "unknown code" panel (D-040): any variant, as in this picker. */
+async function attachOptions(term: string, signal: AbortSignal): Promise<AttachOption[]> {
+  const { variants } = await fetchInventory({ search: term, page: 1 }, signal);
+  return variants.map((v) => ({
+    variantId: v.id,
+    productId: v.product.id,
+    sku: v.sku,
+    nameFr: `${v.product.nameFr} — ${v.nameFr}`,
+    nameAr: `${v.product.nameAr} — ${v.nameAr}`,
+  }));
+}
 
 /**
  * "Ajuster le stock" panel: pick a variant by product name or SKU, enter a signed quantity and an
@@ -27,6 +41,8 @@ export function AdjustPanel({ id }: { id: string }) {
   const pickerRef = useRef<HTMLInputElement>(null);
   const quantityRef = useRef<HTMLInputElement>(null);
   const previewId = useId();
+  /** A scanned code that matched no SKU or barcode, offered for attaching (D-040). */
+  const [unknownCode, setUnknownCode] = useState<string | null>(null);
 
   // Opening the panel puts the cursor in the SKU field.
   useEffect(() => {
@@ -35,9 +51,35 @@ export function AdjustPanel({ id }: { id: string }) {
 
   function choose(row: StockRow) {
     setVariant(row);
+    setUnknownCode(null);
     setMsg(null);
     // The quantity field is rendered enabled in the same commit; focus it next frame.
     requestAnimationFrame(() => quantityRef.current?.focus());
+  }
+
+  /** The code now belongs to the chosen variant: select it, found by that code. */
+  async function onAttached(option: AttachOption) {
+    const code = unknownCode;
+    setUnknownCode(null);
+    if (!code) return;
+    try {
+      const { variants } = await fetchInventory({ search: code, page: 1 });
+      const row = variants.find((v) => v.id === option.variantId);
+      if (row) {
+        choose(row);
+        setMsg({
+          kind: 'success',
+          text: t('adminCatalog', 'unknownCodeAttached', { code, sku: option.sku }),
+        });
+      }
+    } catch {
+      setMsg({ kind: 'error', text: t('admin', 'saveError') });
+    }
+  }
+
+  function cancelAttach() {
+    setUnknownCode(null);
+    requestAnimationFrame(() => pickerRef.current?.focus());
   }
 
   function change() {
@@ -128,7 +170,7 @@ export function AdjustPanel({ id }: { id: string }) {
               </div>
             </>
           ) : (
-            <VariantPicker inputRef={pickerRef} onPick={choose} />
+            <VariantPicker inputRef={pickerRef} onPick={choose} onUnknown={setUnknownCode} />
           )}
         </div>
 
@@ -185,6 +227,15 @@ export function AdjustPanel({ id }: { id: string }) {
           </Button>
         </div>
       </form>
+      {unknownCode && !variant && (
+        <AttachCodePanel
+          key={unknownCode}
+          code={unknownCode}
+          search={attachOptions}
+          onAttached={onAttached}
+          onCancel={cancelAttach}
+        />
+      )}
       {msg && (
         <div className="mt-3">
           <Notice kind={msg.kind}>{msg.text}</Notice>
@@ -194,13 +245,19 @@ export function AdjustPanel({ id }: { id: string }) {
   );
 }
 
-/** ARIA 1.2 combobox over the variant list: type 2+ characters, arrows to move, Enter to pick. */
+/**
+ * ARIA 1.2 combobox over the variant list: type 2+ characters, arrows to move, Enter to pick.
+ * Enter without a highlighted option looks the term up at once (a scan ends with Enter): an exact
+ * SKU or barcode match is picked, and a code nobody owns is handed to `onUnknown` (D-040).
+ */
 function VariantPicker({
   inputRef,
   onPick,
+  onUnknown,
 }: {
   inputRef: React.RefObject<HTMLInputElement | null>;
   onPick: (row: StockRow) => void;
+  onUnknown: (code: string) => void;
 }) {
   const { locale } = useLocale();
   const t = useT();
@@ -250,14 +307,40 @@ function VariantPicker({
     } else if (e.key === 'Enter') {
       // Enter never submits the adjust form from this field.
       e.preventDefault();
-      const row = list[active] ?? (list.length === 1 ? list[0] : undefined);
-      if (expanded && row) onPick(row);
+      const highlighted = expanded && active >= 0 ? list[active] : undefined;
+      if (highlighted) onPick(highlighted);
+      else if (!tooShort) void lookup(term);
     } else if (e.key === 'Escape') {
       if (expanded) {
         e.preventDefault();
         setOpen(false);
         setActive(-1);
       }
+    }
+  }
+
+  async function lookup(value: string) {
+    setLoading(true);
+    try {
+      const { variants } = await fetchInventory({ search: value, page: 1 });
+      const exact = variants.find((v) => v.matchedBy && v.matchedBy !== 'TEXT');
+      const scanned = normalizeBarcode(value);
+      if (exact) {
+        onPick(exact);
+      } else if (scanned.ok && (variants.length === 0 || /^[0-9]+$/.test(scanned.code))) {
+        setOpen(false);
+        onUnknown(scanned.code);
+      } else if (variants.length === 1) {
+        onPick(variants[0]!);
+      } else {
+        setOptions(variants);
+        setActive(-1);
+        setOpen(true);
+      }
+    } catch {
+      // Network error: the debounced search will show what it can.
+    } finally {
+      setLoading(false);
     }
   }
 

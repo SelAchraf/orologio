@@ -6,6 +6,7 @@ import { formatPrice, MONEY_PATTERN } from '@/lib/format';
 import { formatDateTime } from '@/lib/dates';
 import { adminPaths } from '@/lib/paths';
 import { normalizeAlgerianPhone } from '@/lib/phone';
+import { normalizeBarcode } from '@/lib/barcode';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { createBoutiqueSale, searchBoutiqueVariants } from '@/services/admin';
 import { ApiError } from '@/services/api';
@@ -14,6 +15,7 @@ import { Button } from '@/components/ui/Button';
 import { Input, Label } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 import { QuantityStepper } from '@/components/cart/QuantityStepper';
+import { AttachCodePanel, type AttachOption } from '@/features/admin/catalog/AttachCodePanel';
 
 export interface AdminBoutiqueData {
   settings: AdminSettings;
@@ -27,6 +29,18 @@ interface Line {
 type Payment = 'CASH' | 'CARD';
 
 const SEARCH_DELAY = 250;
+
+/** Variants offered by the "unknown code" panel: active ones, like the sale search (D-040). */
+async function attachOptions(term: string, signal: AbortSignal): Promise<AttachOption[]> {
+  const found = await searchBoutiqueVariants(term, signal);
+  return found.map((v) => ({
+    variantId: v.id,
+    productId: v.product.id,
+    sku: v.sku,
+    nameFr: `${v.product.nameFr} — ${v.nameFr}`,
+    nameAr: `${v.product.nameAr} — ${v.nameAr}`,
+  }));
+}
 
 /**
  * Counter sale (D-034): scan or search, adjust quantities within stock, optional discount and
@@ -44,6 +58,8 @@ export function AdminBoutiquePage() {
   const [results, setResults] = useState<BoutiqueVariant[] | null>(null);
   const [searching, setSearching] = useState(false);
   const [lookupMsg, setLookupMsg] = useState<string | null>(null);
+  /** A scanned code that matched no SKU or barcode, offered for attaching (D-040). */
+  const [unknownCode, setUnknownCode] = useState<string | null>(null);
 
   const [lines, setLines] = useState<Line[]>([]);
   const [discount, setDiscount] = useState('');
@@ -111,12 +127,21 @@ export function AdminBoutiquePage() {
     const term = search.trim();
     if (!term) return;
     setSearching(true);
+    setUnknownCode(null);
     try {
       const found = await searchBoutiqueVariants(term);
-      const exact = found.find((v) => v.sku.toLowerCase() === term.toLowerCase());
-      const pickOne = exact ?? (found.length === 1 ? found[0] : undefined);
-      if (pickOne && pickOne.stockQuantity > 0) {
-        addVariant(pickOne);
+      // Exact SKU or barcode match first (D-040); the server puts them at the top.
+      const exact = found.find((v) => v.matchedBy !== 'TEXT');
+      const scanned = normalizeBarcode(term);
+      if (exact) {
+        if (exact.stockQuantity > 0) addVariant(exact);
+        else setResults(found);
+      } else if (scanned.ok && (found.length === 0 || /^[0-9]+$/.test(scanned.code))) {
+        // A code nobody owns yet: offer to attach it, keeping any text results visible.
+        setResults(found.length ? found : null);
+        setUnknownCode(scanned.code);
+      } else if (found.length === 1 && found[0]!.stockQuantity > 0) {
+        addVariant(found[0]!);
       } else {
         setResults(found);
         if (found.length === 0) setLookupMsg(t('adminBoutique', 'skuNotFound', { sku: term }));
@@ -126,6 +151,31 @@ export function AdminBoutiquePage() {
     } finally {
       setSearching(false);
     }
+  }
+
+  /** The code now belongs to the chosen variant: find it by that code and add it to the sale. */
+  async function onAttached(option: AttachOption) {
+    const code = unknownCode;
+    setUnknownCode(null);
+    if (!code) return;
+    try {
+      const found = await searchBoutiqueVariants(code);
+      const variant = found.find((v) => v.id === option.variantId);
+      if (variant && variant.stockQuantity > 0) {
+        addVariant(variant);
+      } else {
+        if (variant) setResults([variant]);
+        searchRef.current?.focus();
+      }
+      setLookupMsg(t('adminCatalog', 'unknownCodeAttached', { code, sku: option.sku }));
+    } catch {
+      setLookupMsg(t('adminBoutique', 'saleError'));
+    }
+  }
+
+  function cancelAttach() {
+    setUnknownCode(null);
+    requestAnimationFrame(() => searchRef.current?.focus());
   }
 
   function resetSale() {
@@ -139,6 +189,7 @@ export function AdminBoutiquePage() {
     setShowErrors(false);
     setError(null);
     setLookupMsg(null);
+    setUnknownCode(null);
     setRequestId(crypto.randomUUID());
     requestAnimationFrame(() => searchRef.current?.focus());
   }
@@ -233,6 +284,7 @@ export function AdminBoutiquePage() {
                 onChange={(e) => {
                   setSearch(e.target.value);
                   setLookupMsg(null);
+                  setUnknownCode(null);
                 }}
                 onKeyDown={onSearchKey}
                 placeholder={t('adminBoutique', 'searchPlaceholder')}
@@ -249,6 +301,15 @@ export function AdminBoutiquePage() {
                 <p className="mt-2 text-sm text-muted">{t('adminBoutique', 'searching')}</p>
               )}
             </div>
+            {unknownCode && (
+              <AttachCodePanel
+                key={unknownCode}
+                code={unknownCode}
+                search={attachOptions}
+                onAttached={onAttached}
+                onCancel={cancelAttach}
+              />
+            )}
             {results && search.trim().length >= 2 && (
               <ul className="mt-3 divide-y divide-line border border-line text-sm">
                 {results.length === 0 && (

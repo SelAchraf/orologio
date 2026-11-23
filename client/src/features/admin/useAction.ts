@@ -12,6 +12,8 @@ interface ActionText {
   unavailable?: string;
   /** Shown for a specific API error code (`FEATURED_LIMIT`, …); wins over `conflict`. */
   codes?: Record<string, string>;
+  /** Builds the message from the error itself (e.g. naming who owns a code); wins over the rest. */
+  describe?: (err: unknown) => string | null;
 }
 
 /** Busy flag and result message for one admin mutation; picks the message from the HTTP status. */
@@ -31,6 +33,7 @@ export function useAction() {
       setMsg({
         kind: 'error',
         text:
+          text.describe?.(err) ||
           (err instanceof ApiError && text.codes?.[err.code]) ||
           (status === 409 && text.conflict) ||
           (status === 503 && text.unavailable) ||

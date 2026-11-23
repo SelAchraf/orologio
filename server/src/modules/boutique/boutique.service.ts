@@ -2,6 +2,7 @@ import { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 import { AppError } from '../../lib/errors.js';
 import { decimal } from '../../lib/money.js';
+import { normalizeBarcode } from '../../lib/barcode.js';
 import { freeOrderNumber, isUniqueViolation, sum } from '../orders/orders.service.js';
 import { decrementStock } from '../orders/admin-orders.service.js';
 import type { CreateSaleInput } from './boutique.schemas.js';
@@ -71,33 +72,63 @@ const saleSelect = {
   },
 } satisfies Prisma.OrderSelect;
 
+export type MatchedBy = 'SKU' | 'BARCODE' | 'TEXT';
+
 /**
- * Active variants matching a SKU, variant or product name, or brand. An exact SKU match (what a
- * barcode scanner types) comes first. Unpublished products are included: an item on the shelf can
- * be sold before it is listed online (D-034).
+ * Active variants for the sale screen. Exact matches come first: the SKU (case-insensitive, as
+ * typed or normalized) or a supplier barcode, after normalizing the term like a scan (D-040);
+ * then variants whose SKU, variant or product name, or brand contains the term. Each row says how
+ * it matched. Unpublished products are included: an item on the shelf can be sold before it is
+ * listed online (D-034). Barcodes themselves are never returned.
  */
 export async function searchVariants(search: string) {
+  const normalized = normalizeBarcode(search);
+  const code = normalized.ok ? normalized.code : null;
+  const skuForms = [search, ...(code ? [code] : [])].map((sku) => ({
+    sku: { equals: sku, mode: 'insensitive' as const },
+  }));
   const contains = { contains: search, mode: 'insensitive' } as const;
-  const rows = await prisma.productVariant.findMany({
-    where: {
-      isActive: true,
-      OR: [
-        { sku: contains },
-        { nameFr: contains },
-        { nameAr: contains },
-        { product: { nameFr: contains } },
-        { product: { nameAr: contains } },
-        { product: { brand: { name: contains } } },
-      ],
-    },
-    select: saleVariantSelect,
-    orderBy: [{ product: { nameFr: 'asc' } }, { sortOrder: 'asc' }],
-    take: SEARCH_LIMIT,
-  });
-  const exact = search.toLowerCase();
-  return rows
-    .sort((a, b) => Number(b.sku.toLowerCase() === exact) - Number(a.sku.toLowerCase() === exact))
-    .map(toSaleVariant);
+  const orderBy = [{ product: { nameFr: 'asc' } }, { sortOrder: 'asc' }] as const;
+
+  const [exact, text] = await Promise.all([
+    prisma.productVariant.findMany({
+      where: {
+        isActive: true,
+        OR: [...skuForms, ...(code ? [{ barcodes: { some: { code } } }] : [])],
+      },
+      select: saleVariantSelect,
+      orderBy: [...orderBy],
+      take: SEARCH_LIMIT,
+    }),
+    prisma.productVariant.findMany({
+      where: {
+        isActive: true,
+        OR: [
+          { sku: contains },
+          { nameFr: contains },
+          { nameAr: contains },
+          { product: { nameFr: contains } },
+          { product: { nameAr: contains } },
+          { product: { brand: { name: contains } } },
+        ],
+      },
+      select: saleVariantSelect,
+      orderBy: [...orderBy],
+      take: SEARCH_LIMIT,
+    }),
+  ]);
+
+  const skuMatches = new Set([search.toUpperCase(), ...(code ? [code] : [])]);
+  const matchedBy = (sku: string): MatchedBy =>
+    skuMatches.has(sku.toUpperCase()) ? 'SKU' : 'BARCODE';
+  const exactIds = new Set(exact.map((v) => v.id));
+  const rows = [
+    ...exact
+      .map((v) => ({ v, by: matchedBy(v.sku) }))
+      .sort((a, b) => Number(b.by === 'SKU') - Number(a.by === 'SKU')),
+    ...text.filter((v) => !exactIds.has(v.id)).map((v) => ({ v, by: 'TEXT' as const })),
+  ];
+  return rows.slice(0, SEARCH_LIMIT).map(({ v, by }) => ({ ...toSaleVariant(v), matchedBy: by }));
 }
 
 async function findSale(clientRequestId: string) {

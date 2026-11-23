@@ -13,6 +13,10 @@ const skuSchema = z
   .max(64)
   .regex(/^[A-Za-z0-9._-]+$/, 'SKU may contain letters, digits, dots, underscores and hyphens');
 
+/** Raw scanner input; normalized and checked by the service (400 INVALID_BARCODE, D-040). */
+export const rawBarcodeSchema = z.string().max(200);
+export const MAX_BARCODES_PER_VARIANT = 20;
+
 export const productIdParams = z.object({ id: z.string().min(1) });
 export const variantParams = z.object({ id: z.string().min(1), variantId: z.string().min(1) });
 export const productSlugParams = z.object({ slug: z.string().regex(SLUG_PATTERN) });
@@ -26,6 +30,8 @@ export const variantInput = z.object({
   isDefault: z.boolean().default(false),
   isActive: z.boolean().default(true),
   sortOrder: z.number().int().min(0).max(10_000).default(0),
+  /** Supplier barcodes (D-040); only on creation. Existing variants use the barcode endpoints. */
+  barcodes: z.array(rawBarcodeSchema).max(MAX_BARCODES_PER_VARIANT).optional(),
 });
 
 export const createProductSchema = {
@@ -75,13 +81,22 @@ export const addVariantSchema = { params: productIdParams, body: variantInput };
 export const updateVariantSchema = {
   params: variantParams,
   body: variantInput
-    .omit({ stockQuantity: true })
+    .omit({ stockQuantity: true, barcodes: true })
     .strict()
     .partial()
     .refine((data) => Object.keys(data).length > 0, 'No fields to update'),
 };
 
 export const variantParamsSchema = { params: variantParams };
+
+export const addBarcodeSchema = {
+  params: variantParams,
+  body: z.object({ code: rawBarcodeSchema }).strict(),
+};
+
+export const barcodeParamsSchema = {
+  params: variantParams.extend({ barcodeId: z.string().min(1) }),
+};
 
 export const adminListProductsSchema = {
   query: paginationQuery.extend({
