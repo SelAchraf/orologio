@@ -6,8 +6,8 @@ import {
   SESSION_COOKIE,
   sessionCookieOptions,
 } from '../../middleware/auth.js';
-import { loginRateLimit } from '../../middleware/rate-limit.js';
-import { loginSchema } from './auth.schemas.js';
+import { loginRateLimit, passwordChangeRateLimit } from '../../middleware/rate-limit.js';
+import { changePasswordSchema, loginSchema, updateMeSchema } from './auth.schemas.js';
 import * as authService from './auth.service.js';
 
 export const authRouter = Router();
@@ -15,7 +15,7 @@ export const authRouter = Router();
 authRouter.post('/login', loginRateLimit, validate(loginSchema), async (req, res, next) => {
   try {
     const { body } = getInput<typeof loginSchema>(res);
-    const { token, expiresAt, user } = await authService.login(body.email, body.password, {
+    const { token, expiresAt, user } = await authService.login(body.username, body.password, {
       ipAddress: req.ip,
       userAgent: req.get('user-agent'),
     });
@@ -40,3 +40,35 @@ authRouter.post('/logout', requireAuth, async (req, res, next) => {
 authRouter.get('/me', requireAuth, (_req, res) => {
   res.json({ user: currentUser(res) });
 });
+
+authRouter.patch('/me', requireAuth, validate(updateMeSchema), async (_req, res, next) => {
+  try {
+    const { body } = getInput<typeof updateMeSchema>(res);
+    res.json({ user: await authService.updateProfile(currentUser(res).id, body) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/** Self-service password change; also completes the forced first-login change (D-040). */
+authRouter.post(
+  '/password',
+  requireAuth,
+  passwordChangeRateLimit,
+  validate(changePasswordSchema),
+  async (req, res, next) => {
+    try {
+      const { body } = getInput<typeof changePasswordSchema>(res);
+      const token = (req.cookies as Record<string, string>)[SESSION_COOKIE] ?? '';
+      const user = await authService.changePassword(
+        currentUser(res).id,
+        token,
+        body.currentPassword,
+        body.newPassword,
+      );
+      res.json({ user });
+    } catch (err) {
+      next(err);
+    }
+  },
+);

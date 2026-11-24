@@ -13,6 +13,11 @@ import type {
   AdminProduct,
   AdminSettings,
   AdminUser,
+  AdminUserDetail,
+  AdminUserRow,
+  ProfileInput,
+  UserInput,
+  UserListQuery,
   AdminWilaya,
   BoutiqueSale,
   BoutiqueSaleInput,
@@ -43,10 +48,11 @@ function clean(query: object) {
 }
 
 // Auth
-export async function adminLogin(email: string, password: string): Promise<AdminUser> {
+/** Sign-in by username (D-041). */
+export async function adminLogin(username: string, password: string): Promise<AdminUser> {
   const { data } = await api.post<{ user: AdminUser }>(
     `${A}/auth/login`,
-    { email, password },
+    { username, password },
     opts,
   );
   return data.user;
@@ -54,9 +60,87 @@ export async function adminLogin(email: string, password: string): Promise<Admin
 export async function adminLogout(): Promise<void> {
   await api.post(`${A}/auth/logout`, undefined, opts);
 }
-export async function adminMe(signal?: AbortSignal): Promise<AdminUser> {
-  const { data } = await api.get<{ user: AdminUser }>(`${A}/auth/me`, { ...opts, signal });
+/** In-flight `/auth/me`, shared so the admin layout and its child loaders ask only once. */
+let meInFlight: Promise<AdminUser> | null = null;
+
+/**
+ * The signed-in user. Calls made while one is in flight share it: the layout loader and an
+ * admin-only child loader run in parallel on every navigation and both need the role.
+ */
+export function adminMe(): Promise<AdminUser> {
+  meInFlight ??= api
+    .get<{ user: AdminUser }>(`${A}/auth/me`, opts)
+    .then(({ data }) => data.user)
+    .finally(() => {
+      meInFlight = null;
+    });
+  return meInFlight;
+}
+export async function updateMe(input: ProfileInput): Promise<AdminUser> {
+  const { data } = await api.patch<{ user: AdminUser }>(`${A}/auth/me`, input, opts);
   return data.user;
+}
+export async function changeOwnPassword(
+  currentPassword: string,
+  newPassword: string,
+): Promise<AdminUser> {
+  const { data } = await api.post<{ user: AdminUser }>(
+    `${A}/auth/password`,
+    { currentPassword, newPassword },
+    opts,
+  );
+  return data.user;
+}
+
+// Users (D-040)
+export async function fetchUsers(
+  query: UserListQuery,
+  signal?: AbortSignal,
+): Promise<{ users: AdminUserRow[]; meta: PageMeta }> {
+  const { data } = await api.get<{ users: AdminUserRow[]; meta: PageMeta }>(`${A}/users`, {
+    ...opts,
+    params: clean(query),
+    signal,
+  });
+  return data;
+}
+export async function fetchUser(userId: string, signal?: AbortSignal): Promise<AdminUserDetail> {
+  const { data } = await api.get<{ user: AdminUserDetail }>(`${A}/users/${id(userId)}`, {
+    ...opts,
+    signal,
+  });
+  return data.user;
+}
+export async function createUser(
+  input: UserInput & { password: string },
+): Promise<AdminUserDetail> {
+  const { data } = await api.post<{ user: AdminUserDetail }>(`${A}/users`, input, opts);
+  return data.user;
+}
+export async function updateUser(
+  userId: string,
+  input: Partial<UserInput & { isActive: boolean }>,
+): Promise<AdminUserDetail> {
+  const { data } = await api.patch<{ user: AdminUserDetail }>(
+    `${A}/users/${id(userId)}`,
+    input,
+    opts,
+  );
+  return data.user;
+}
+export async function resetUserPassword(
+  userId: string,
+  password: string,
+): Promise<AdminUserDetail> {
+  const { data } = await api.post<{ user: AdminUserDetail }>(
+    `${A}/users/${id(userId)}/password`,
+    { password },
+    opts,
+  );
+  return data.user;
+}
+export async function deleteUser(userId: string): Promise<void> {
+  await api.delete(`${A}/users/${id(userId)}`, opts);
 }
 
 // Dashboard
@@ -265,7 +349,7 @@ export async function deleteVariant(productId: string, variantId: string): Promi
   return data.product;
 }
 
-// Catalog: variant barcodes (D-040)
+// Catalog: variant barcodes (D-043)
 export async function addVariantBarcode(
   productId: string,
   variantId: string,

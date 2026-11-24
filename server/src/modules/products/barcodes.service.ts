@@ -8,7 +8,7 @@ type Tx = Prisma.TransactionClient;
 
 /**
  * Serialises every write that creates or renames a scannable code (SKU or barcode), so the
- * cross-table rules of D-040 (no barcode equals another variant's SKU and the reverse) cannot be
+ * cross-table rules of D-043 (no barcode equals another variant's SKU and the reverse) cannot be
  * broken by two concurrent saves. Admin writes only; the lock is held until the transaction ends.
  */
 const CODES_LOCK_KEY = 7_040_001;

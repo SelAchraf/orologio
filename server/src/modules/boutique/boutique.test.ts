@@ -5,7 +5,7 @@ import { createApp } from '../../app.js';
 import { prisma } from '../../lib/prisma.js';
 import { env } from '../../config/env.js';
 import { adminSession } from '../../test/admin-session.js';
-import { deleteTestUsers, TEST_PASSWORD } from '../../test/users.js';
+import { deleteTestUsers, TEST_PASSWORD, testUsername } from '../../test/users.js';
 
 const ADMIN = 'boutique-admin@test.local';
 const PREFIX = 'btq-test';
@@ -340,7 +340,7 @@ describe('boutique variant lookup and access', () => {
     ).toBe(401);
     const login = await request(app)
       .post('/api/v1/admin/auth/login')
-      .send({ email: ADMIN, password: TEST_PASSWORD });
+      .send({ username: testUsername(ADMIN), password: TEST_PASSWORD });
     const cookie = (login.headers['set-cookie'] as unknown as string[])[0]!;
     const foreign = await request(app)
       .post('/api/v1/admin/boutique-sales')

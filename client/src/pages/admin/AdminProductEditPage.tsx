@@ -223,7 +223,7 @@ function ProductEditor({
       error: t('admin', 'saveError'),
       conflict: t('adminCatalog', 'productConflict'),
       codes: { FEATURED_LIMIT: t('adminCatalog', 'featuredLimitError', { max: featured.max }) },
-      // A barcode (or SKU) already used elsewhere names its owner (D-040).
+      // A barcode (or SKU) already used elsewhere names its owner (D-043).
       describe: (err: unknown) => barcodeErrorMessage(err, t, locale),
     };
 

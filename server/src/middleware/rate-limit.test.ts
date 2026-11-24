@@ -9,7 +9,7 @@ describe('login rate limit', () => {
     for (let i = 0; i < 11; i++) {
       const res = await request(app)
         .post('/api/v1/admin/auth/login')
-        .send({ email: 'ratelimit@test.local', password: 'whatever-password' });
+        .send({ username: 'ratelimit', password: 'whatever-password' });
       last = res.status;
     }
     expect(last).toBe(429);

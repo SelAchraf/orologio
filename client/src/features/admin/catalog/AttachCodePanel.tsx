@@ -22,7 +22,7 @@ const MIN_CHARS = 2;
 const DEBOUNCE_MS = 250;
 
 /**
- * "Code inconnu {code} : l'associer à une version ?" (D-040). Shown when a scanned code matches no
+ * "Code inconnu {code} : l'associer à une version ?" (D-043). Shown when a scanned code matches no
  * SKU or barcode: search a variant by name or SKU, confirm, and the code is saved as one of its
  * barcodes; the caller then carries on (adds the line, selects the variant). Escape or Cancel
  * closes it and the caller returns the focus to its search field.

@@ -7,7 +7,7 @@ import type { VariantBarcode } from '@/types/admin';
 import { Input, Label } from '@/components/ui/Field';
 import { barcodeErrorMessage, rejectionMessage } from './barcodeMessages';
 
-/** Same limit as the API's `barcodes` array (D-040). */
+/** Same limit as the API's `barcodes` array (D-043). */
 export const MAX_BARCODES = 20;
 
 /** Saved immediately through the barcode endpoints (an existing variant). */
@@ -21,7 +21,7 @@ interface LiveTarget {
 type Status = { kind: 'error' | 'info'; text: string } | null;
 
 /**
- * "Codes-barres" input (D-040). Each scan ends with Enter: the code is normalized and becomes a
+ * "Codes-barres" input (D-043). Each scan ends with Enter: the code is normalized and becomes a
  * chip, the input is cleared and keeps the focus for the next scan, and Enter never submits the
  * surrounding form. Without `live` the chips are staged and sent with the form as hidden
  * `barcodes` inputs (new product, new variant); with `live` each add or remove is saved at once.

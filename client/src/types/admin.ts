@@ -17,11 +17,61 @@ export type PaymentMethod = 'COD' | 'CASH' | 'CARD';
 /** Website deliveries, or IN_STORE for a boutique sale. */
 export type OrderDeliveryType = DeliveryType | 'IN_STORE';
 
+/** Roles that can sign in to the admin panel (D-040, D-042). SUPER_ADMIN is the boutique owner. */
+export type StaffRole = 'SUPER_ADMIN' | 'ADMIN' | 'SELLER';
+/** Roles the panel can give; SUPER_ADMIN is never assigned (D-042). */
+export type AssignableRole = Exclude<StaffRole, 'SUPER_ADMIN'>;
+
 export interface AdminUser {
   id: string;
+  /** Sign-in identifier (D-041). */
+  username: string;
   fullName: string;
-  email: string;
-  role: 'ADMIN' | 'CUSTOMER';
+  /** Local Algerian form, or a `pending-…` placeholder while `phoneMissing` (D-041). */
+  phone: string;
+  /** Contact only (D-041). */
+  email: string | null;
+  role: StaffRole;
+  /** True until the person replaces a password set by an admin (D-040). */
+  mustChangePassword: boolean;
+  /** True while the account still has the placeholder phone from the D-041 migration. */
+  phoneMissing: boolean;
+}
+
+/** A staff account in the Utilisateurs list (D-040). Never carries the password hash. */
+export interface AdminUserRow extends AdminUser {
+  isActive: boolean;
+  /** Whether the signed-in user may change this account; false opens it read-only (D-042). */
+  canManage: boolean;
+  lastLoginAt: string | null;
+  createdAt: string;
+}
+
+export interface AdminUserDetail extends AdminUserRow {
+  /** Recorded orders, status changes or stock movements: the account can only be deactivated. */
+  hasHistory: boolean;
+}
+
+export interface UserListQuery {
+  page?: number;
+  search?: string;
+  role?: StaffRole;
+  status?: 'active' | 'inactive';
+}
+
+export interface UserInput {
+  username: string;
+  fullName: string;
+  phone: string;
+  email: string | null;
+  role: AssignableRole;
+}
+
+/** What a user may change on their own account (D-041). */
+export interface ProfileInput {
+  fullName?: string;
+  phone?: string;
+  email?: string | null;
 }
 
 export interface UserRef {
@@ -293,7 +343,7 @@ export interface AdminProduct {
   variants: AdminVariant[];
 }
 
-/** Supplier barcode of a variant (D-040); admin payloads only. */
+/** Supplier barcode of a variant (D-043); admin payloads only. */
 export interface VariantBarcode {
   id: string;
   code: string;
@@ -303,7 +353,7 @@ export interface AdminVariant extends Variant {
   barcodes: VariantBarcode[];
 }
 
-/** How a scan or search term matched a variant (D-040). */
+/** How a scan or search term matched a variant (D-043). */
 export type MatchedBy = 'SKU' | 'BARCODE' | 'TEXT';
 
 /** Owner named in a 409 BARCODE_IN_USE (or a SKU clash) response. */
@@ -335,7 +385,7 @@ export interface VariantInput {
   isDefault: boolean;
   isActive: boolean;
   sortOrder: number;
-  /** Supplier barcodes, sent only when creating a variant (D-040). */
+  /** Supplier barcodes, sent only when creating a variant (D-043). */
   barcodes?: string[];
 }
 
@@ -364,7 +414,7 @@ export interface StockRow {
   stockQuantity: number;
   isActive: boolean;
   updatedAt: string;
-  /** Present on inventory search results: exact SKU/barcode matches come first (D-040). */
+  /** Present on inventory search results: exact SKU/barcode matches come first (D-043). */
   matchedBy?: MatchedBy;
   product: {
     id: string;

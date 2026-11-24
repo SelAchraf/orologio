@@ -1,5 +1,5 @@
 /**
- * Barcode normalization (D-040). Mirror of `server/src/lib/barcode.ts`, which is authoritative;
+ * Barcode normalization (D-043). Mirror of `server/src/lib/barcode.ts`, which is authoritative;
  * both test files share the same table of cases.
  */
 

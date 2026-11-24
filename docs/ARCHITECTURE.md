@@ -95,10 +95,10 @@ Keep modules aligned with actual complexity. Do not create empty folders or boil
 The authoritative schema is `server/prisma/schema.prisma`; migrations live in `server/prisma/migrations/`. Summary of what was implemented, applying D-015 to D-021:
 
 - Localized text uses explicit `nameAr`/`nameFr`, `descriptionAr`/`descriptionFr` columns.
-- `User` (admins now, `CUSTOMER` role reserved), `Brand`, `Category`, `Product`, `ProductCategory` (many-to-many), `ProductImage` (Cloudinary `publicId`), `ProductVariant`, `StockMovement`, `DeliveryRate`, `Order`, `OrderItem`, `OrderStatusHistory`, `StoreSetting` (single row), `Page` (about, FAQ, policies), `FaqItem` (FAQ questions, D-037).
+- `User` (staff accounts with role `SUPER_ADMIN`, `ADMIN` or `SELLER`, D-040, D-042; `CUSTOMER` role reserved; `username` unique sign-in name, `phone` unique, `email` optional and unique, D-041; `mustChangePassword`, `lastLoginAt`), `Brand`, `Category`, `Product`, `ProductCategory` (many-to-many), `ProductImage` (Cloudinary `publicId`), `ProductVariant`, `StockMovement`, `DeliveryRate`, `Order`, `OrderItem`, `OrderStatusHistory`, `StoreSetting` (single row), `Page` (about, FAQ, policies), `FaqItem` (FAQ questions, D-037).
 - Every product has at least one variant. Price (`Decimal(12,2)`) and `stockQuantity` live on the variant only. Variants are labelled (`nameAr`/`nameFr`) rather than modelled as structured option/value tables; add option tables only if the catalog proves to need them.
 - `ProductImage.variantId` (nullable, `onDelete: SetNull`, indexed) links an image to the variant it shows; `null` means shared by every variant, and deleting a variant leaves its images as shared images (D-029, migration `20261118131644_variant_images`). Images always stay on the product.
-- `VariantBarcode` (D-040, migration `20261123095719_variant_barcodes`): `variantId` (cascade delete), `code` (normalized by `lib/barcode.ts`, globally unique), `createdById` (nullable, set null), `createdAt`. A variant has 0..n barcodes; no barcode equals another variant's SKU and no SKU equals another variant's barcode (checked by the products service under a Postgres advisory lock, `lockCodes`). The migration copied every existing all-digit SKU of 8/12/13/14 digits with a valid GS1 check digit into this table (12 digits padded to 13); SKUs were not changed.
+- `VariantBarcode` (D-043, migration `20261123095719_variant_barcodes`): `variantId` (cascade delete), `code` (normalized by `lib/barcode.ts`, globally unique), `createdById` (nullable, set null), `createdAt`. A variant has 0..n barcodes; no barcode equals another variant's SKU and no SKU equals another variant's barcode (checked by the products service under a Postgres advisory lock, `lockCodes`). The migration copied every existing all-digit SKU of 8/12/13/14 digits with a valid GS1 check digit into this table (12 digits padded to 13); SKUs were not changed.
 - `StockMovement` is a signed ledger with `@@unique([orderId, variantId, type])`, which makes confirmation decrements and cancellation restores idempotent.
 - `Order` snapshots customer, delivery (`wilayaCode`, `wilayaName`, `commune`, `address`, `deliveryType`), and money (`subtotal`, `deliveryFee`, `total`). `OrderItem` snapshots product and variant names, SKU, and unit price.
 - `DeliveryRate` has one row per wilaya with `homeFee` and nullable `stopDeskFee`.
@@ -277,7 +277,7 @@ Stock movements (2026-11-19): `GET /admin/inventory/movements` is the admin stoc
 
 Featured products (2026-11-22, D-039): `GET /admin/products` accepts `isFeatured=true|false` and every response carries `featured: { count, max }` (all products with `isFeatured`, published or not; `max` = 8). `POST /admin/products` and `PATCH /admin/products/:id` refuse to feature a product once 8 are featured: 409 with code `FEATURED_LIMIT` and `details.max`. Saving a product that is already featured never needs a free slot. The check runs inside the product transaction under a Postgres advisory lock, so two saves cannot take the last slot together.
 
-Variant barcodes (D-040, 2026-11-23), admin only:
+Variant barcodes (D-043, 2026-11-23), admin only:
 
 - `POST /admin/products` and `POST /admin/products/:id/variants` accept `barcodes: string[]` (at most 20) per variant; codes are normalized, duplicates in the request are a 400, and the whole create fails if one code is refused.
 - `POST /admin/products/:id/variants/:variantId/barcodes` `{ code }` → 201 `{ barcode: { id, code, createdAt } }`; `DELETE /admin/products/:id/variants/:variantId/barcodes/:barcodeId` → 204 (404 when it belongs to another variant).
@@ -285,12 +285,50 @@ Variant barcodes (D-040, 2026-11-23), admin only:
 - `GET /admin/products?search=` matches the product name (FR/AR), a variant SKU (partial, or exact once normalized) and a variant barcode (partial as typed, spaces ignored, or exact once normalized, so a scan or a 12-digit UPC finds the stored EAN-13).
 - Admin product payloads carry `variants[].barcodes: { id, code }[]`. `GET /admin/inventory?search=` also matches the exact SKU or barcode, puts those rows first on the page and adds `matchedBy` to each row. Barcodes never appear in order snapshots, receipts, the storefront API or WhatsApp links.
 
-Boutique sales (D-034, 2026-11-19), admin only (`requireAuth` + `requireRole('ADMIN')`, Origin check on the POST):
+Boutique sales (D-034, 2026-11-19), admins and sellers (`requireAuth` + `requireRole(...ADMIN_ROLES, 'SELLER')` since D-040, D-042, Origin check on the POST):
 
-- `GET /admin/boutique-sales/variants?search=` — active variants (product published or not). Exact matches first: the SKU (case-insensitive, as typed or normalized) or a barcode equal to the normalized term (D-040); then variants whose SKU, variant name, product name or brand contains the term; at most 20. Each row: `id`, `sku`, `nameFr`/`nameAr`, `price`, `stockQuantity`, `matchedBy` (`SKU` \| `BARCODE` \| `TEXT`), `product { id, nameFr, nameAr, brand, imageUrl }`. Barcodes themselves are not returned.
+- `GET /admin/boutique-sales/variants?search=` — active variants (product published or not). Exact matches first: the SKU (case-insensitive, as typed or normalized) or a barcode equal to the normalized term (D-043); then variants whose SKU, variant name, product name or brand contains the term; at most 20. Each row: `id`, `sku`, `nameFr`/`nameAr`, `price`, `stockQuantity`, `matchedBy` (`SKU` \| `BARCODE` \| `TEXT`), `product { id, nameFr, nameAr, brand, imageUrl }`. Barcodes themselves are not returned.
 - `POST /admin/boutique-sales` — body `{ clientRequestId (uuid), lines: [{ variantId, quantity }] (1–20 lines, 1–20 each, no duplicates), paymentMethod: CASH | CARD, discount?, customerName?, customerPhone?, internalNote? }`, strict (any price field is a 400). 201 with `{ sale }` (order number, status, payment method, customer, subtotal, discount, total, items, `createdBy`), or 200 with the first sale for a repeated `clientRequestId`. Rejections: 409 `ITEMS_UNAVAILABLE` (inactive or unknown variant), 409 `INSUFFICIENT_STOCK` (`details: [{ variantId, sku, availableQuantity? }]`), 400 `INVALID_DISCOUNT` (above the subtotal), 400 `VALIDATION_ERROR`.
 - `GET /admin/orders?source=WEBSITE|BOUTIQUE` filters by channel; list rows carry `paymentMethod`, and detail adds `discount`.
 - `GET /admin/dashboard`: `newOrders7d { WEBSITE, BOUTIQUE }`; `revenue.{today,last30Days,allTime}` = `{ deliveredOrders, revenue, collected, byChannel: { WEBSITE, BOUTIQUE: { …, byPayment: { CASH, CARD } } } }` (revenue rule in D-034).
+
+Staff accounts and roles (D-040, 2026-11-24; sign-in by username, D-041):
+
+- `User.username`: required, unique, trimmed and lower-cased, `^[a-z0-9._-]{3,32}$`; the only sign-in identifier. `User.phone`: required, unique, an Algerian number normalized by `lib/phone.ts`, or `pending-<id>` for accounts migrated from email sign-in until their owner enters one. `User.email`: optional (`null`), unique when set, trimmed and lower-cased, contact only.
+- `POST /admin/auth/login` — body `{ username, password }` (username trimmed and lower-cased, 1–254 characters, not pattern-checked so every failure is the same 401 `Invalid username or password`). Login by email is not accepted.
+- `SessionUser` (login, `GET /auth/me`): `id`, `username`, `fullName`, `phone`, `email`, `role`, `mustChangePassword`, `phoneMissing` (phone starts with `pending-`).
+
+- `User.role`: `SUPER_ADMIN` | `ADMIN` | `SELLER` (`CUSTOMER` reserved, D-015). `SUPER_ADMIN` is the boutique owner's account (D-042), normally the only one. `User.mustChangePassword` (boolean, default false) is set when an admin creates the account or resets its password, and cleared when its owner changes it. `User.lastLoginAt` is set on each successful sign-in.
+- Middleware order under `/admin` (`routes.ts`): `/auth` first (each endpoint guards itself), then `requireAuth` + `requirePasswordChanged` (403 `PASSWORD_CHANGE_REQUIRED` while `mustChangePassword`), then `requireRole(...ADMIN_ROLES, 'SELLER')` for `/orders` and `/boutique-sales`, then `requireRole(...ADMIN_ROLES)` for everything else, `ADMIN_ROLES = ['SUPER_ADMIN', 'ADMIN']` (`lib/roles.ts`, D-042).
+
+| Admin area                                                                                                                               | SUPER_ADMIN | ADMIN | SELLER |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----- | ------ |
+| `/admin/auth/*` (sign-in, `me`, own name, phone, email and password)                                                                     | yes         | yes   | yes    |
+| `/admin/boutique-sales`                                                                                                                  | yes         | yes   | yes    |
+| `/admin/orders` (list, detail, status, internal note)                                                                                    | yes         | yes   | yes    |
+| `/admin/dashboard`, `/products`, `/categories`, `/brands`, `/attributes`, `/inventory`, `/delivery-rates`, `/settings`, `/pages`, `/faq` | yes         | yes   | 403    |
+| `/admin/users`: list and view every staff account                                                                                        | yes         | yes   | 403    |
+| `/admin/users`: create, edit, deactivate, reset, delete a SELLER                                                                         | yes         | yes   | 403    |
+| `/admin/users`: create, edit, deactivate, reset, delete an ADMIN; move an account between ADMIN and SELLER                               | yes         | 403 ¹ | 403    |
+| `/admin/users`: deactivate, demote, reset or delete the SUPER_ADMIN                                                                      | 409 ²       | 403 ¹ | 403    |
+
+¹ `ROLE_NOT_ALLOWED` (D-042). ² `SUPER_ADMIN_PROTECTED`, for the super admin itself too; it changes its own details and password in "Mon compte". Nobody can give the `SUPER_ADMIN` role through the API (400). Everyone may edit the fields of their own account; nobody deactivates, demotes, resets or deletes it (`SELF_CHANGE`).
+
+Auth endpoints added by D-040 (both `requireAuth`, Origin check):
+
+- `PATCH /admin/auth/me` — body `{ fullName?, phone?, email? }` (strict, at least one; `email: null` or `""` clears it; username and role are refused). 200 `{ user }`; 409 `PHONE_TAKEN`, `EMAIL_TAKEN`.
+- `POST /admin/auth/password` — body `{ currentPassword, newPassword }` (strict; `newPassword` uses `passwordPolicy`, 12–256). Rate-limited 10 per IP per 15 minutes (`passwordChangeRateLimit`, its own counter). 401 `INVALID_CURRENT_PASSWORD`, 400 `SAME_PASSWORD`. Clears `mustChangePassword`, deletes the user's other sessions and keeps the current one. 200 `{ user }`.
+- `SessionUser` (login, `GET /me`) now carries `mustChangePassword`.
+
+`/admin/users` (SUPER_ADMIN and ADMIN; staff accounts only, `CUSTOMER` rows are never listed or changed; who manages whom is in `users.permissions.ts`, D-042):
+
+- `GET /` — `page`, `pageSize`, `search` (username, name or email, case-insensitive, or phone digits), `role` (`SUPER_ADMIN` | `ADMIN` | `SELLER`), `status` (`active` | `inactive`). `{ users, meta }`; each row: `id`, `username`, `fullName`, `phone`, `phoneMissing`, `email`, `role`, `isActive`, `mustChangePassword`, `lastLoginAt`, `createdAt`, `canManage` (whether the signed-in user may change this account, D-042) (never the hash). Active accounts first, then by name.
+- `GET /:id` — the same fields plus `hasHistory` (the user created an order, changed a status or made a stock movement).
+- `POST /` — `{ username, fullName, phone, email?, role: ADMIN | SELLER, password }` (strict; `SUPER_ADMIN` is 400). Sets `mustChangePassword`. 201 `{ user }`; 403 `ROLE_NOT_ALLOWED` when an admin creates an admin; 409 `USERNAME_TAKEN`, `PHONE_TAKEN`, `EMAIL_TAKEN` (mapped from the unique index a P2002 names, `users.errors.ts`).
+- `PATCH /:id` — `{ username?, fullName?, phone?, email? (null clears), role?, isActive? }` (strict, at least one). Deactivating or a new username deletes the user's sessions. 403 `ROLE_NOT_ALLOWED`; 409 `USERNAME_TAKEN`, `PHONE_TAKEN`, `EMAIL_TAKEN`, `SUPER_ADMIN_PROTECTED`, `SELF_CHANGE`.
+- `POST /:id/password` — `{ password }` (`passwordPolicy`). New hash, `mustChangePassword = true`, sessions deleted. 403 `ROLE_NOT_ALLOWED`; 409 `SUPER_ADMIN_PROTECTED`, `SELF_CHANGE` on your own account.
+- `DELETE /:id` — 204 when the account has no history; 403 `ROLE_NOT_ALLOWED`; 409 `SUPER_ADMIN_PROTECTED`, `SELF_CHANGE`, `USER_HAS_HISTORY`.
+- Checks, in order: `ROLE_NOT_ALLOWED`, `SUPER_ADMIN_PROTECTED`, `SELF_CHANGE`. Create, update, reset and delete re-read the actor's role and active flag and run in one transaction under `pg_advisory_xact_lock(7040001)` (`users.guards.ts`), so no decision is made on a role that is changing at that moment.
 
 ## 8. WhatsApp boundary
 

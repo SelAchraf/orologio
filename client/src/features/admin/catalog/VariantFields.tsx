@@ -12,7 +12,7 @@ import { BarcodeField } from './BarcodeField';
  * Variant inputs shared by the new-product form, the add-variant form and each variant row.
  * `form` attaches the inputs to a form rendered elsewhere on the page; `errors` shows inline
  * messages keyed by input id. With `live` (an existing variant) barcodes are saved at once;
- * otherwise they are sent with the form (D-040).
+ * otherwise they are sent with the form (D-043).
  */
 export function VariantFields({
   prefix,

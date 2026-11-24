@@ -34,6 +34,11 @@ export const adminPaths = {
   delivery: (l: Locale) => `/${l}/admin/delivery`,
   settings: (l: Locale) => `/${l}/admin/settings`,
   pages: (l: Locale) => `/${l}/admin/pages`,
+  users: (l: Locale) => `/${l}/admin/users`,
+  userNew: (l: Locale) => `/${l}/admin/users/new`,
+  user: (l: Locale, id: string) => `/${l}/admin/users/${id}`,
+  account: (l: Locale) => `/${l}/admin/account`,
+  passwordSetup: (l: Locale) => `/${l}/admin/password`,
 };
 
 /** Swaps the locale prefix of the current pathname, keeping the rest of the URL. */

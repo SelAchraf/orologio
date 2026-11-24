@@ -45,6 +45,8 @@ import {
   fetchAdminSettings,
   fetchDashboard,
   fetchStockMovements,
+  fetchUser,
+  fetchUsers,
 } from '@/services/admin';
 import { AdminLayout, type AdminLayoutData } from '@/features/admin/AdminLayout';
 import { AdminLoginPage } from '@/pages/admin/AdminLoginPage';
@@ -73,8 +75,18 @@ import {
   type AdminAttributeEditData,
 } from '@/pages/admin/AdminAttributeEditPage';
 import { AdminInventoryPage, type AdminInventoryData } from '@/pages/admin/AdminInventoryPage';
+import { AdminUsersPage, type AdminUsersData } from '@/pages/admin/AdminUsersPage';
+import { AdminUserEditPage, type AdminUserEditData } from '@/pages/admin/AdminUserEditPage';
+import { AdminAccountPage } from '@/pages/admin/AdminAccountPage';
+import { AdminPasswordSetupPage } from '@/pages/admin/AdminPasswordSetupPage';
+import {
+  ALL_STAFF,
+  adminOnlyRedirect,
+  landingPath,
+  needsAccountSetup,
+} from '@/features/admin/access';
 import { isMovementType } from '@/features/admin/inventory/movements';
-import type { OrderSource, OrderStatus } from '@/types/admin';
+import type { AdminUser, OrderSource, OrderStatus } from '@/types/admin';
 import { queryFromSearchParams } from '@/features/catalog/query';
 import { loadHomeSelection } from '@/features/catalog/home-selection';
 
@@ -150,15 +162,85 @@ async function productLoader({ params, request }: LoaderFunctionArgs): Promise<P
   return { product, related };
 }
 
-/** Admin pages require a session; a 401 sends the user to the sign-in page. */
-async function adminLoader({ params, request }: LoaderFunctionArgs): Promise<AdminLayoutData> {
-  const locale = isLocale(params.locale) ? params.locale : DEFAULT_LOCALE;
+function localeOf(params: LoaderFunctionArgs['params']): Locale {
+  return isLocale(params.locale) ? params.locale : DEFAULT_LOCALE;
+}
+
+/** The signed-in user; a 401 sends the visitor to the sign-in page. */
+async function signedInUser(locale: Locale): Promise<AdminUser> {
   try {
-    return { user: await adminMe(request.signal) };
+    return await adminMe();
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) throw redirect(adminPaths.login(locale));
     throw err;
   }
+}
+
+/**
+ * Admin pages require a session, and the account must be complete first: a password set by an
+ * admin replaced (D-040) and a phone entered by accounts migrated from email sign-in (D-041).
+ * Child loaders run in parallel with this one; a redirect thrown here wins over their errors.
+ */
+async function adminLoader({ params }: LoaderFunctionArgs): Promise<AdminLayoutData> {
+  const locale = localeOf(params);
+  const user = await signedInUser(locale);
+  if (needsAccountSetup(user)) throw redirect(adminPaths.passwordSetup(locale));
+  return { user };
+}
+
+/** Sends a seller who opened an admin-only screen to the boutique sale (D-040). */
+async function requireAdmin(locale: Locale): Promise<void> {
+  // A failure here (401, network) is the layout loader's to report.
+  const user = await adminMe().catch(() => null);
+  const to = user && adminOnlyRedirect(user, locale);
+  if (to) throw redirect(to);
+}
+
+/**
+ * Wraps an admin-only loader. The role check and the data request run together; when the check
+ * redirects, the redirect wins over the 403 the data request gets for a seller.
+ */
+function adminOnly<T>(loader: (args: LoaderFunctionArgs) => Promise<T> | T) {
+  return async (args: LoaderFunctionArgs): Promise<T> => {
+    const [check, data] = await Promise.allSettled([
+      requireAdmin(localeOf(args.params)),
+      Promise.resolve().then(() => loader(args)),
+    ]);
+    if (check.status === 'rejected') throw check.reason;
+    if (data.status === 'rejected') throw data.reason;
+    return data.value;
+  };
+}
+
+/** Standalone account setup (password and/or phone): only for a signed-in user who still needs it. */
+async function passwordSetupLoader({ params }: LoaderFunctionArgs): Promise<{ user: AdminUser }> {
+  const locale = localeOf(params);
+  const user = await signedInUser(locale);
+  if (!needsAccountSetup(user)) throw redirect(landingPath(locale, user.role));
+  return { user };
+}
+
+async function adminUsersLoader({ request }: LoaderFunctionArgs): Promise<AdminUsersData> {
+  const p = new URL(request.url).searchParams;
+  const role = p.get('role');
+  const status = p.get('status');
+  return fetchUsers(
+    {
+      page: Number(p.get('page') ?? 1) || 1,
+      search: p.get('search')?.trim() || undefined,
+      role: ALL_STAFF.find((r) => r === role),
+      status: status === 'active' || status === 'inactive' ? status : undefined,
+    },
+    request.signal,
+  );
+}
+
+/** Serves both the "new" route (no id) and the edit route. */
+async function adminUserLoader({
+  params,
+  request,
+}: LoaderFunctionArgs): Promise<AdminUserEditData> {
+  return { user: params.id ? await fetchUser(params.id, request.signal) : null };
 }
 
 async function adminOrdersLoader({ request }: LoaderFunctionArgs): Promise<AdminOrdersData> {
@@ -276,6 +358,7 @@ function inventoryShouldRevalidate({
 
 const adminRoutes = [
   { path: 'admin/login', element: <AdminLoginPage /> },
+  { path: 'admin/password', element: <AdminPasswordSetupPage />, loader: passwordSetupLoader },
   {
     id: 'admin',
     path: 'admin',
@@ -285,15 +368,15 @@ const adminRoutes = [
       {
         index: true,
         element: <AdminDashboardPage />,
-        loader: ({ request }: LoaderFunctionArgs) => fetchDashboard(request.signal),
+        loader: adminOnly(({ request }: LoaderFunctionArgs) => fetchDashboard(request.signal)),
       },
       { path: 'orders', element: <AdminOrdersPage />, loader: adminOrdersLoader },
       {
         path: 'boutique',
         element: <AdminBoutiquePage />,
-        // Store name, address and phone for the printed receipt.
+        // Store name, address and phone for the printed receipt (public settings: D-040).
         loader: async ({ request }: LoaderFunctionArgs): Promise<AdminBoutiqueData> => ({
-          settings: await fetchAdminSettings(request.signal),
+          settings: await fetchSettings(request.signal),
         }),
       },
       {
@@ -303,67 +386,99 @@ const adminRoutes = [
           order: await fetchAdminOrder(params.id ?? '', request.signal),
         }),
       },
-      { path: 'products', element: <AdminProductsPage />, loader: adminProductsLoader },
-      { path: 'products/new', element: <AdminProductEditPage />, loader: adminProductLoader },
-      { path: 'products/:id', element: <AdminProductEditPage />, loader: adminProductLoader },
+      { path: 'products', element: <AdminProductsPage />, loader: adminOnly(adminProductsLoader) },
+      {
+        path: 'products/new',
+        element: <AdminProductEditPage />,
+        loader: adminOnly(adminProductLoader),
+      },
+      {
+        path: 'products/:id',
+        element: <AdminProductEditPage />,
+        loader: adminOnly(adminProductLoader),
+      },
       {
         path: 'categories',
         element: <AdminCategoriesPage />,
-        loader: async ({ request }: LoaderFunctionArgs): Promise<AdminCategoriesData> => ({
-          categories: await fetchAdminCategories(request.signal),
-        }),
+        loader: adminOnly(
+          async ({ request }: LoaderFunctionArgs): Promise<AdminCategoriesData> => ({
+            categories: await fetchAdminCategories(request.signal),
+          }),
+        ),
       },
-      { path: 'categories/new', element: <AdminCategoryEditPage />, loader: adminCategoryLoader },
-      { path: 'categories/:id', element: <AdminCategoryEditPage />, loader: adminCategoryLoader },
+      {
+        path: 'categories/new',
+        element: <AdminCategoryEditPage />,
+        loader: adminOnly(adminCategoryLoader),
+      },
+      {
+        path: 'categories/:id',
+        element: <AdminCategoryEditPage />,
+        loader: adminOnly(adminCategoryLoader),
+      },
       {
         path: 'brands',
         element: <AdminBrandsPage />,
-        loader: async ({ request }: LoaderFunctionArgs): Promise<AdminBrandsData> => ({
+        loader: adminOnly(async ({ request }: LoaderFunctionArgs): Promise<AdminBrandsData> => ({
           brands: await fetchAdminBrands(request.signal),
-        }),
+        })),
       },
-      { path: 'brands/new', element: <AdminBrandEditPage />, loader: adminBrandLoader },
-      { path: 'brands/:id', element: <AdminBrandEditPage />, loader: adminBrandLoader },
+      { path: 'brands/new', element: <AdminBrandEditPage />, loader: adminOnly(adminBrandLoader) },
+      { path: 'brands/:id', element: <AdminBrandEditPage />, loader: adminOnly(adminBrandLoader) },
       {
         path: 'attributes',
         element: <AdminAttributesPage />,
-        loader: async ({ request }: LoaderFunctionArgs): Promise<AdminAttributesData> => ({
-          attributes: await fetchAdminAttributes(request.signal),
-        }),
+        loader: adminOnly(
+          async ({ request }: LoaderFunctionArgs): Promise<AdminAttributesData> => ({
+            attributes: await fetchAdminAttributes(request.signal),
+          }),
+        ),
       },
-      { path: 'attributes/new', element: <AdminAttributeEditPage />, loader: adminAttributeLoader },
-      { path: 'attributes/:id', element: <AdminAttributeEditPage />, loader: adminAttributeLoader },
+      {
+        path: 'attributes/new',
+        element: <AdminAttributeEditPage />,
+        loader: adminOnly(adminAttributeLoader),
+      },
+      {
+        path: 'attributes/:id',
+        element: <AdminAttributeEditPage />,
+        loader: adminOnly(adminAttributeLoader),
+      },
       {
         path: 'inventory',
         element: <AdminInventoryPage />,
-        loader: adminInventoryLoader,
+        loader: adminOnly(adminInventoryLoader),
         shouldRevalidate: inventoryShouldRevalidate,
       },
       {
         path: 'delivery',
         element: <AdminDeliveryPage />,
-        loader: async ({ request }: LoaderFunctionArgs): Promise<AdminDeliveryData> => ({
+        loader: adminOnly(async ({ request }: LoaderFunctionArgs): Promise<AdminDeliveryData> => ({
           wilayas: await fetchAdminDeliveryRates(request.signal),
-        }),
+        })),
       },
       {
         path: 'settings',
         element: <AdminSettingsPage />,
-        loader: async ({ request }: LoaderFunctionArgs): Promise<AdminSettingsData> => ({
+        loader: adminOnly(async ({ request }: LoaderFunctionArgs): Promise<AdminSettingsData> => ({
           settings: await fetchAdminSettings(request.signal),
-        }),
+        })),
       },
       {
         path: 'pages',
         element: <AdminPagesPage />,
-        loader: async ({ request }: LoaderFunctionArgs): Promise<AdminPagesData> => {
+        loader: adminOnly(async ({ request }: LoaderFunctionArgs): Promise<AdminPagesData> => {
           const [pages, faq] = await Promise.all([
             fetchAdminPages(request.signal),
             fetchAdminFaq(request.signal),
           ]);
           return { pages, faq };
-        },
+        }),
       },
+      { path: 'users', element: <AdminUsersPage />, loader: adminOnly(adminUsersLoader) },
+      { path: 'users/new', element: <AdminUserEditPage />, loader: adminOnly(adminUserLoader) },
+      { path: 'users/:id', element: <AdminUserEditPage />, loader: adminOnly(adminUserLoader) },
+      { path: 'account', element: <AdminAccountPage /> },
     ],
   },
 ];

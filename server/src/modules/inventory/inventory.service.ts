@@ -76,7 +76,7 @@ function movementRow<M extends { variant: { product: WithImages<object> } }>(mov
 }
 
 /**
- * Exact-code conditions for a search term (D-040): the SKU as typed or normalized, or a barcode.
+ * Exact-code conditions for a search term (D-043): the SKU as typed or normalized, or a barcode.
  * Used so a scan in "Ajuster le stock" finds its variant; `null` code when the term is not a code.
  */
 function exactCodeMatch(search: string) {

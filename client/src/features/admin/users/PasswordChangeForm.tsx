@@ -1,0 +1,135 @@
+import { useState, type FormEvent } from 'react';
+import { useT } from '@/lib/i18n';
+import { changeOwnPassword } from '@/services/admin';
+import type { AdminUser } from '@/types/admin';
+import { Button } from '@/components/ui/Button';
+import { Input, Label } from '@/components/ui/Field';
+import { Notice } from '@/components/admin/Notice';
+import { useAction } from '@/features/admin/useAction';
+import { PASSWORD_MIN } from './userErrors';
+
+/**
+ * Current, new and confirmation fields for the signed-in user's own password (D-040). Used by
+ * "Mon compte" and by the forced change at first sign-in; `onChanged` gets the updated user.
+ */
+export function PasswordChangeForm({
+  idPrefix,
+  currentLabel,
+  submitLabel,
+  successText,
+  onChanged,
+}: {
+  idPrefix: string;
+  currentLabel: string;
+  submitLabel: string;
+  /** Shown after a change when the page stays open. */
+  successText?: string;
+  onChanged?: (user: AdminUser) => void;
+}) {
+  const t = useT();
+  const { msg, setMsg, busy, run } = useAction();
+  const [mismatch, setMismatch] = useState(false);
+  const id = (name: string) => `${idPrefix}-${name}`;
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy) return;
+    const formEl = e.currentTarget;
+    const form = new FormData(formEl);
+    const current = String(form.get('currentPassword'));
+    const next = String(form.get('newPassword'));
+    if (next !== String(form.get('confirmPassword'))) {
+      setMismatch(true);
+      setMsg(null);
+      return;
+    }
+    setMismatch(false);
+    let updated: AdminUser | undefined;
+    const ok = await run(
+      async () => {
+        updated = await changeOwnPassword(current, next);
+      },
+      {
+        success: successText,
+        error: t('admin', 'saveError'),
+        codes: {
+          INVALID_CURRENT_PASSWORD: t('adminUsers', 'errCurrentPassword'),
+          SAME_PASSWORD: t('adminUsers', 'errSamePassword'),
+          VALIDATION_ERROR: t('adminUsers', 'errValidation'),
+          TOO_MANY_REQUESTS: t('admin', 'loginRateLimited'),
+        },
+      },
+    );
+    if (ok && updated) {
+      formEl.reset();
+      onChanged?.(updated);
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="grid max-w-md gap-4">
+      <div>
+        <Label htmlFor={id('current')} required>
+          {currentLabel}
+        </Label>
+        <Input
+          id={id('current')}
+          name="currentPassword"
+          type="password"
+          dir="ltr"
+          required
+          maxLength={256}
+          autoComplete="current-password"
+        />
+      </div>
+      <div>
+        <Label htmlFor={id('new')} required>
+          {t('adminUsers', 'newPassword')}
+        </Label>
+        <Input
+          id={id('new')}
+          name="newPassword"
+          type="password"
+          dir="ltr"
+          required
+          minLength={PASSWORD_MIN}
+          maxLength={256}
+          autoComplete="new-password"
+          aria-describedby={id('new-hint')}
+        />
+        <p id={id('new-hint')} className="mt-1 text-xs text-muted">
+          {t('adminUsers', 'passwordHint')}
+        </p>
+      </div>
+      <div>
+        <Label htmlFor={id('confirm')} required>
+          {t('adminUsers', 'confirmPassword')}
+        </Label>
+        <Input
+          id={id('confirm')}
+          name="confirmPassword"
+          type="password"
+          dir="ltr"
+          required
+          minLength={PASSWORD_MIN}
+          maxLength={256}
+          autoComplete="new-password"
+          aria-invalid={mismatch || undefined}
+          aria-describedby={mismatch ? id('confirm-error') : undefined}
+          onInput={() => setMismatch(false)}
+        />
+        {mismatch && (
+          <p id={id('confirm-error')} className="mt-1 text-sm text-danger" role="alert">
+            {t('adminUsers', 'errMismatch')}
+          </p>
+        )}
+      </div>
+      {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
+      <div>
+        <Button type="submit" loading={busy}>
+          {busy ? t('admin', 'saving') : submitLabel}
+        </Button>
+      </div>
+    </form>
+  );
+}

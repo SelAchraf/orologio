@@ -23,7 +23,7 @@ export function readVariant(form: FormData): (VariantInput & { stockQuantity: nu
     sortOrder: Math.max(0, Math.floor(Number(text(form, 'sortOrder')) || 0)),
     isActive: form.get('isActive') === 'on',
     isDefault: false,
-    // Chips of the "Codes-barres" field (D-040), already normalized; sent only when present.
+    // Chips of the "Codes-barres" field (D-043), already normalized; sent only when present.
     ...(barcodes.length ? { barcodes } : {}),
   };
 }

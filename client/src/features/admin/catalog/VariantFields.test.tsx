@@ -25,7 +25,7 @@ function renderForm() {
   return onSubmit;
 }
 
-describe('VariantFields (D-040)', () => {
+describe('VariantFields (D-043)', () => {
   it('Enter in the SKU field moves to the next field and never submits', async () => {
     const user = userEvent.setup();
     const onSubmit = renderForm();

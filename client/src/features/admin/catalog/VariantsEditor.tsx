@@ -37,7 +37,7 @@ function VariantRow({
   const errors = {
     error: t('admin', 'saveError'),
     conflict: t('adminCatalog', 'variantConflict'),
-    // A SKU equal to another variant's barcode names that variant (D-040).
+    // A SKU equal to another variant's barcode names that variant (D-043).
     describe: (err: unknown) => barcodeErrorMessage(err, t, locale),
   };
 

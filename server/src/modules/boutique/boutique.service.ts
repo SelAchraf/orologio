@@ -76,7 +76,7 @@ export type MatchedBy = 'SKU' | 'BARCODE' | 'TEXT';
 
 /**
  * Active variants for the sale screen. Exact matches come first: the SKU (case-insensitive, as
- * typed or normalized) or a supplier barcode, after normalizing the term like a scan (D-040);
+ * typed or normalized) or a supplier barcode, after normalizing the term like a scan (D-043);
  * then variants whose SKU, variant or product name, or brand contains the term. Each row says how
  * it matched. Unpublished products are included: an item on the shelf can be sold before it is
  * listed online (D-034). Barcodes themselves are never returned.

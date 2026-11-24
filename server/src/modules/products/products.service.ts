@@ -48,7 +48,7 @@ const variantSelect = {
   sortOrder: true,
 } as const;
 
-/** Admin payloads add the variant's supplier barcodes (D-040); public payloads never do. */
+/** Admin payloads add the variant's supplier barcodes (D-043); public payloads never do. */
 const adminVariantSelect = {
   ...variantSelect,
   barcodes: { select: { id: true, code: true }, orderBy: { createdAt: 'asc' } },
@@ -211,7 +211,7 @@ async function assertCategoriesExist(tx: Tx, categoryIds: string[]) {
   return unique;
 }
 
-/** SKUs must be unique among SKUs and must not equal another variant's barcode (D-040). */
+/** SKUs must be unique among SKUs and must not equal another variant's barcode (D-043). */
 async function assertSkusFree(tx: Tx, skus: string[], excludeVariantId?: string) {
   await lockCodes(tx);
   const duplicatesInInput = skus.filter((s, i) => skus.indexOf(s) !== i);
@@ -230,7 +230,7 @@ async function assertSkusFree(tx: Tx, skus: string[], excludeVariantId?: string)
 
 /**
  * Normalized barcodes of variants being created, checked together: valid, no duplicate in the
- * request, none equal to another new variant's SKU, none already used (D-040).
+ * request, none equal to another new variant's SKU, none already used (D-043).
  */
 async function prepareNewBarcodes(
   tx: Tx,
@@ -401,7 +401,7 @@ async function assertFeaturedSlot(tx: Prisma.TransactionClient) {
 }
 
 /**
- * Admin product search: product name (FR/AR), variant SKU, or a variant barcode (D-040). A barcode
+ * Admin product search: product name (FR/AR), variant SKU, or a variant barcode (D-043). A barcode
  * matches partially as typed (spaces ignored) or exactly once normalized, so a scan, AZERTY input,
  * Arabic digits or the 12-digit UPC form of a stored EAN-13 all find the product.
  */

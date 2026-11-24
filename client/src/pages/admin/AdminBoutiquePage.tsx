@@ -10,7 +10,8 @@ import { normalizeBarcode } from '@/lib/barcode';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { createBoutiqueSale, searchBoutiqueVariants } from '@/services/admin';
 import { ApiError } from '@/services/api';
-import type { AdminSettings, BoutiqueSale, BoutiqueVariant } from '@/types/admin';
+import type { StoreSettings } from '@/types/catalog';
+import type { BoutiqueSale, BoutiqueVariant } from '@/types/admin';
 import { Button } from '@/components/ui/Button';
 import { Input, Label } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
@@ -18,7 +19,8 @@ import { QuantityStepper } from '@/components/cart/QuantityStepper';
 import { AttachCodePanel, type AttachOption } from '@/features/admin/catalog/AttachCodePanel';
 
 export interface AdminBoutiqueData {
-  settings: AdminSettings;
+  /** Public store settings: sellers cannot read the admin settings (D-040). */
+  settings: StoreSettings;
 }
 
 interface Line {
@@ -30,7 +32,7 @@ type Payment = 'CASH' | 'CARD';
 
 const SEARCH_DELAY = 250;
 
-/** Variants offered by the "unknown code" panel: active ones, like the sale search (D-040). */
+/** Variants offered by the "unknown code" panel: active ones, like the sale search (D-043). */
 async function attachOptions(term: string, signal: AbortSignal): Promise<AttachOption[]> {
   const found = await searchBoutiqueVariants(term, signal);
   return found.map((v) => ({
@@ -58,7 +60,7 @@ export function AdminBoutiquePage() {
   const [results, setResults] = useState<BoutiqueVariant[] | null>(null);
   const [searching, setSearching] = useState(false);
   const [lookupMsg, setLookupMsg] = useState<string | null>(null);
-  /** A scanned code that matched no SKU or barcode, offered for attaching (D-040). */
+  /** A scanned code that matched no SKU or barcode, offered for attaching (D-043). */
   const [unknownCode, setUnknownCode] = useState<string | null>(null);
 
   const [lines, setLines] = useState<Line[]>([]);
@@ -130,7 +132,7 @@ export function AdminBoutiquePage() {
     setUnknownCode(null);
     try {
       const found = await searchBoutiqueVariants(term);
-      // Exact SKU or barcode match first (D-040); the server puts them at the top.
+      // Exact SKU or barcode match first (D-043); the server puts them at the top.
       const exact = found.find((v) => v.matchedBy !== 'TEXT');
       const scanned = normalizeBarcode(term);
       if (exact) {
@@ -553,7 +555,7 @@ function SaleDone({
   orderHref,
 }: {
   sale: BoutiqueSale;
-  settings: AdminSettings;
+  settings: StoreSettings;
   onNewSale: () => void;
   orderHref: string;
 }) {

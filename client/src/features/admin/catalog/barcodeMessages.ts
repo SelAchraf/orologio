@@ -6,7 +6,7 @@ import type { useT } from '@/lib/i18n';
 
 type T = ReturnType<typeof useT>;
 
-/** Message for a code refused by normalization (client or server, D-040). */
+/** Message for a code refused by normalization (client or server, D-043). */
 export function rejectionMessage(reason: BarcodeRejection | string, t: T) {
   if (reason === 'INVALID_CHECK_DIGIT') return t('adminCatalog', 'barcodeInvalidCheck');
   if (reason === 'INVALID_CHARACTERS') return t('adminCatalog', 'barcodeInvalidChars');

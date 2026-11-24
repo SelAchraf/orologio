@@ -126,7 +126,7 @@ adminProductsRouter.delete(
   },
 );
 
-/** Supplier barcodes of an existing variant (D-040). */
+/** Supplier barcodes of an existing variant (D-043). */
 adminProductsRouter.post(
   '/:id/variants/:variantId/barcodes',
   validate(addBarcodeSchema),

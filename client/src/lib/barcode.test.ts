@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { looksLikeBarcode, normalizeBarcode } from './barcode';
 
-// Shared with server/src/lib/barcode.test.ts (D-040): keep both tables identical.
+// Shared with server/src/lib/barcode.test.ts (D-043): keep both tables identical.
 const CASES: [label: string, input: string, expected: string | { reason: string }][] = [
   ['EAN-13 as scanned', '4006381333931', '4006381333931'],
   ['EAN-8', '96385074', '96385074'],

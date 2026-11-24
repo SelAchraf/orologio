@@ -96,7 +96,7 @@ afterAll(async () => {
   await deleteTestUsers(ADMIN);
 });
 
-describe('variant barcodes (D-040)', () => {
+describe('variant barcodes (D-043)', () => {
   it('creates a product with normalized barcodes and returns them in the admin payload', async () => {
     const res = await admin.get(`/api/v1/admin/products/${productId}`);
     const v = res.body.product.variants.find((x: { id: string }) => x.id === steel);
@@ -270,7 +270,7 @@ describe('variant barcodes (D-040)', () => {
   });
 });
 
-describe('migration data step (D-040)', () => {
+describe('migration data step (D-043)', () => {
   const dir = join(import.meta.dirname, '../../../prisma/migrations');
   const file = readdirSync(dir).find((d) => d.endsWith('_variant_barcodes'))!;
   const sql = readFileSync(join(dir, file, 'migration.sql'), 'utf8');

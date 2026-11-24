@@ -1,5 +1,5 @@
 /**
- * Barcode normalization (D-040). Authoritative copy; `client/src/lib/barcode.ts` mirrors it and
+ * Barcode normalization (D-043). Authoritative copy; `client/src/lib/barcode.ts` mirrors it and
  * both test files share the same table of cases.
  */
 

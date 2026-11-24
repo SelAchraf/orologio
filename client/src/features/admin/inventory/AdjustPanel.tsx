@@ -13,7 +13,7 @@ import { AttachCodePanel, type AttachOption } from '@/features/admin/catalog/Att
 const MIN_CHARS = 2;
 const DEBOUNCE_MS = 250;
 
-/** Variants offered by the "unknown code" panel (D-040): any variant, as in this picker. */
+/** Variants offered by the "unknown code" panel (D-043): any variant, as in this picker. */
 async function attachOptions(term: string, signal: AbortSignal): Promise<AttachOption[]> {
   const { variants } = await fetchInventory({ search: term, page: 1 }, signal);
   return variants.map((v) => ({
@@ -41,7 +41,7 @@ export function AdjustPanel({ id }: { id: string }) {
   const pickerRef = useRef<HTMLInputElement>(null);
   const quantityRef = useRef<HTMLInputElement>(null);
   const previewId = useId();
-  /** A scanned code that matched no SKU or barcode, offered for attaching (D-040). */
+  /** A scanned code that matched no SKU or barcode, offered for attaching (D-043). */
   const [unknownCode, setUnknownCode] = useState<string | null>(null);
 
   // Opening the panel puts the cursor in the SKU field.
@@ -248,7 +248,7 @@ export function AdjustPanel({ id }: { id: string }) {
 /**
  * ARIA 1.2 combobox over the variant list: type 2+ characters, arrows to move, Enter to pick.
  * Enter without a highlighted option looks the term up at once (a scan ends with Enter): an exact
- * SKU or barcode match is picked, and a code nobody owns is handed to `onUnknown` (D-040).
+ * SKU or barcode match is picked, and a code nobody owns is handed to `onUnknown` (D-043).
  */
 function VariantPicker({
   inputRef,

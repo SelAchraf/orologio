@@ -4,7 +4,7 @@ import { currentUser } from '../../middleware/auth.js';
 import { createSaleSchema, searchVariantsSchema } from './boutique.schemas.js';
 import * as boutique from './boutique.service.js';
 
-/** Mounted under /admin (requireAuth + requireRole('ADMIN') + Origin check). */
+/** Mounted under /admin (requireAuth + requireRole(...ADMIN_ROLES, 'SELLER') + Origin check). */
 export const adminBoutiqueRouter = Router();
 
 adminBoutiqueRouter.get('/variants', validate(searchVariantsSchema), async (_req, res, next) => {

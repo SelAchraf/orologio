@@ -3,10 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate, useRouteLoaderData } from 'react-router';
 import {
   BadgeCheck,
+  ChevronRight,
   Boxes,
   ChevronsLeft,
   FileText,
   FolderTree,
+  Languages,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -16,6 +18,7 @@ import {
   SlidersHorizontal,
   Store,
   Truck,
+  Users,
   Watch,
   X,
   type LucideIcon,
@@ -23,7 +26,9 @@ import {
 import { useLocale, useT } from '@/lib/i18n';
 import { adminPaths, paths } from '@/lib/paths';
 import { adminLogout } from '@/services/admin';
-import type { AdminUser } from '@/types/admin';
+import type { AdminUser, StaffRole } from '@/types/admin';
+import { ADMIN_ONLY, ALL_STAFF, navForRole } from './access';
+import { initials } from './initials';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 
 export interface AdminLayoutData {
@@ -60,6 +65,14 @@ const headerButton =
 const insetRing = 'focus-visible:outline-offset-[-3px]';
 
 /**
+ * Language and sign-out under the account card, at the two ends of the row. The outer padding
+ * matches the card's (`px-3` inside a 1 px border), so the icon lines up with the avatar and the
+ * last letter with the chevron; the inner padding is smaller so both fit in the 16 rem sidebar.
+ */
+const footerAction =
+  'inline-flex min-h-10 items-center justify-center gap-1.5 text-sm whitespace-nowrap transition-[background-color,color,scale] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-offset-[-3px]';
+
+/**
  * Admin shell, separate from the storefront layout. Phones: a menu button opens the nav with the
  * account block below it. Desktop: a full-height sidebar (header, scrolling nav, account block
  * pinned at the bottom) that collapses to an icon rail; the choice is remembered per browser.
@@ -74,28 +87,85 @@ export function AdminLayout() {
   // Read before the first paint, so the sidebar never flashes at the wrong width.
   const [collapsed, setCollapsed] = useState(readCollapsed);
 
-  const items: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
+  const allItems: {
+    to: string;
+    label: string;
+    icon: LucideIcon;
+    roles: readonly StaffRole[];
+    end?: boolean;
+  }[] = [
     {
       to: adminPaths.dashboard(locale),
       label: t('admin', 'navDashboard'),
       icon: LayoutDashboard,
+      roles: ADMIN_ONLY,
       end: true,
     },
-    { to: adminPaths.boutique(locale), label: t('admin', 'navBoutique'), icon: ScanBarcode },
-    { to: adminPaths.orders(locale), label: t('admin', 'navOrders'), icon: ShoppingBag, end: true },
-    { to: adminPaths.products(locale), label: t('admin', 'navProducts'), icon: Watch },
-    { to: adminPaths.categories(locale), label: t('admin', 'navCategories'), icon: FolderTree },
-    { to: adminPaths.brands(locale), label: t('admin', 'navBrands'), icon: BadgeCheck },
+    {
+      to: adminPaths.boutique(locale),
+      label: t('admin', 'navBoutique'),
+      icon: ScanBarcode,
+      roles: ALL_STAFF,
+    },
+    {
+      to: adminPaths.orders(locale),
+      label: t('admin', 'navOrders'),
+      icon: ShoppingBag,
+      roles: ALL_STAFF,
+      end: true,
+    },
+    {
+      to: adminPaths.products(locale),
+      label: t('admin', 'navProducts'),
+      icon: Watch,
+      roles: ADMIN_ONLY,
+    },
+    {
+      to: adminPaths.categories(locale),
+      label: t('admin', 'navCategories'),
+      icon: FolderTree,
+      roles: ADMIN_ONLY,
+    },
+    {
+      to: adminPaths.brands(locale),
+      label: t('admin', 'navBrands'),
+      icon: BadgeCheck,
+      roles: ADMIN_ONLY,
+    },
     {
       to: adminPaths.attributes(locale),
       label: t('admin', 'navAttributes'),
       icon: SlidersHorizontal,
+      roles: ADMIN_ONLY,
     },
-    { to: adminPaths.inventory(locale), label: t('admin', 'navInventory'), icon: Boxes },
-    { to: adminPaths.delivery(locale), label: t('admin', 'navDelivery'), icon: Truck },
-    { to: adminPaths.settings(locale), label: t('admin', 'navSettings'), icon: Settings },
-    { to: adminPaths.pages(locale), label: t('admin', 'navPages'), icon: FileText },
+    {
+      to: adminPaths.inventory(locale),
+      label: t('admin', 'navInventory'),
+      icon: Boxes,
+      roles: ADMIN_ONLY,
+    },
+    {
+      to: adminPaths.delivery(locale),
+      label: t('admin', 'navDelivery'),
+      icon: Truck,
+      roles: ADMIN_ONLY,
+    },
+    {
+      to: adminPaths.settings(locale),
+      label: t('admin', 'navSettings'),
+      icon: Settings,
+      roles: ADMIN_ONLY,
+    },
+    {
+      to: adminPaths.pages(locale),
+      label: t('admin', 'navPages'),
+      icon: FileText,
+      roles: ADMIN_ONLY,
+    },
+    { to: adminPaths.users(locale), label: t('admin', 'navUsers'), icon: Users, roles: ADMIN_ONLY },
   ];
+  // A seller sees only the boutique sale and orders (D-040); the server enforces the same rule.
+  const items = navForRole(allItems, user.role);
 
   // Phones: Escape closes the open menu and puts focus back on its button.
   useEffect(() => {
@@ -122,6 +192,12 @@ export function AdminLayout() {
       navigate(adminPaths.login(locale), { replace: true });
     }
   }
+
+  // The visible name and role are part of the accessible name, with what the card opens.
+  const accountLabel = t('admin', 'accountLabel', {
+    name: user.fullName,
+    role: t('adminUsers', `role_${user.role}`),
+  });
 
   // Collapsed only applies from `lg`; phones always show labels in the opened menu.
   const rail = collapsed;
@@ -240,27 +316,64 @@ export function AdminLayout() {
           </div>
           <div
             className={`mt-6 border-t border-line bg-white pt-4 text-sm lg:mt-0 lg:shrink-0 lg:py-4 ${
-              rail ? 'lg:flex lg:flex-col lg:items-center lg:gap-1 lg:px-0' : 'lg:px-6'
+              rail ? 'lg:flex lg:flex-col lg:items-center lg:gap-1 lg:px-0' : 'lg:px-3'
             }`}
           >
-            <div className={rail ? 'lg:hidden' : ''}>
-              <p className="text-xs text-muted">{t('admin', 'signedInAs')}</p>
-              <p className="truncate font-medium">{user.fullName}</p>
-            </div>
+            {/* Account card: avatar, name and role; the whole card opens "Mon compte". */}
+            <NavLink
+              to={adminPaths.account(locale)}
+              onClick={() => setOpen(false)}
+              aria-label={accountLabel}
+              title={rail ? accountLabel : undefined}
+              className={({ isActive }) =>
+                `group flex min-h-14 items-center gap-3 border px-3 py-2 transition-colors duration-200 ${insetRing} ${
+                  isActive
+                    ? 'border-line bg-ivory'
+                    : 'border-transparent hover:border-line hover:bg-ivory'
+                } ${rail ? 'lg:size-12 lg:min-h-0 lg:justify-center lg:p-0' : ''}`
+              }
+            >
+              <span
+                aria-hidden="true"
+                className="flex size-9 shrink-0 items-center justify-center rounded-full bg-forest text-xs font-semibold tracking-wide text-ivory ring-2 ring-champagne/40 ring-offset-2 ring-offset-white"
+              >
+                {initials(user.fullName, user.username)}
+              </span>
+              <span className={`min-w-0 flex-1 ${rail ? 'lg:hidden' : ''}`}>
+                <span className="block truncate text-sm font-medium text-charcoal">
+                  {user.fullName}
+                </span>
+                <span className="block truncate text-xs text-muted">
+                  {t('adminUsers', `role_${user.role}`)}
+                </span>
+              </span>
+              <ChevronRight
+                aria-hidden="true"
+                className={`size-4 shrink-0 text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-forest motion-reduce:transition-none rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5 ${rail ? 'lg:hidden' : ''}`}
+              />
+            </NavLink>
+            {/* Two equal actions on one line: language and sign-out. */}
             <div
-              className={`mt-3 flex items-center justify-between gap-3 ${rail ? 'lg:mt-0 lg:flex-col lg:gap-1' : ''}`}
+              className={`mt-2 flex items-center justify-between gap-1 ${rail ? 'lg:mt-1 lg:flex-col lg:gap-1' : ''}`}
             >
               <LanguageSwitcher
                 compact={rail}
-                className={`inline-flex min-h-10 items-center ${rail ? 'lg:min-w-10 lg:justify-center' : ''}`}
+                plain
+                icon={
+                  <Languages
+                    className={`size-4 shrink-0 ${rail ? 'lg:hidden' : ''}`}
+                    aria-hidden="true"
+                  />
+                }
+                className={`${footerAction} ps-3 pe-2 hover:bg-ivory ${rail ? 'lg:size-10 lg:px-0' : ''}`}
               />
               <button
                 type="button"
                 onClick={logout}
                 {...railName(t('admin', 'logout'))}
-                className={`inline-flex min-h-10 items-center gap-1.5 text-sm text-muted transition-colors hover:text-danger ${rail ? 'lg:size-10 lg:justify-center' : ''}`}
+                className={`${footerAction} ps-2 pe-3 text-muted hover:bg-danger/5 hover:text-danger ${rail ? 'lg:size-10 lg:px-0' : ''}`}
               >
-                <LogOut className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+                <LogOut className="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
                 <span className={labelClass}>{t('admin', 'logout')}</span>
               </button>
             </div>

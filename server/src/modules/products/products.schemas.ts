@@ -13,7 +13,7 @@ const skuSchema = z
   .max(64)
   .regex(/^[A-Za-z0-9._-]+$/, 'SKU may contain letters, digits, dots, underscores and hyphens');
 
-/** Raw scanner input; normalized and checked by the service (400 INVALID_BARCODE, D-040). */
+/** Raw scanner input; normalized and checked by the service (400 INVALID_BARCODE, D-043). */
 export const rawBarcodeSchema = z.string().max(200);
 export const MAX_BARCODES_PER_VARIANT = 20;
 
@@ -30,7 +30,7 @@ export const variantInput = z.object({
   isDefault: z.boolean().default(false),
   isActive: z.boolean().default(true),
   sortOrder: z.number().int().min(0).max(10_000).default(0),
-  /** Supplier barcodes (D-040); only on creation. Existing variants use the barcode endpoints. */
+  /** Supplier barcodes (D-043); only on creation. Existing variants use the barcode endpoints. */
   barcodes: z.array(rawBarcodeSchema).max(MAX_BARCODES_PER_VARIANT).optional(),
 });
 
