@@ -18,7 +18,7 @@ import { Input, Label, Select } from '@/components/ui/Field';
 import { Pagination } from '@/features/catalog/Pagination';
 import { FlashNotice } from '@/features/admin/AdminFormPage';
 import type { AdminLayoutData } from '@/features/admin/AdminLayout';
-import { RoleBadge, UserStatus } from '@/features/admin/users/UserBadges';
+import { RoleWithNote, UserStatus } from '@/features/admin/users/UserBadges';
 
 export interface AdminUsersData {
   users: AdminUserRow[];
@@ -150,7 +150,7 @@ export function AdminUsersPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <RoleBadge role={u.role} />
+                    <RoleWithNote role={u.role} />
                   </td>
                   <td className="px-4 py-3">
                     <UserStatus active={u.isActive} />

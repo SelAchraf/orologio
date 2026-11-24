@@ -20,7 +20,7 @@ import {
   type FlashState,
 } from '@/features/admin/AdminFormPage';
 import type { AdminLayoutData } from '@/features/admin/AdminLayout';
-import { RoleBadge, UserStatus } from '@/features/admin/users/UserBadges';
+import { RoleBadge, RoleWithNote, UserStatus } from '@/features/admin/users/UserBadges';
 import { PASSWORD_MIN, useUserErrorCodes } from '@/features/admin/users/userErrors';
 import { AccountInput } from '@/features/admin/users/AccountInput';
 import { roleOptions } from '@/features/admin/users/roleOptions';
@@ -254,7 +254,7 @@ export function AdminUserEditPage() {
           inputMode="tel"
           dir="ltr"
           label={t('adminUsers', 'phone')}
-          hint={t('adminUsers', phoneOptional ? 'phonePendingAdminHint' : 'phoneHint')}
+          hint={phoneOptional ? t('adminUsers', 'phonePendingAdminHint') : undefined}
           error={errors.phone}
           defaultValue={user && !user.phoneMissing ? user.phone : ''}
           required={!phoneOptional}
@@ -268,7 +268,6 @@ export function AdminUserEditPage() {
           inputMode="email"
           dir="ltr"
           label={t('adminUsers', 'emailOptional')}
-          hint={t('adminUsers', 'emailHint')}
           error={errors.email}
           defaultValue={user?.email ?? ''}
           maxLength={254}
@@ -419,7 +418,7 @@ function AccountSummary({ user }: { user: AdminUserDetail }) {
       <div className="flex items-center gap-2">
         <dt className="sr-only">{t('adminUsers', 'role')}</dt>
         <dd>
-          <RoleBadge role={user.role} />
+          <RoleWithNote role={user.role} />
         </dd>
       </div>
       <div className="flex items-center gap-2">

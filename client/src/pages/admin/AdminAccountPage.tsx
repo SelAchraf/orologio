@@ -7,13 +7,15 @@ import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/admin/Notice';
 import { useFormDirty } from '@/features/admin/useFormDirty';
 import type { AdminLayoutData } from '@/features/admin/AdminLayout';
-import { RoleBadge } from '@/features/admin/users/UserBadges';
+import { RoleWithNote } from '@/features/admin/users/UserBadges';
+import { UsernameChangeForm } from '@/features/admin/users/UsernameChangeForm';
 import { PasswordChangeForm } from '@/features/admin/users/PasswordChangeForm';
 import { ProfileForm } from '@/features/admin/users/ProfileForm';
 
 /**
  * "Mon compte" (D-040, D-041): every signed-in user changes their own name, phone, contact email
- * and password here. The username and the role are shown read-only; only an admin changes them.
+ * and password here. The role is shown read-only. The username too, except for the super admin,
+ * who changes it here with their current password (D-042); others have theirs changed by an admin.
  */
 export function AdminAccountPage() {
   const { user } = useRouteLoaderData('admin') as AdminLayoutData;
@@ -23,6 +25,7 @@ export function AdminAccountPage() {
   const formRef = useRef<HTMLFormElement>(null);
   const { dirty, reset } = useFormDirty(formRef);
   const [saved, setSaved] = useState(false);
+  const isOwner = user.role === 'SUPER_ADMIN';
 
   return (
     <div className="space-y-6">
@@ -31,16 +34,22 @@ export function AdminAccountPage() {
       <section className="grid gap-4 border border-line bg-white p-6">
         <div>
           <h2 className="font-display text-2xl text-forest">{t('adminUsers', 'profile')}</h2>
-          <p className="mt-1 max-w-2xl text-sm text-muted">{t('adminUsers', 'profileHint')}</p>
+          <p className="mt-1 max-w-2xl text-sm text-muted">
+            {t('adminUsers', isOwner ? 'profileHintOwner' : 'profileHint')}
+          </p>
         </div>
         <dl className="grid gap-3 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-8">
-          <dt className="text-muted">{t('adminUsers', 'username')}</dt>
-          <dd dir="ltr" className="text-start font-medium rtl:text-end">
-            {user.username}
-          </dd>
+          {!isOwner && (
+            <>
+              <dt className="text-muted">{t('adminUsers', 'username')}</dt>
+              <dd dir="ltr" className="text-start font-medium rtl:text-end">
+                {user.username}
+              </dd>
+            </>
+          )}
           <dt className="text-muted">{t('adminUsers', 'role')}</dt>
           <dd>
-            <RoleBadge role={user.role} />
+            <RoleWithNote role={user.role} />
           </dd>
         </dl>
         {user.phoneMissing && <Notice kind="info">{t('adminUsers', 'phoneMissingNotice')}</Notice>}
@@ -65,20 +74,42 @@ export function AdminAccountPage() {
         {saved && !dirty && <Notice kind="success">{t('adminUsers', 'profileSaved')}</Notice>}
       </section>
 
-      <section className="grid gap-4 border border-line bg-white p-6">
-        <div>
-          <h2 className="font-display text-2xl text-forest">{t('adminUsers', 'passwordTitle')}</h2>
-          <p className="mt-1 max-w-2xl text-sm text-muted">
-            {t('adminUsers', 'passwordSessionsHint')}
-          </p>
-        </div>
-        <PasswordChangeForm
-          idPrefix="account-password"
-          currentLabel={t('adminUsers', 'currentPassword')}
-          submitLabel={t('adminUsers', 'changePassword')}
-          successText={t('adminUsers', 'passwordChanged')}
-        />
-      </section>
+      {/* The owner's username and password cards sit side by side on wide screens (D-042). */}
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        {isOwner && (
+          <section className="grid gap-4 border border-line bg-white p-6">
+            <div>
+              <h2 className="font-display text-2xl text-forest">
+                {t('adminUsers', 'usernameTitle')}
+              </h2>
+              <p className="mt-1 max-w-2xl text-sm text-muted">
+                {t('adminUsers', 'usernameOwnerHint')}
+              </p>
+            </div>
+            <UsernameChangeForm user={user} onChanged={() => revalidator.revalidate()} />
+          </section>
+        )}
+
+        <section
+          className={`grid gap-4 border border-line bg-white p-6 ${isOwner ? '' : 'lg:col-span-2'}`}
+        >
+          <div>
+            <h2 className="font-display text-2xl text-forest">
+              {t('adminUsers', 'passwordTitle')}
+            </h2>
+            <p className="mt-1 max-w-2xl text-sm text-muted">
+              {t('adminUsers', 'passwordSessionsHint')}
+            </p>
+          </div>
+          <PasswordChangeForm
+            idPrefix="account-password"
+            currentLabel={t('adminUsers', 'currentPassword')}
+            submitLabel={t('adminUsers', 'changePassword')}
+            successText={t('adminUsers', 'passwordChanged')}
+            submitVariant="secondary"
+          />
+        </section>
+      </div>
     </div>
   );
 }

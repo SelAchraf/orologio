@@ -48,6 +48,9 @@ pnpm --filter server db:seed:categories   # upsert categories from prisma/seeds/
 pnpm --filter server db:seed:delivery     # upsert indicative delivery fees from prisma/seeds/delivery-rates.json
 pnpm --filter server db:seed:pages        # create missing draft pages and FAQ questions (prisma/seeds/pages.json); never overwrites
 pnpm --filter server db:seed:demo-products  # demo watch catalog from client/public/watches + prisma/seeds/demo-products.json (Cloudinary required); `-- --reset` deletes demo-* products
+# Owner recovery only (D-042): run by the operator on the server, never part of normal setup.
+pnpm --filter server user:reset-super-admin-password -- <username>    # prints a temporary password once; forces a change; ends sessions
+pnpm --filter server user:transfer-super-admin -- <from> <to>        # <to> (active) becomes SUPER_ADMIN, <from> becomes ADMIN; ends both sessions
 ```
 
 - Server tests hit a real PostgreSQL database (`DATABASE_URL`); without one, DB-backed tests fail.

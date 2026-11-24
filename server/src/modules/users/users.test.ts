@@ -360,9 +360,32 @@ describe('safety rules', () => {
     const self = await prisma.user.findUniqueOrThrow({ where: { id: adminId } });
     expect(self).toMatchObject({ role: 'ADMIN', isActive: true });
 
-    // Renaming yourself is fine.
+    // Your own name is fine; your own username is not (D-042: someone who manages you does it).
     const rename = await admin.patch(`${USERS}/${adminId}`).send({ fullName: 'Test User' });
     expect(rename.status).toBe(200);
+    const username = await admin.patch(`${USERS}/${adminId}`).send({ username: 'users-admin.me' });
+    expect(username.status).toBe(409);
+    expect(username.body.error.code).toBe('SELF_CHANGE');
+  });
+
+  it('the SUPER_ADMIN role is locked: every role change on it is SUPER_ADMIN_PROTECTED', async () => {
+    for (const [actor, role] of [
+      [superAdmin, 'ADMIN'],
+      [superAdmin, 'SELLER'],
+      [admin, 'ADMIN'],
+      [admin, 'SELLER'],
+    ] as const) {
+      const res = await actor.patch(`${USERS}/${superId}`).send({ role, fullName: 'Changed' });
+      expect(res.status, role).toBe(409);
+      expect(res.body.error.code).toBe('SUPER_ADMIN_PROTECTED');
+    }
+    // SUPER_ADMIN is never a value the API accepts, even for the account that already has it.
+    const same = await superAdmin.patch(`${USERS}/${superId}`).send({ role: 'SUPER_ADMIN' });
+    expect(same.status).toBe(400);
+    expect(await prisma.user.findUniqueOrThrow({ where: { id: superId } })).toMatchObject({
+      role: 'SUPER_ADMIN',
+      fullName: 'Test User',
+    });
   });
 
   it('nobody deactivates, demotes, deletes or resets the super admin, itself included', async () => {
@@ -378,6 +401,13 @@ describe('safety rules', () => {
     }
     const self = await prisma.user.findUniqueOrThrow({ where: { id: superId } });
     expect(self).toMatchObject({ role: 'SUPER_ADMIN', isActive: true });
+
+    // Their username goes through Mon compte with the password, never through this endpoint.
+    const username = await superAdmin
+      .patch(`${USERS}/${superId}`)
+      .send({ username: 'users-super.me' });
+    expect(username.status).toBe(409);
+    expect(username.body.error.code).toBe('SELF_CHANGE');
 
     // Their own name still changes, and a no-op active flag is accepted.
     const rename = await superAdmin
@@ -460,7 +490,10 @@ describe('who manages whom (D-042)', () => {
       for (const res of [
         await admin.patch(`${USERS}/${target}`).send({ fullName: 'Hijacked' }),
         await admin.patch(`${USERS}/${target}`).send({ isActive: false }),
-        await admin.patch(`${USERS}/${target}`).send({ role: 'SELLER' }),
+        // A role change on the super admin is SUPER_ADMIN_PROTECTED (409) instead, tested above.
+        ...(target === superId
+          ? []
+          : [await admin.patch(`${USERS}/${target}`).send({ role: 'SELLER' })]),
         await admin.post(`${USERS}/${target}/password`).send({ password: TEMP_PASSWORD }),
         await admin.delete(`${USERS}/${target}`),
       ]) {

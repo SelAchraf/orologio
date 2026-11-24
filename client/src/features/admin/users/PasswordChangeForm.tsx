@@ -17,6 +17,7 @@ export function PasswordChangeForm({
   currentLabel,
   submitLabel,
   successText,
+  submitVariant = 'primary',
   onChanged,
 }: {
   idPrefix: string;
@@ -24,6 +25,8 @@ export function PasswordChangeForm({
   submitLabel: string;
   /** Shown after a change when the page stays open. */
   successText?: string;
+  /** "secondary" in Mon compte, where every section's button is outlined; primary elsewhere. */
+  submitVariant?: 'primary' | 'secondary';
   onChanged?: (user: AdminUser) => void;
 }) {
   const t = useT();
@@ -126,7 +129,7 @@ export function PasswordChangeForm({
       </div>
       {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
       <div>
-        <Button type="submit" loading={busy}>
+        <Button type="submit" variant={submitVariant} loading={busy}>
           {busy ? t('admin', 'saving') : submitLabel}
         </Button>
       </div>

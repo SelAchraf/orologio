@@ -141,7 +141,9 @@ async function findTarget(tx: Prisma.TransactionClient, id: string): Promise<Tar
 }
 
 /**
- * Rules for every change to an existing account (D-040, D-042), in this order:
+ * Rules for every change to an existing account (D-040, D-042), in this order (`update` first
+ * refuses any role change on a super admin with SUPER_ADMIN_PROTECTED, whoever sends it, and
+ * afterwards your own username with SELF_CHANGE):
  * 1. the actor must manage the target (403 ROLE_NOT_ALLOWED);
  * 2. the super admin is never deactivated, demoted, deleted or reset here, even by itself
  *    (409 SUPER_ADMIN_PROTECTED), so one active super admin always remains;
@@ -167,13 +169,21 @@ export async function update(actorId: string, id: string, input: UpdateUserInput
       const target = await findTarget(tx, id);
       const deactivates = input.isActive === false && target.isActive;
       const changesRole = input.role !== undefined && input.role !== target.role;
+      const renamed = input.username !== undefined && input.username !== target.username;
+      // The SUPER_ADMIN role is locked (D-042): no request changes it, whoever sends it.
+      if (changesRole && target.role === 'SUPER_ADMIN') throw superAdminProtected();
       assertMayChange(actor, target, deactivates || changesRole);
+      // Your own username: the super admin uses Mon compte (password confirmed); others cannot.
+      if (renamed && target.id === actor.id) {
+        throw selfChange(
+          'Your own username is changed from your account page, or by an administrator',
+        );
+      }
       if (changesRole && !assignableRoles(actor.role).includes(input.role!)) {
         throw roleNotAllowed();
       }
 
       // A new username signs the person out everywhere, like a deactivation (D-041).
-      const renamed = input.username !== undefined && input.username !== target.username;
       const updated = await tx.user.update({ where: { id }, data: input, select: detailSelect });
       if (deactivates || renamed) await tx.session.deleteMany({ where: { userId: id } });
       return toDetail(updated, actor);

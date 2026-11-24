@@ -7,7 +7,13 @@ import {
   sessionCookieOptions,
 } from '../../middleware/auth.js';
 import { loginRateLimit, passwordChangeRateLimit } from '../../middleware/rate-limit.js';
-import { changePasswordSchema, loginSchema, updateMeSchema } from './auth.schemas.js';
+import {
+  changePasswordSchema,
+  changeUsernameSchema,
+  loginSchema,
+  updateMeSchema,
+} from './auth.schemas.js';
+import { roleNotAllowed } from '../users/users.permissions.js';
 import * as authService from './auth.service.js';
 
 export const authRouter = Router();
@@ -49,6 +55,34 @@ authRouter.patch('/me', requireAuth, validate(updateMeSchema), async (_req, res,
     next(err);
   }
 });
+
+/**
+ * The super admin's own username (D-042): any other role gets 403 ROLE_NOT_ALLOWED before the rate
+ * limit, which shares the sign-in counter. Admins and sellers have theirs changed in Utilisateurs.
+ */
+authRouter.patch(
+  '/username',
+  requireAuth,
+  (_req, res, next) => next(currentUser(res).role === 'SUPER_ADMIN' ? undefined : roleNotAllowed()),
+  loginRateLimit,
+  validate(changeUsernameSchema),
+  async (req, res, next) => {
+    try {
+      const { body } = getInput<typeof changeUsernameSchema>(res);
+      const token = (req.cookies as Record<string, string>)[SESSION_COOKIE] ?? '';
+      res.json({
+        user: await authService.changeOwnUsername(
+          currentUser(res).id,
+          token,
+          body.currentPassword,
+          body.username,
+        ),
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 /** Self-service password change; also completes the forced first-login change (D-040). */
 authRouter.post(

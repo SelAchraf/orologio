@@ -20,6 +20,8 @@
     "db:seed:delivery": "tsx prisma/seed-delivery-rates.ts",
     "db:seed:pages": "tsx prisma/seed-pages.ts",
     "db:seed:demo-products": "tsx prisma/seed-demo-products.ts",
+    "user:reset-super-admin-password": "tsx prisma/user-reset-super-admin-password.ts",
+    "user:transfer-super-admin": "tsx prisma/user-transfer-super-admin.ts",
     "docs:catalog": "tsx scripts/docs-catalog.ts"
   },
   "dependencies": {

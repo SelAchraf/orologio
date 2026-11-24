@@ -310,12 +310,20 @@ Staff accounts and roles (D-040, 2026-11-24; sign-in by username, D-041):
 | `/admin/users`: list and view every staff account                                                                                        | yes         | yes   | 403    |
 | `/admin/users`: create, edit, deactivate, reset, delete a SELLER                                                                         | yes         | yes   | 403    |
 | `/admin/users`: create, edit, deactivate, reset, delete an ADMIN; move an account between ADMIN and SELLER                               | yes         | 403 ¹ | 403    |
-| `/admin/users`: deactivate, demote, reset or delete the SUPER_ADMIN                                                                      | 409 ²       | 403 ¹ | 403    |
+| `/admin/users`: deactivate, reset or delete the SUPER_ADMIN                                                                              | 409 ²       | 403 ¹ | 403    |
+| `/admin/users`: change the role of the SUPER_ADMIN                                                                                       | 409 ²       | 409 ² | 403    |
+| `PATCH /admin/auth/username` (own username, password confirmed)                                                                          | yes         | 403 ¹ | 403 ¹  |
 
-¹ `ROLE_NOT_ALLOWED` (D-042). ² `SUPER_ADMIN_PROTECTED`, for the super admin itself too; it changes its own details and password in "Mon compte". Nobody can give the `SUPER_ADMIN` role through the API (400). Everyone may edit the fields of their own account; nobody deactivates, demotes, resets or deletes it (`SELF_CHANGE`).
+¹ `ROLE_NOT_ALLOWED` (D-042). ² `SUPER_ADMIN_PROTECTED`, for the super admin itself too; it changes its own details and password in "Mon compte". Nobody can give the `SUPER_ADMIN` role through the API (400). Everyone may edit their own name, phone and email; nobody deactivates, demotes, resets, deletes or renames (new username) their own account through `/admin/users` (`SELF_CHANGE`).
+
+Owner recovery, server CLI only (D-042; `src/modules/users/users.recovery.ts`, scripts in `server/prisma/`):
+
+- `pnpm --filter server user:reset-super-admin-password -- <username>`: random 24-character temporary password printed once to the terminal, `mustChangePassword = true`, the user's sessions deleted. Refuses a user who is not SUPER_ADMIN.
+- `pnpm --filter server user:transfer-super-admin -- <from> <to>`: one transaction under `pg_advisory_xact_lock(7040001)`; `<to>` (active, ADMIN or SELLER) becomes SUPER_ADMIN, `<from>` (must be SUPER_ADMIN) becomes ADMIN; both users' sessions deleted.
 
 Auth endpoints added by D-040 (both `requireAuth`, Origin check):
 
+- `PATCH /admin/auth/username` (D-042, SUPER_ADMIN only) — body `{ username, currentPassword }` (strict; `usernameSchema`). Other roles 403 `ROLE_NOT_ALLOWED` (before the limiter); then `loginRateLimit` (shares the sign-in counter, 429). 401 `INVALID_CURRENT_PASSWORD`, 400 invalid username, 409 `USERNAME_TAKEN`. Role re-read under the users advisory lock. A new username deletes the user's other sessions and keeps the current one. 200 `{ user }`.
 - `PATCH /admin/auth/me` — body `{ fullName?, phone?, email? }` (strict, at least one; `email: null` or `""` clears it; username and role are refused). 200 `{ user }`; 409 `PHONE_TAKEN`, `EMAIL_TAKEN`.
 - `POST /admin/auth/password` — body `{ currentPassword, newPassword }` (strict; `newPassword` uses `passwordPolicy`, 12–256). Rate-limited 10 per IP per 15 minutes (`passwordChangeRateLimit`, its own counter). 401 `INVALID_CURRENT_PASSWORD`, 400 `SAME_PASSWORD`. Clears `mustChangePassword`, deletes the user's other sessions and keeps the current one. 200 `{ user }`.
 - `SessionUser` (login, `GET /me`) now carries `mustChangePassword`.
@@ -325,7 +333,7 @@ Auth endpoints added by D-040 (both `requireAuth`, Origin check):
 - `GET /` — `page`, `pageSize`, `search` (username, name or email, case-insensitive, or phone digits), `role` (`SUPER_ADMIN` | `ADMIN` | `SELLER`), `status` (`active` | `inactive`). `{ users, meta }`; each row: `id`, `username`, `fullName`, `phone`, `phoneMissing`, `email`, `role`, `isActive`, `mustChangePassword`, `lastLoginAt`, `createdAt`, `canManage` (whether the signed-in user may change this account, D-042) (never the hash). Active accounts first, then by name.
 - `GET /:id` — the same fields plus `hasHistory` (the user created an order, changed a status or made a stock movement).
 - `POST /` — `{ username, fullName, phone, email?, role: ADMIN | SELLER, password }` (strict; `SUPER_ADMIN` is 400). Sets `mustChangePassword`. 201 `{ user }`; 403 `ROLE_NOT_ALLOWED` when an admin creates an admin; 409 `USERNAME_TAKEN`, `PHONE_TAKEN`, `EMAIL_TAKEN` (mapped from the unique index a P2002 names, `users.errors.ts`).
-- `PATCH /:id` — `{ username?, fullName?, phone?, email? (null clears), role?, isActive? }` (strict, at least one). Deactivating or a new username deletes the user's sessions. 403 `ROLE_NOT_ALLOWED`; 409 `USERNAME_TAKEN`, `PHONE_TAKEN`, `EMAIL_TAKEN`, `SUPER_ADMIN_PROTECTED`, `SELF_CHANGE`.
+- `PATCH /:id` — `{ username?, fullName?, phone?, email? (null clears), role?, isActive? }` (strict, at least one). Deactivating or a new username deletes the user's sessions. 403 `ROLE_NOT_ALLOWED`; 409 `USERNAME_TAKEN`, `PHONE_TAKEN`, `EMAIL_TAKEN`, `SUPER_ADMIN_PROTECTED` (any role change on a SUPER_ADMIN, checked first), `SELF_CHANGE` (also a new username on your own account).
 - `POST /:id/password` — `{ password }` (`passwordPolicy`). New hash, `mustChangePassword = true`, sessions deleted. 403 `ROLE_NOT_ALLOWED`; 409 `SUPER_ADMIN_PROTECTED`, `SELF_CHANGE` on your own account.
 - `DELETE /:id` — 204 when the account has no history; 403 `ROLE_NOT_ALLOWED`; 409 `SUPER_ADMIN_PROTECTED`, `SELF_CHANGE`, `USER_HAS_HISTORY`.
 - Checks, in order: `ROLE_NOT_ALLOWED`, `SUPER_ADMIN_PROTECTED`, `SELF_CHANGE`. Create, update, reset and delete re-read the actor's role and active flag and run in one transaction under `pg_advisory_xact_lock(7040001)` (`users.guards.ts`), so no decision is made on a role that is changing at that moment.

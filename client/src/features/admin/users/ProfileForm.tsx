@@ -105,7 +105,6 @@ export function ProfileForm({
           inputMode="tel"
           dir="ltr"
           label={t('adminUsers', 'phone')}
-          hint={t('adminUsers', 'phoneHint')}
           error={errors.phone}
           defaultValue={user.phoneMissing ? '' : user.phone}
           required
@@ -121,7 +120,6 @@ export function ProfileForm({
           inputMode="email"
           dir="ltr"
           label={t('adminUsers', 'emailOptional')}
-          hint={t('adminUsers', 'emailHint')}
           error={errors.email}
           defaultValue={user.email ?? ''}
           maxLength={254}

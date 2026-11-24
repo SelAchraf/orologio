@@ -835,7 +835,6 @@ export const fr = {
     usernameHint:
       'Sert à se connecter. 3 à 32 caractères : lettres minuscules sans accent, chiffres, point, tiret ou tiret bas.',
     phone: 'Téléphone',
-    phoneHint: 'Numéro algérien, par exemple 0661 23 45 67.',
     phonePending: 'À compléter',
     phonePendingAdminHint:
       "Pas encore de numéro : la personne le saisira à sa prochaine connexion. Vous pouvez aussi l'indiquer ici.",
@@ -863,7 +862,7 @@ export const fr = {
     ownAccount:
       "C'est votre compte. Votre nom et votre mot de passe se modifient depuis « Mon compte ». Le super administrateur peut changer votre rôle ou désactiver votre compte.",
     ownAccountOwner:
-      "C'est votre compte, celui du super administrateur. Votre nom, votre téléphone, votre e-mail et votre mot de passe se modifient depuis « Mon compte ». Ce compte ne peut être ni désactivé, ni rétrogradé, ni supprimé.",
+      "C'est votre compte, celui du super administrateur. Votre nom d'utilisateur, votre nom, votre téléphone, votre e-mail et votre mot de passe se modifient depuis « Mon compte ». Ce compte ne peut être ni désactivé, ni rétrogradé, ni supprimé.",
     openAccount: 'Ouvrir Mon compte',
     errEmailTaken: 'Un autre compte utilise déjà cette adresse e-mail.',
     errUsernameTaken: "Ce nom d'utilisateur est déjà pris.",
@@ -883,9 +882,16 @@ export const fr = {
       "Vérifiez les champs : nom d'utilisateur, téléphone, e-mail, et un mot de passe d'au moins 12 caractères.",
     accountTitle: 'Mon compte',
     profile: 'Profil',
-    emailHint:
-      "Sert uniquement à contacter la personne ; la connexion se fait avec le nom d'utilisateur.",
     profileHint: "Votre nom d'utilisateur et votre rôle sont gérés par un administrateur.",
+    profileHintOwner: 'Votre rôle de super administrateur ne peut pas être modifié.',
+    roleFixed: 'Rôle non modifiable',
+    usernameTitle: "Nom d'utilisateur",
+    usernameOwnerHint:
+      'Sert à vous connecter. Confirmez avec votre mot de passe actuel ; vos autres sessions seront déconnectées.',
+    usernamePasswordHint: "Pour confirmer que c'est bien vous.",
+    changeUsername: "Changer le nom d'utilisateur",
+    usernameChanged:
+      "Nom d'utilisateur changé. Utilisez-le à votre prochaine connexion ; vos autres sessions ont été déconnectées.",
     profileSaved: 'Profil enregistré.',
     phoneMissingNotice:
       'Votre compte n’a pas encore de numéro de téléphone. Indiquez-le ci-dessous.',

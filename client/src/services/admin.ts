@@ -92,6 +92,19 @@ export async function changeOwnPassword(
   return data.user;
 }
 
+/** The super admin's own username, confirmed with the current password (D-042). */
+export async function changeOwnUsername(
+  username: string,
+  currentPassword: string,
+): Promise<AdminUser> {
+  const { data } = await api.patch<{ user: AdminUser }>(
+    `${A}/auth/username`,
+    { username, currentPassword },
+    opts,
+  );
+  return data.user;
+}
+
 // Users (D-040)
 export async function fetchUsers(
   query: UserListQuery,

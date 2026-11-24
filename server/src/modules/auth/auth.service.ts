@@ -5,6 +5,8 @@ import { AppError } from '../../lib/errors.js';
 import { hashPassword, verifyPassword } from '../../lib/password.js';
 import type { UserRole } from '../../generated/prisma/enums.js';
 import { isPhoneMissing, rethrowTaken } from '../users/users.errors.js';
+import { lockUsers } from '../users/users.guards.js';
+import { roleNotAllowed } from '../users/users.permissions.js';
 import type { UpdateMeInput } from './auth.schemas.js';
 
 export interface SessionUser {
@@ -159,6 +161,45 @@ export async function changePassword(
     }),
   ]);
   return toSessionUser(updated);
+}
+
+/**
+ * The super admin changes their own username (D-042, amended 2026-11-24): role re-read under the
+ * users lock, current password checked (401 INVALID_CURRENT_PASSWORD), 409 USERNAME_TAKEN on a
+ * duplicate. A new username ends every other session of the user, keeping the one in use.
+ */
+export async function changeOwnUsername(
+  userId: string,
+  currentToken: string,
+  currentPassword: string,
+  username: string,
+): Promise<SessionUser> {
+  try {
+    return await prisma.$transaction(async (tx) => {
+      await lockUsers(tx);
+      const user = await tx.user.findUnique({
+        where: { id: userId },
+        select: { role: true, username: true, passwordHash: true },
+      });
+      if (!user || user.role !== 'SUPER_ADMIN') throw roleNotAllowed();
+      if (!(await verifyPassword(user.passwordHash, currentPassword))) {
+        throw new AppError(401, 'INVALID_CURRENT_PASSWORD', 'The current password is incorrect');
+      }
+      const updated = await tx.user.update({
+        where: { id: userId },
+        data: { username },
+        select: userSelect,
+      });
+      if (username !== user.username) {
+        await tx.session.deleteMany({
+          where: { userId, NOT: { tokenHash: hashToken(currentToken) } },
+        });
+      }
+      return toSessionUser(updated);
+    });
+  } catch (err) {
+    rethrowTaken(err);
+  }
 }
 
 export async function deleteExpiredSessions(): Promise<number> {

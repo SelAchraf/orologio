@@ -48,6 +48,16 @@ export const updateMeSchema = {
 
 export type UpdateMeInput = z.output<typeof updateMeSchema.body>;
 
+/** The super admin's own username (D-042), confirmed with the current password. */
+export const changeUsernameSchema = {
+  body: z
+    .object({
+      username: usernameSchema,
+      currentPassword: z.string().min(1).max(256),
+    })
+    .strict(),
+};
+
 export const changePasswordSchema = {
   body: z
     .object({
