@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
 import { useT } from '@/lib/i18n';
 import { changeOwnPassword } from '@/services/admin';
 import type { AdminUser } from '@/types/admin';
@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/Button';
 import { Input, Label } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
+import { useFadingSuccess } from '@/features/admin/useFadingSuccess';
+import { SavedInline } from '@/features/admin/SavedInline';
 import { PASSWORD_MIN } from './userErrors';
 
 /**
@@ -31,6 +33,10 @@ export function PasswordChangeForm({
 }) {
   const t = useT();
   const { msg, setMsg, busy, run } = useAction();
+  useFadingSuccess(
+    msg,
+    useCallback(() => setMsg(null), [setMsg]),
+  );
   const [mismatch, setMismatch] = useState(false);
   const id = (name: string) => `${idPrefix}-${name}`;
 
@@ -127,11 +133,12 @@ export function PasswordChangeForm({
           </p>
         )}
       </div>
-      {msg && <Notice kind={msg.kind}>{msg.text}</Notice>}
-      <div>
+      {msg?.kind === 'error' && <Notice kind="error">{msg.text}</Notice>}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Button type="submit" variant={submitVariant} loading={busy}>
           {busy ? t('admin', 'saving') : submitLabel}
         </Button>
+        <SavedInline text={msg?.kind === 'success' ? msg.text : null} />
       </div>
     </form>
   );

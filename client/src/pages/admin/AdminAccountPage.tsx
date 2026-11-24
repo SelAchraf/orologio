@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRevalidator, useRouteLoaderData } from 'react-router';
 import { useT } from '@/lib/i18n';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -6,6 +6,8 @@ import { updateMe } from '@/services/admin';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/admin/Notice';
 import { useFormDirty } from '@/features/admin/useFormDirty';
+import { SAVED_NOTICE_MS } from '@/features/admin/useFadingSuccess';
+import { SavedInline } from '@/features/admin/SavedInline';
 import type { AdminLayoutData } from '@/features/admin/AdminLayout';
 import { RoleWithNote } from '@/features/admin/users/UserBadges';
 import { UsernameChangeForm } from '@/features/admin/users/UsernameChangeForm';
@@ -26,6 +28,12 @@ export function AdminAccountPage() {
   const { dirty, reset } = useFormDirty(formRef);
   const [saved, setSaved] = useState(false);
   const isOwner = user.role === 'SUPER_ADMIN';
+  // "Profil enregistré" shows beside the button for 2 seconds, then goes away.
+  useEffect(() => {
+    if (!saved) return;
+    const id = window.setTimeout(() => setSaved(false), SAVED_NOTICE_MS);
+    return () => window.clearTimeout(id);
+  }, [saved]);
 
   return (
     <div className="space-y-6">
@@ -66,12 +74,14 @@ export function AdminAccountPage() {
           }}
           onChange={() => setSaved(false)}
           footer={(busy) => (
-            <Button type="submit" variant="secondary" loading={busy} disabled={!dirty}>
-              {t('admin', 'save')}
-            </Button>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Button type="submit" variant="secondary" loading={busy} disabled={!dirty}>
+                {t('admin', 'save')}
+              </Button>
+              <SavedInline text={saved && !dirty ? t('adminUsers', 'profileSaved') : null} />
+            </div>
           )}
         />
-        {saved && !dirty && <Notice kind="success">{t('adminUsers', 'profileSaved')}</Notice>}
       </section>
 
       {/* The owner's username and password cards sit side by side on wide screens (D-042). */}

@@ -856,7 +856,7 @@ export const ar: Dictionary = {
     usernameOwnerHint: 'يُستخدم لتسجيل دخولك. أكّد بكلمة مرورك الحالية؛ سيتم إنهاء جلساتك الأخرى.',
     usernamePasswordHint: 'للتأكد من أنك صاحب الحساب.',
     changeUsername: 'تغيير اسم المستخدم',
-    usernameChanged: 'تم تغيير اسم المستخدم. استخدمه عند دخولك التالي؛ وتم إنهاء جلساتك الأخرى.',
+    usernameChanged: 'تم تغيير اسم المستخدم.',
     profileSaved: 'تم حفظ الملف الشخصي.',
     phoneMissingNotice: 'لا يحتوي حسابك على رقم هاتف بعد. أدخله أدناه.',
     passwordTitle: 'كلمة المرور',

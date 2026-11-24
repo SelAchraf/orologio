@@ -890,8 +890,7 @@ export const fr = {
       'Sert à vous connecter. Confirmez avec votre mot de passe actuel ; vos autres sessions seront déconnectées.',
     usernamePasswordHint: "Pour confirmer que c'est bien vous.",
     changeUsername: "Changer le nom d'utilisateur",
-    usernameChanged:
-      "Nom d'utilisateur changé. Utilisez-le à votre prochaine connexion ; vos autres sessions ont été déconnectées.",
+    usernameChanged: "Nom d'utilisateur changé.",
     profileSaved: 'Profil enregistré.',
     phoneMissingNotice:
       'Votre compte n’a pas encore de numéro de téléphone. Indiquez-le ci-dessous.',
