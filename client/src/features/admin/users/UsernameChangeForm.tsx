@@ -109,8 +109,8 @@ export function UsernameChangeForm({
         </p>
       </div>
       {msg?.kind === 'error' && <Notice kind="error">{msg.text}</Notice>}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Button type="submit" variant="secondary" loading={busy}>
+      <div className="flex items-center gap-4">
+        <Button type="submit" className="shrink-0" variant="secondary" loading={busy}>
           {busy ? t('admin', 'saving') : t('adminUsers', 'changeUsername')}
         </Button>
         <SavedInline text={msg?.kind === 'success' ? msg.text : null} />

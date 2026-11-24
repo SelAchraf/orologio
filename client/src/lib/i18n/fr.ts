@@ -883,6 +883,8 @@ export const fr = {
     accountTitle: 'Mon compte',
     profile: 'Profil',
     profileHint: "Votre nom d'utilisateur et votre rôle sont gérés par un administrateur.",
+    profileHintAdmin:
+      "Votre nom d'utilisateur et votre rôle sont gérés par un super administrateur.",
     profileHintOwner: 'Votre rôle de super administrateur ne peut pas être modifié.',
     roleFixed: 'Rôle non modifiable',
     usernameTitle: "Nom d'utilisateur",

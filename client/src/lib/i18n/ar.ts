@@ -850,6 +850,7 @@ export const ar: Dictionary = {
     accountTitle: 'حسابي',
     profile: 'الملف الشخصي',
     profileHint: 'يدير المديرون اسم المستخدم والدور الخاصين بك.',
+    profileHintAdmin: 'يدير المدير العام اسم المستخدم والدور الخاصين بك.',
     profileHintOwner: 'لا يمكن تغيير دورك كمدير عام.',
     roleFixed: 'الدور غير قابل للتعديل',
     usernameTitle: 'اسم المستخدم',

@@ -43,7 +43,14 @@ export function AdminAccountPage() {
         <div>
           <h2 className="font-display text-2xl text-forest">{t('adminUsers', 'profile')}</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted">
-            {t('adminUsers', isOwner ? 'profileHintOwner' : 'profileHint')}
+            {t(
+              'adminUsers',
+              isOwner
+                ? 'profileHintOwner'
+                : user.role === 'ADMIN'
+                  ? 'profileHintAdmin'
+                  : 'profileHint',
+            )}
           </p>
         </div>
         <dl className="grid gap-3 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-8">
