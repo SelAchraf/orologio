@@ -1,17 +1,12 @@
 import type { Prisma } from '../../generated/prisma/client.js';
 
-/** Advisory lock key that serialises admin-account changes, so two admins cannot remove each other. */
+/**
+ * Advisory lock key that serialises account changes (D-040, D-042): the actor's role and the
+ * target are read under it, so a decision is never made on a role that is changing at that moment.
+ */
 export const USERS_LOCK_KEY = 7_040_001;
 
 /** Takes the users lock for the rest of the transaction. */
 export async function lockUsers(tx: Prisma.TransactionClient): Promise<void> {
   await tx.$executeRawUnsafe(`SELECT pg_advisory_xact_lock(${USERS_LOCK_KEY})`);
-}
-
-/** Active admins other than `excludeId`. Kept apart so tests can simulate the two-admin race. */
-export function countOtherActiveAdmins(
-  tx: Prisma.TransactionClient,
-  excludeId: string,
-): Promise<number> {
-  return tx.user.count({ where: { role: 'ADMIN', isActive: true, NOT: { id: excludeId } } });
 }

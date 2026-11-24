@@ -79,7 +79,12 @@ import { AdminUsersPage, type AdminUsersData } from '@/pages/admin/AdminUsersPag
 import { AdminUserEditPage, type AdminUserEditData } from '@/pages/admin/AdminUserEditPage';
 import { AdminAccountPage } from '@/pages/admin/AdminAccountPage';
 import { AdminPasswordSetupPage } from '@/pages/admin/AdminPasswordSetupPage';
-import { adminOnlyRedirect, landingPath, needsAccountSetup } from '@/features/admin/access';
+import {
+  ALL_STAFF,
+  adminOnlyRedirect,
+  landingPath,
+  needsAccountSetup,
+} from '@/features/admin/access';
 import { isMovementType } from '@/features/admin/inventory/movements';
 import type { AdminUser, OrderSource, OrderStatus } from '@/types/admin';
 import { queryFromSearchParams } from '@/features/catalog/query';
@@ -223,7 +228,7 @@ async function adminUsersLoader({ request }: LoaderFunctionArgs): Promise<AdminU
     {
       page: Number(p.get('page') ?? 1) || 1,
       search: p.get('search')?.trim() || undefined,
-      role: role === 'ADMIN' || role === 'SELLER' ? role : undefined,
+      role: ALL_STAFF.find((r) => r === role),
       status: status === 'active' || status === 'inactive' ? status : undefined,
     },
     request.signal,

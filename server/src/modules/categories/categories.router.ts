@@ -19,7 +19,7 @@ publicCategoriesRouter.get('/', async (_req, res, next) => {
   }
 });
 
-/** Admin: /admin/categories (mounted behind requireAuth + requireRole('ADMIN')) */
+/** Admin: /admin/categories (mounted behind requireAuth + requireRole(...ADMIN_ROLES)) */
 export const adminCategoriesRouter = Router();
 
 adminCategoriesRouter.get('/', async (_req, res, next) => {

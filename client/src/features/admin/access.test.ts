@@ -4,6 +4,7 @@ import {
   ALL_STAFF,
   adminOnlyRedirect,
   afterSignInPath,
+  isAdminRole,
   landingPath,
   navForRole,
 } from './access';
@@ -21,8 +22,18 @@ describe('admin access by role (D-040)', () => {
     expect(navForRole(items, 'SELLER').map((i) => i.key)).toEqual(['boutique', 'orders']);
   });
 
-  it('shows an admin every item', () => {
-    expect(navForRole(items, 'ADMIN').map((i) => i.key)).toEqual(items.map((i) => i.key));
+  it('shows an admin and the super admin every item', () => {
+    for (const role of ['ADMIN', 'SUPER_ADMIN'] as const) {
+      expect(navForRole(items, role).map((i) => i.key)).toEqual(items.map((i) => i.key));
+    }
+  });
+
+  it('treats the super admin as an admin (D-042)', () => {
+    expect(isAdminRole('SUPER_ADMIN')).toBe(true);
+    expect(isAdminRole('ADMIN')).toBe(true);
+    expect(isAdminRole('SELLER')).toBe(false);
+    expect(adminOnlyRedirect({ role: 'SUPER_ADMIN' }, 'ar')).toBeNull();
+    expect(landingPath('ar', 'SUPER_ADMIN')).toBe('/ar/admin');
   });
 
   it('sends a seller from an admin-only screen to the boutique sale', () => {

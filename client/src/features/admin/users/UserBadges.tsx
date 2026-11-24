@@ -1,15 +1,24 @@
+import { Crown } from 'lucide-react';
 import { useT } from '@/lib/i18n';
 import type { StaffRole } from '@/types/admin';
 
-/** Role pill: an administrator in forest, a seller on a plain hairline (D-040). */
+const TONE: Record<StaffRole, string> = {
+  SUPER_ADMIN: 'border-champagne bg-forest-deep text-champagne-soft',
+  ADMIN: 'border-forest bg-forest text-ivory',
+  SELLER: 'border-line bg-white text-charcoal',
+};
+
+/**
+ * Role pill (D-040, D-042): the super admin on deep forest with a champagne rim and a crown, an
+ * administrator in forest, a seller on a plain hairline. The text carries the meaning.
+ */
 export function RoleBadge({ role }: { role: StaffRole }) {
   const t = useT();
-  const tone =
-    role === 'ADMIN' ? 'border-forest bg-forest text-ivory' : 'border-line bg-white text-charcoal';
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${tone}`}
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${TONE[role]}`}
     >
+      {role === 'SUPER_ADMIN' && <Crown className="size-3 shrink-0" aria-hidden="true" />}
       {t('adminUsers', `role_${role}`)}
     </span>
   );

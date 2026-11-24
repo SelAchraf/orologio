@@ -10,7 +10,7 @@ Before starting a task, read the relevant files:
 - `docs/PROJECT.md` — product requirements.
 - `docs/ARCHITECTURE.md` — technical boundaries and data/API design.
 - `docs/DESIGN.md` — visual and interaction rules.
-- `docs/DECISIONS.md` — accepted decisions (D-001 … D-034).
+- `docs/DECISIONS.md` — accepted decisions (D-001 … D-042).
 - `docs/TASKS.md` and `docs/PROGRESS.md` — current implementation status.
 - `PRODUCT.md` (repo root) — short product record for design work; must not contradict `docs/`.
 - `IMAGE_PLAN.md` (repo root) — rules and plan for non-product storefront images.
@@ -43,7 +43,7 @@ pnpm format              # prettier --write .
 pnpm docs:catalog        # regenerate docs/catalog/*.md from the database
 pnpm --filter server db:generate          # prisma generate (client output: server/src/generated/prisma)
 pnpm --filter server db:migrate           # prisma migrate dev
-pnpm --filter server db:seed              # first admin from ADMIN_USERNAME / ADMIN_PHONE / ADMIN_PASSWORD / ADMIN_NAME (ADMIN_EMAIL optional); idempotent by username
+pnpm --filter server db:seed              # the super admin (owner, D-042) from ADMIN_USERNAME / ADMIN_PHONE / ADMIN_PASSWORD / ADMIN_NAME (ADMIN_EMAIL optional); idempotent by username, never changes an existing user's role
 pnpm --filter server db:seed:categories   # upsert categories from prisma/seeds/categories.json
 pnpm --filter server db:seed:delivery     # upsert indicative delivery fees from prisma/seeds/delivery-rates.json
 pnpm --filter server db:seed:pages        # create missing draft pages and FAQ questions (prisma/seeds/pages.json); never overwrites
@@ -62,7 +62,9 @@ pnpm --filter server db:seed:demo-products  # demo watch catalog from client/pub
 - Entry: `src/server.ts` → `src/app.ts` (`createApp()`); all routes under `/api/v1` via `src/routes.ts`.
 - Admin API is `/api/v1/admin/*`: `/admin/auth` is public, everything else is behind
   `requireAuth` + `requirePasswordChanged` (`src/middleware/auth.ts`, session cookie + Origin CSRF
-  check); `/orders` and `/boutique-sales` allow `ADMIN` and `SELLER`, the rest `requireRole('ADMIN')` (D-040).
+  check); `/orders` and `/boutique-sales` allow `SUPER_ADMIN`, `ADMIN` and `SELLER`, the rest
+  `requireRole(...ADMIN_ROLES)` = `SUPER_ADMIN` + `ADMIN` (`src/lib/roles.ts`; D-040, D-042). Who manages
+  which account is in `modules/users/users.permissions.ts` (an admin manages sellers only).
 - Feature modules in `src/modules/<name>/`: `<name>.router.ts`, `<name>.service.ts`,
   `<name>.schemas.ts`, `<name>.test.ts`. Modules: attributes, auth, boutique (in-shop sales, D-034),
   brands, categories, dashboard, delivery, faq (D-037), health, inventory, orders (public + `admin-orders.*`),

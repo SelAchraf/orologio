@@ -25,7 +25,10 @@ export interface AdminUsersData {
   meta: PageMeta;
 }
 
-/** Staff accounts (D-040): admins and sellers, with search, role and status filters in the URL. */
+/**
+ * Staff accounts (D-040, D-042): the super admin, admins and sellers, with search, role and status
+ * filters in the URL. Rows the signed-in user cannot manage open read-only.
+ */
 export function AdminUsersPage() {
   const { users, meta } = useLoaderData() as AdminUsersData;
   const { user: me } = useRouteLoaderData('admin') as AdminLayoutData;
@@ -65,6 +68,7 @@ export function AdminUsersPage() {
           <Label htmlFor="role">{t('adminUsers', 'role')}</Label>
           <Select id="role" name="role" defaultValue={params.get('role') ?? ''}>
             <option value="">{t('adminUsers', 'all')}</option>
+            <option value="SUPER_ADMIN">{t('adminUsers', 'role_SUPER_ADMIN')}</option>
             <option value="ADMIN">{t('adminUsers', 'role_ADMIN')}</option>
             <option value="SELLER">{t('adminUsers', 'role_SELLER')}</option>
           </Select>
@@ -166,9 +170,11 @@ export function AdminUsersPage() {
                     <Link
                       to={adminPaths.user(locale, u.id)}
                       className="underline underline-offset-4 hover:text-forest"
-                      aria-label={t('adminUsers', 'editNamed', { name: u.fullName })}
+                      aria-label={t('adminUsers', u.canManage ? 'editNamed' : 'viewNamed', {
+                        name: u.fullName,
+                      })}
                     >
-                      {t('adminUsers', 'edit')}
+                      {t('adminUsers', u.canManage ? 'edit' : 'view')}
                     </Link>
                   </td>
                 </tr>

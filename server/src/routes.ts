@@ -22,6 +22,7 @@ import { adminOrdersRouter } from './modules/orders/admin-orders.router.js';
 import { adminBoutiqueRouter } from './modules/boutique/boutique.router.js';
 import { adminUsersRouter } from './modules/users/users.router.js';
 import { requireAuth, requirePasswordChanged, requireRole } from './middleware/auth.js';
+import { ADMIN_ROLES } from './lib/roles.js';
 
 /** All API routes, mounted under /api/v1. */
 export const apiRouter = Router();
@@ -37,17 +38,19 @@ apiRouter.use('/pages', publicPagesRouter);
 apiRouter.use('/delivery-rates', publicDeliveryRouter);
 apiRouter.use('/orders', publicOrdersRouter);
 
-// Admin (D-040): authentication endpoints are public (each guards itself). Everything else needs a
-// session whose password is not waiting to be changed; sellers reach only orders and boutique sales.
+// Admin (D-040, D-042): authentication endpoints are public (each guards itself). Everything else
+// needs a session whose password is not waiting to be changed; sellers reach only orders and
+// boutique sales. SUPER_ADMIN and ADMIN reach everything; who manages which account is decided in
+// the users module (users.permissions.ts).
 export const adminRouter = Router();
 adminRouter.use('/auth', authRouter);
 adminRouter.use(requireAuth, requirePasswordChanged);
 
-const staff = requireRole('ADMIN', 'SELLER');
+const staff = requireRole(...ADMIN_ROLES, 'SELLER');
 adminRouter.use('/orders', staff, adminOrdersRouter);
 adminRouter.use('/boutique-sales', staff, adminBoutiqueRouter);
 
-adminRouter.use(requireRole('ADMIN'));
+adminRouter.use(requireRole(...ADMIN_ROLES));
 adminRouter.use('/categories', adminCategoriesRouter);
 adminRouter.use('/brands', adminBrandsRouter);
 adminRouter.use('/products', adminProductsRouter);

@@ -1,7 +1,8 @@
 /**
- * Creates the first admin from ADMIN_USERNAME / ADMIN_PHONE / ADMIN_PASSWORD, with ADMIN_NAME and
- * an optional contact ADMIN_EMAIL (D-013, D-041). Idempotent: does nothing if a user with that
- * username exists. Run: pnpm db:seed
+ * Creates the super admin, the boutique owner's account (D-042), from ADMIN_USERNAME / ADMIN_PHONE /
+ * ADMIN_PASSWORD, with ADMIN_NAME and an optional contact ADMIN_EMAIL (D-013, D-041). Idempotent:
+ * does nothing if a user with that username exists, and never changes that user's role.
+ * Run: pnpm db:seed
  */
 import 'dotenv/config';
 import { z } from 'zod';
@@ -34,7 +35,7 @@ const { ADMIN_USERNAME, ADMIN_PHONE, ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME } =
 
 const existing = await prisma.user.findUnique({ where: { username: ADMIN_USERNAME } });
 if (existing) {
-  console.log(`Admin ${ADMIN_USERNAME} already exists; nothing to do.`);
+  console.log(`User ${ADMIN_USERNAME} already exists (role ${existing.role}); nothing to do.`);
 } else {
   await prisma.user.create({
     data: {
@@ -43,10 +44,10 @@ if (existing) {
       email: ADMIN_EMAIL,
       fullName: ADMIN_NAME,
       passwordHash: await hashPassword(ADMIN_PASSWORD),
-      role: 'ADMIN',
+      role: 'SUPER_ADMIN',
     },
   });
-  console.log(`Created admin ${ADMIN_USERNAME}.`);
+  console.log(`Created super admin ${ADMIN_USERNAME}.`);
 }
 
 await prisma.$disconnect();

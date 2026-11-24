@@ -8,18 +8,22 @@ import {
   usernameSchema,
 } from '../auth/auth.schemas.js';
 
-/** Roles an admin can give in the panel (D-040). CUSTOMER stays reserved for D-015. */
-export const STAFF_ROLES = ['ADMIN', 'SELLER'] as const;
+/** Roles listed and managed in the panel (D-040, D-042). CUSTOMER stays reserved for D-015. */
+export const STAFF_ROLES = ['SUPER_ADMIN', 'ADMIN', 'SELLER'] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
-const role = z.enum(STAFF_ROLES);
+/** Roles the API can give (D-042). SUPER_ADMIN is never assigned through it: 400 if sent. */
+export const ASSIGNABLE_ROLES = ['ADMIN', 'SELLER'] as const;
+export type AssignableRole = (typeof ASSIGNABLE_ROLES)[number];
+
+const role = z.enum(ASSIGNABLE_ROLES);
 
 export const userIdParams = z.object({ id: z.string().min(1) });
 
 export const listUsersSchema = {
   query: paginationQuery.extend({
     search: z.string().trim().min(1).max(100).optional(),
-    role: role.optional(),
+    role: z.enum(STAFF_ROLES).optional(),
     status: z.enum(['active', 'inactive']).optional(),
   }),
 };

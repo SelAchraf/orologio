@@ -17,8 +17,10 @@ export type PaymentMethod = 'COD' | 'CASH' | 'CARD';
 /** Website deliveries, or IN_STORE for a boutique sale. */
 export type OrderDeliveryType = DeliveryType | 'IN_STORE';
 
-/** Roles that can sign in to the admin panel (D-040). */
-export type StaffRole = 'ADMIN' | 'SELLER';
+/** Roles that can sign in to the admin panel (D-040, D-042). SUPER_ADMIN is the boutique owner. */
+export type StaffRole = 'SUPER_ADMIN' | 'ADMIN' | 'SELLER';
+/** Roles the panel can give; SUPER_ADMIN is never assigned (D-042). */
+export type AssignableRole = Exclude<StaffRole, 'SUPER_ADMIN'>;
 
 export interface AdminUser {
   id: string;
@@ -39,6 +41,8 @@ export interface AdminUser {
 /** A staff account in the Utilisateurs list (D-040). Never carries the password hash. */
 export interface AdminUserRow extends AdminUser {
   isActive: boolean;
+  /** Whether the signed-in user may change this account; false opens it read-only (D-042). */
+  canManage: boolean;
   lastLoginAt: string | null;
   createdAt: string;
 }
@@ -60,7 +64,7 @@ export interface UserInput {
   fullName: string;
   phone: string;
   email: string | null;
-  role: StaffRole;
+  role: AssignableRole;
 }
 
 /** What a user may change on their own account (D-041). */

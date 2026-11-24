@@ -760,7 +760,7 @@ export const fr = {
   },
   adminUsers: {
     title: 'Utilisateurs',
-    hint: 'Comptes du personnel. Un administrateur a accès à tout ; un vendeur enregistre les ventes boutique et traite les commandes du site. Un compte qui a déjà travaillé ne se supprime pas : désactivez-le.',
+    hint: 'Comptes du personnel. Le super administrateur (le propriétaire) gère tous les comptes ; un administrateur a accès à tout et gère les vendeurs ; un vendeur enregistre les ventes boutique et traite les commandes du site. Un compte qui a déjà travaillé ne se supprime pas : désactivez-le.',
     newUser: 'Nouvel utilisateur',
     createUser: 'Créer le compte',
     created:
@@ -783,6 +783,10 @@ export const fr = {
     actions: 'Actions',
     edit: 'Modifier',
     editNamed: 'Modifier le compte de {name}',
+    view: 'Consulter',
+    viewNamed: 'Consulter le compte de {name}',
+    readOnly:
+      'Lecture seule : votre rôle ne permet pas de modifier ce compte. Seul le super administrateur gère les comptes administrateurs.',
     you: '(vous)',
     active: 'Actif',
     inactive: 'Désactivé',
@@ -790,10 +794,13 @@ export const fr = {
     lastLoginLabel: 'Dernière connexion :',
     neverLoggedIn: 'Jamais',
     passwordPending: 'Mot de passe à changer',
+    role_SUPER_ADMIN: 'Super administrateur',
     role_ADMIN: 'Administrateur',
     role_SELLER: 'Vendeur',
     roleHint:
-      'Vendeur : vente boutique et commandes du site. Administrateur : accès complet, y compris le catalogue, les réglages et les utilisateurs.',
+      'Vendeur : vente boutique et commandes du site. Administrateur : accès complet, y compris le catalogue, les réglages et les comptes vendeurs.',
+    roleSellerOnlyHint:
+      'Vente boutique et commandes du site. Seul le super administrateur peut créer un administrateur.',
     details: 'Compte',
     fullName: 'Nom complet',
     username: "Nom d'utilisateur",
@@ -826,7 +833,9 @@ export const fr = {
     confirmDelete: 'Supprimer définitivement ce compte ? Cette action est irréversible.',
     deleted: 'Compte supprimé.',
     ownAccount:
-      "C'est votre compte. Votre nom et votre mot de passe se modifient depuis « Mon compte ». Un autre administrateur peut changer votre rôle ou vous désactiver.",
+      "C'est votre compte. Votre nom et votre mot de passe se modifient depuis « Mon compte ». Le super administrateur peut changer votre rôle ou désactiver votre compte.",
+    ownAccountOwner:
+      "C'est votre compte, celui du super administrateur. Votre nom, votre téléphone, votre e-mail et votre mot de passe se modifient depuis « Mon compte ». Ce compte ne peut être ni désactivé, ni rétrogradé, ni supprimé.",
     openAccount: 'Ouvrir Mon compte',
     errEmailTaken: 'Un autre compte utilise déjà cette adresse e-mail.',
     errUsernameTaken: "Ce nom d'utilisateur est déjà pris.",
@@ -835,7 +844,10 @@ export const fr = {
       "Nom d'utilisateur invalide : 3 à 32 caractères parmi a–z, 0–9, « . », « _ » et « - ».",
     errPhoneInvalid: 'Numéro invalide. Saisissez un numéro algérien, par exemple 0661 23 45 67.',
     errEmailInvalid: 'Adresse e-mail invalide.',
-    errLastAdmin: 'Impossible : il doit rester au moins un administrateur actif.',
+    errRoleNotAllowed:
+      'Votre rôle ne permet pas cette action : seul le super administrateur gère les comptes administrateurs.',
+    errSuperAdminProtected:
+      'Le compte du super administrateur ne peut être ni désactivé, ni rétrogradé, ni supprimé, ni réinitialisé ici.',
     errSelfChange:
       'Vous ne pouvez pas désactiver, rétrograder, réinitialiser ou supprimer votre propre compte.',
     errHasHistory: 'Ce compte a un historique : désactivez-le au lieu de le supprimer.',

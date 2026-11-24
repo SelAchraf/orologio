@@ -100,13 +100,14 @@ Policy wording and actual delivery promises must be supplied or approved by the 
 
 - Protected admin sign-in.
 - Server-side role authorization.
-- No public admin registration. The first administrator is created from the command line (D-013); every other account is created by an administrator in the panel (D-040).
+- No public admin registration. The super administrator is created from the command line (D-013, D-042); every other account is created in the panel: administrators by the super administrator, sellers by the super administrator or an administrator (D-040, D-042).
 - Staff sign in with a **username** and password (D-041). Every account has a username, a full name, a phone number (Algerian, required) and a role; the email address is optional and used only to contact the person. Each user can change their own name, phone and email in "Mon compte"; only an administrator changes a username or a role.
-- Two staff roles (D-040):
-  - **Administrateur** — full access: catalog, stock, orders, boutique sales, delivery fees, store settings, pages, dashboard and user accounts.
+- Three staff roles (D-040, D-042):
+  - **Super administrateur** — the boutique owner's account, normally the only one. Everything an administrator does, and the only role that creates and manages administrator accounts. Created by the setup command; it cannot be deactivated, demoted or deleted, and its password is changed only by its owner in "Mon compte".
+  - **Administrateur** — full access: catalog, stock, orders, boutique sales, delivery fees, store settings, pages, dashboard, and seller accounts. Sees every account, but cannot create or change another administrator or the super administrator.
   - **Vendeur** — records boutique sales and handles website orders (list, details, status, internal note). No access to the catalog, stock, delivery fees, settings, pages, FAQ, dashboard or users. "Vente boutique" is their first screen.
-- User accounts ("Utilisateurs", administrators only): create an account with a temporary password (12 characters at least) that the person must replace at first sign-in; edit name, email and role; deactivate (ends the person's sessions at once; their history is kept); reset a password; delete only an account with no recorded activity. The list shows role, status, whether a password change is pending, and the last sign-in.
-- Safety: an administrator cannot deactivate, demote, reset or delete their own account, and the last active administrator cannot be deactivated, demoted or deleted.
+- User accounts ("Utilisateurs", super administrator and administrators; an administrator manages sellers only): create an account with a temporary password (12 characters at least) that the person must replace at first sign-in; edit name, email and role; deactivate (ends the person's sessions at once; their history is kept); reset a password; delete only an account with no recorded activity. The list shows role, status, whether a password change is pending, and the last sign-in.
+- Safety: nobody can deactivate, demote, reset or delete their own account, and the super administrator's account cannot be deactivated, demoted or deleted by anyone, so there is always one active super administrator (D-042).
 - "Mon compte": every user changes their own name and password (current password required; other sessions are signed out).
 
 ### 5.2 Overview

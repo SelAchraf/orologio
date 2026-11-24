@@ -19,6 +19,8 @@ datasource db {
 /// ADMIN: full admin panel. SELLER: boutique sales and website orders only (D-040).
 /// CUSTOMER is reserved for a later phase (D-015).
 enum UserRole {
+  /// The boutique owner (D-042): every ADMIN permission, and the only role that manages ADMIN accounts.
+  SUPER_ADMIN
   ADMIN
   SELLER
   CUSTOMER

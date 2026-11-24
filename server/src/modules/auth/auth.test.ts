@@ -15,6 +15,7 @@ import {
 const ADMIN = 'auth-admin@test.local';
 const DISABLED = 'auth-disabled@test.local';
 const SELF = 'auth-self@test.local';
+const OWNER = 'auth-owner@test.local';
 const PASSWORD = '/api/v1/admin/auth/password';
 const LOGIN = '/api/v1/admin/auth/login';
 const ME = '/api/v1/admin/auth/me';
@@ -37,7 +38,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await deleteTestUsers(ADMIN, DISABLED, SELF);
+  await deleteTestUsers(ADMIN, DISABLED, SELF, OWNER);
 });
 
 describe('admin auth', () => {
@@ -260,5 +261,28 @@ describe('own account (D-040)', () => {
     expect(oldLogin.status).toBe(401);
     const { res: newLogin } = await loginAs(testUsername(SELF), NEW_PASSWORD);
     expect(newLogin.status).toBe(200);
+  });
+});
+
+describe('super admin account (D-042)', () => {
+  it('reports its role and changes its own details and password through Mon compte', async () => {
+    const owner = await createTestUser(OWNER, { role: 'SUPER_ADMIN' });
+    const cookie = await testSessionCookie(owner.id);
+    const send = (req: request.Test) => req.set('Cookie', cookie).set('Origin', env.CLIENT_ORIGIN);
+
+    const me = await request(app).get(ME).set('Cookie', cookie);
+    expect(me.body.user.role).toBe('SUPER_ADMIN');
+
+    const named = await send(request(app).patch(ME)).send({ fullName: 'Owner' });
+    expect(named.body.user).toMatchObject({ fullName: 'Owner', role: 'SUPER_ADMIN' });
+    for (const role of ['ADMIN', 'SUPER_ADMIN']) {
+      expect((await send(request(app).patch(ME)).send({ role })).status, role).toBe(400);
+    }
+
+    const changed = await send(request(app).post(PASSWORD)).send({
+      currentPassword: TEST_PASSWORD,
+      newPassword: 'the-owner-password-2026',
+    });
+    expect(changed.status).toBe(200);
   });
 });

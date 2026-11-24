@@ -29,7 +29,7 @@ publicAttributesRouter.get('/', validate(publicProductFiltersSchema), async (req
   }
 });
 
-/** Admin: /admin/attributes (mounted behind requireAuth + requireRole('ADMIN')) */
+/** Admin: /admin/attributes (mounted behind requireAuth + requireRole(...ADMIN_ROLES)) */
 export const adminAttributesRouter = Router();
 
 adminAttributesRouter.get('/', async (_req, res, next) => {

@@ -10,13 +10,16 @@ import {
 } from './users.schemas.js';
 import * as users from './users.service.js';
 
-/** Staff accounts (D-040). Mounted at /admin/users behind requireRole('ADMIN'). */
+/**
+ * Staff accounts (D-040). Mounted at /admin/users behind requireRole(...ADMIN_ROLES); which
+ * accounts each role may change is decided in the service (users.permissions.ts, D-042).
+ */
 export const adminUsersRouter = Router();
 
 adminUsersRouter.get('/', validate(listUsersSchema), async (_req, res, next) => {
   try {
     const { query } = getInput<typeof listUsersSchema>(res);
-    res.json(await users.list(query));
+    res.json(await users.list(currentUser(res), query));
   } catch (err) {
     next(err);
   }
@@ -25,7 +28,7 @@ adminUsersRouter.get('/', validate(listUsersSchema), async (_req, res, next) => 
 adminUsersRouter.get('/:id', validate(userParamsSchema), async (_req, res, next) => {
   try {
     const { params } = getInput<typeof userParamsSchema>(res);
-    res.json({ user: await users.get(params.id) });
+    res.json({ user: await users.get(currentUser(res), params.id) });
   } catch (err) {
     next(err);
   }
@@ -34,7 +37,7 @@ adminUsersRouter.get('/:id', validate(userParamsSchema), async (_req, res, next)
 adminUsersRouter.post('/', validate(createUserSchema), async (_req, res, next) => {
   try {
     const { body } = getInput<typeof createUserSchema>(res);
-    res.status(201).json({ user: await users.create(body) });
+    res.status(201).json({ user: await users.create(currentUser(res).id, body) });
   } catch (err) {
     next(err);
   }

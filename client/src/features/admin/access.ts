@@ -3,11 +3,17 @@ import type { Locale } from '@/lib/i18n';
 import type { AdminUser, StaffRole } from '@/types/admin';
 
 /**
- * Who sees what in the admin panel (D-040). The server enforces the same rules; these only keep
- * the interface from offering screens a seller cannot use.
+ * Who sees what in the admin panel (D-040, D-042). The server enforces the same rules; these only
+ * keep the interface from offering screens a seller cannot use. The super admin sees everything
+ * an admin sees.
  */
-export const ADMIN_ONLY: readonly StaffRole[] = ['ADMIN'];
-export const ALL_STAFF: readonly StaffRole[] = ['ADMIN', 'SELLER'];
+export const ADMIN_ONLY: readonly StaffRole[] = ['SUPER_ADMIN', 'ADMIN'];
+export const ALL_STAFF: readonly StaffRole[] = ['SUPER_ADMIN', 'ADMIN', 'SELLER'];
+
+/** True for the roles with full panel access: SUPER_ADMIN and ADMIN. */
+export function isAdminRole(role: StaffRole): boolean {
+  return ADMIN_ONLY.includes(role);
+}
 
 /** Keeps the nav items the role may open, in their order. */
 export function navForRole<T extends { roles: readonly StaffRole[] }>(
@@ -19,12 +25,12 @@ export function navForRole<T extends { roles: readonly StaffRole[] }>(
 
 /** First screen after sign-in: the dashboard for an admin, the boutique sale for a seller. */
 export function landingPath(locale: Locale, role: StaffRole): string {
-  return role === 'ADMIN' ? adminPaths.dashboard(locale) : adminPaths.boutique(locale);
+  return isAdminRole(role) ? adminPaths.dashboard(locale) : adminPaths.boutique(locale);
 }
 
 /** Where to send a user who opened an admin-only screen, or null when they may stay. */
 export function adminOnlyRedirect(user: Pick<AdminUser, 'role'>, locale: Locale): string | null {
-  return user.role === 'ADMIN' ? null : landingPath(locale, user.role);
+  return isAdminRole(user.role) ? null : landingPath(locale, user.role);
 }
 
 /**

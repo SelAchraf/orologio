@@ -1,31 +1,27 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../../app.js';
 import { env } from '../../config/env.js';
 import { prisma } from '../../lib/prisma.js';
 import { verifyPassword } from '../../lib/password.js';
+import * as users from './users.service.js';
 import { createTestUser, deleteTestUsers, testPhone, testSessionCookie } from '../../test/users.js';
-import * as guards from './users.guards.js';
-
-// The real count by default; one test forces 0 to simulate two admins removing each other at once.
-vi.mock('./users.guards.js', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('./users.guards.js')>();
-  return { ...actual, countOtherActiveAdmins: vi.fn(actual.countOtherActiveAdmins) };
-});
 
 const app = createApp();
 const API = '/api/v1/admin';
 const USERS = `${API}/users`;
 const TEMP_PASSWORD = 'temporary-password-1';
 
+const SUPER = 'users-super@test.local';
 const ADMIN = 'users-admin@test.local';
 const OTHER_ADMIN = 'users-admin2@test.local';
 const SELLER = 'users-seller@test.local';
 const CREATED = 'users-created@test.local';
 const FRESH = 'users-fresh@test.local';
 const NO_EMAIL = 'users-noemail@test.local';
+const NEW_ADMIN = 'users-newadmin@test.local';
 const ORDER_NUMBER = 'USR-TEST-0001';
-const ALL = [ADMIN, OTHER_ADMIN, SELLER, CREATED, FRESH, NO_EMAIL];
+const ALL = [SUPER, ADMIN, OTHER_ADMIN, SELLER, CREATED, FRESH, NO_EMAIL, NEW_ADMIN];
 
 function as(cookie: string) {
   const auth = (req: request.Test) => req.set('Cookie', cookie).set('Origin', env.CLIENT_ORIGIN);
@@ -37,9 +33,11 @@ function as(cookie: string) {
   };
 }
 
+let superId: string;
 let adminId: string;
 let otherAdminId: string;
 let sellerId: string;
+let superAdmin: ReturnType<typeof as>;
 let admin: ReturnType<typeof as>;
 
 async function cleanup() {
@@ -49,9 +47,11 @@ async function cleanup() {
 
 beforeAll(async () => {
   await cleanup();
+  superId = (await createTestUser(SUPER, { role: 'SUPER_ADMIN' })).id;
   adminId = (await createTestUser(ADMIN)).id;
   otherAdminId = (await createTestUser(OTHER_ADMIN)).id;
   sellerId = (await createTestUser(SELLER, { role: 'SELLER' })).id;
+  superAdmin = as(await testSessionCookie(superId));
   admin = as(await testSessionCookie(adminId));
 });
 
@@ -128,7 +128,7 @@ describe('managing accounts', () => {
     expect(cleared.body.user.email).toBeNull();
   });
 
-  it('refuses an invalid username, phone or email, a short password and the CUSTOMER role', async () => {
+  it('refuses an invalid username, phone or email, a short password, CUSTOMER and SUPER_ADMIN', async () => {
     for (const over of [
       { username: 'ab' },
       { username: 'has space' },
@@ -140,6 +140,7 @@ describe('managing accounts', () => {
       { email: 'not-an-email' },
       { password: 'short' },
       { role: 'CUSTOMER' },
+      { role: 'SUPER_ADMIN' },
       { username: undefined },
       { phone: undefined },
     ]) {
@@ -176,6 +177,7 @@ describe('managing accounts', () => {
         'mustChangePassword',
         'phone',
         'phoneMissing',
+        'canManage',
         'role',
         'username',
       ].sort(),
@@ -202,7 +204,8 @@ describe('managing accounts', () => {
 
   it('edits every field, and refuses taken values with their codes', async () => {
     const phone = testPhone('users-created-2');
-    const res = await admin.patch(`${USERS}/${createdId}`).send({
+    // Only the super admin may give the ADMIN role (D-042).
+    const res = await superAdmin.patch(`${USERS}/${createdId}`).send({
       fullName: 'Nadia Bensalem',
       role: 'ADMIN',
       phone,
@@ -211,7 +214,7 @@ describe('managing accounts', () => {
     expect(res.status).toBe(200);
     expect(res.body.user).toMatchObject({ fullName: 'Nadia Bensalem', role: 'ADMIN', phone });
 
-    const back = await admin.patch(`${USERS}/${createdId}`).send({ role: 'SELLER' });
+    const back = await superAdmin.patch(`${USERS}/${createdId}`).send({ role: 'SELLER' });
     expect(back.body.user.role).toBe('SELLER');
 
     for (const [over, code] of [
@@ -362,29 +365,161 @@ describe('safety rules', () => {
     expect(rename.status).toBe(200);
   });
 
-  it('the last active admin cannot be deactivated, demoted or deleted', async () => {
-    // Simulate the race the advisory lock guards: the acting admin was removed a moment earlier,
-    // so the target is the only active admin left.
-    vi.mocked(guards.countOtherActiveAdmins).mockResolvedValue(0);
-    try {
-      for (const res of [
-        await admin.patch(`${USERS}/${otherAdminId}`).send({ isActive: false }),
-        await admin.patch(`${USERS}/${otherAdminId}`).send({ role: 'SELLER' }),
-        await admin.delete(`${USERS}/${otherAdminId}`),
-      ]) {
-        expect(res.status).toBe(409);
-        expect(res.body.error.code).toBe('LAST_ADMIN');
-      }
-    } finally {
-      vi.mocked(guards.countOtherActiveAdmins).mockReset();
+  it('nobody deactivates, demotes, deletes or resets the super admin, itself included', async () => {
+    for (const res of [
+      await superAdmin.patch(`${USERS}/${superId}`).send({ isActive: false }),
+      await superAdmin.patch(`${USERS}/${superId}`).send({ role: 'ADMIN' }),
+      await superAdmin.patch(`${USERS}/${superId}`).send({ role: 'SELLER' }),
+      await superAdmin.delete(`${USERS}/${superId}`),
+      await superAdmin.post(`${USERS}/${superId}/password`).send({ password: TEMP_PASSWORD }),
+    ]) {
+      expect(res.status).toBe(409);
+      expect(res.body.error.code).toBe('SUPER_ADMIN_PROTECTED');
     }
-    const other = await prisma.user.findUniqueOrThrow({ where: { id: otherAdminId } });
-    expect(other).toMatchObject({ role: 'ADMIN', isActive: true });
+    const self = await prisma.user.findUniqueOrThrow({ where: { id: superId } });
+    expect(self).toMatchObject({ role: 'SUPER_ADMIN', isActive: true });
+
+    // Their own name still changes, and a no-op active flag is accepted.
+    const rename = await superAdmin
+      .patch(`${USERS}/${superId}`)
+      .send({ fullName: 'Owner', isActive: true });
+    expect(rename.status).toBe(200);
+    expect(rename.body.user).toMatchObject({ role: 'SUPER_ADMIN', canManage: true });
+  });
+});
+
+describe('who manages whom (D-042)', () => {
+  const create = (over: Record<string, unknown>) => ({
+    username: 'users-newadmin',
+    fullName: 'New Admin',
+    phone: testPhone(NEW_ADMIN),
+    password: TEMP_PASSWORD,
+    ...over,
   });
 
-  it('another admin can be demoted while active admins remain', async () => {
-    const res = await admin.patch(`${USERS}/${otherAdminId}`).send({ role: 'SELLER' });
+  it('an admin cannot create an admin', async () => {
+    const res = await admin.post(USERS).send(create({ role: 'ADMIN' }));
+    expect(res.status).toBe(403);
+    expect(res.body.error.code).toBe('ROLE_NOT_ALLOWED');
+    expect(await prisma.user.count({ where: { username: 'users-newadmin' } })).toBe(0);
+  });
+
+  it('the super admin creates, edits, deactivates, resets and deletes an admin', async () => {
+    const created = await superAdmin.post(USERS).send(create({ role: 'ADMIN' }));
+    expect(created.status).toBe(201);
+    expect(created.body.user).toMatchObject({ role: 'ADMIN', canManage: true });
+    const id = created.body.user.id as string;
+
+    const edited = await superAdmin.patch(`${USERS}/${id}`).send({ fullName: 'Renamed Admin' });
+    expect(edited.body.user.fullName).toBe('Renamed Admin');
+
+    const off = await superAdmin.patch(`${USERS}/${id}`).send({ isActive: false });
+    expect(off.body.user.isActive).toBe(false);
+    const on = await superAdmin.patch(`${USERS}/${id}`).send({ isActive: true });
+    expect(on.body.user.isActive).toBe(true);
+
+    const reset = await superAdmin
+      .post(`${USERS}/${id}/password`)
+      .send({ password: 'reset-password-2026' });
+    expect(reset.status).toBe(200);
+    expect(reset.body.user.mustChangePassword).toBe(true);
+
+    const demoted = await superAdmin.patch(`${USERS}/${id}`).send({ role: 'SELLER' });
+    expect(demoted.body.user.role).toBe('SELLER');
+    const promoted = await superAdmin.patch(`${USERS}/${id}`).send({ role: 'ADMIN' });
+    expect(promoted.body.user.role).toBe('ADMIN');
+
+    expect((await superAdmin.delete(`${USERS}/${id}`)).status).toBe(204);
+    expect(await prisma.user.findUnique({ where: { id } })).toBeNull();
+  });
+
+  it('an admin creates and manages a seller', async () => {
+    const created = await admin.post(USERS).send(create({ role: 'SELLER' }));
+    expect(created.status).toBe(201);
+    expect(created.body.user.canManage).toBe(true);
+    const id = created.body.user.id as string;
+
+    expect((await admin.patch(`${USERS}/${id}`).send({ fullName: 'Seller' })).status).toBe(200);
+    expect((await admin.patch(`${USERS}/${id}`).send({ isActive: false })).status).toBe(200);
+    expect(
+      (await admin.post(`${USERS}/${id}/password`).send({ password: 'reset-password-2026' }))
+        .status,
+    ).toBe(200);
+
+    // …but cannot promote that seller to admin.
+    const promote = await admin.patch(`${USERS}/${id}`).send({ role: 'ADMIN' });
+    expect(promote.status).toBe(403);
+    expect(promote.body.error.code).toBe('ROLE_NOT_ALLOWED');
+    expect((await prisma.user.findUniqueOrThrow({ where: { id } })).role).toBe('SELLER');
+
+    expect((await admin.delete(`${USERS}/${id}`)).status).toBe(204);
+  });
+
+  it('an admin cannot edit, deactivate, demote, reset or delete another admin or the super admin', async () => {
+    for (const target of [otherAdminId, superId]) {
+      for (const res of [
+        await admin.patch(`${USERS}/${target}`).send({ fullName: 'Hijacked' }),
+        await admin.patch(`${USERS}/${target}`).send({ isActive: false }),
+        await admin.patch(`${USERS}/${target}`).send({ role: 'SELLER' }),
+        await admin.post(`${USERS}/${target}/password`).send({ password: TEMP_PASSWORD }),
+        await admin.delete(`${USERS}/${target}`),
+      ]) {
+        expect(res.status, target).toBe(403);
+        expect(res.body.error.code).toBe('ROLE_NOT_ALLOWED');
+      }
+    }
+    const untouched = await prisma.user.findMany({
+      where: { id: { in: [otherAdminId, superId] } },
+      select: { fullName: true, isActive: true, role: true },
+    });
+    expect(untouched.every((u) => u.fullName !== 'Hijacked' && u.isActive)).toBe(true);
+  });
+
+  it('flags which accounts each actor can manage, in the list and the detail', async () => {
+    const flags = async (actor: ReturnType<typeof as>) => {
+      const res = await actor.get(`${USERS}?search=users-&pageSize=100`);
+      const rows = res.body.users as { id: string; canManage: boolean }[];
+      return Object.fromEntries(
+        [superId, adminId, otherAdminId, sellerId].map((id) => [
+          id,
+          rows.find((r) => r.id === id)?.canManage,
+        ]),
+      );
+    };
+    expect(await flags(superAdmin)).toEqual({
+      [superId]: true, // its own account (only its name, phone, email and username)
+      [adminId]: true,
+      [otherAdminId]: true,
+      [sellerId]: true,
+    });
+    expect(await flags(admin)).toEqual({
+      [superId]: false,
+      [adminId]: true, // its own account
+      [otherAdminId]: false,
+      [sellerId]: true,
+    });
+
+    expect((await admin.get(`${USERS}/${superId}`)).body.user.canManage).toBe(false);
+    expect((await admin.get(`${USERS}/${sellerId}`)).body.user.canManage).toBe(true);
+    expect((await superAdmin.get(`${USERS}/${otherAdminId}`)).body.user.canManage).toBe(true);
+  });
+
+  it('lists and filters the super admin for every admin', async () => {
+    const res = await admin.get(`${USERS}?search=users-super&role=SUPER_ADMIN`);
     expect(res.status).toBe(200);
-    expect(res.body.user.role).toBe('SELLER');
+    expect(res.body.users.map((u: { id: string }) => u.id)).toEqual([superId]);
+  });
+
+  it('an account demoted a moment ago is refused, not trusted from its session', async () => {
+    await prisma.user.update({ where: { id: otherAdminId }, data: { role: 'SELLER' } });
+    try {
+      // The session loaded before the change would be refused by requireRole on the next request
+      // anyway; here the service itself re-reads the role under the lock.
+      await expect(
+        users.update(otherAdminId, sellerId, { fullName: 'Nope' }),
+      ).rejects.toMatchObject({ statusCode: 403 });
+    } finally {
+      await prisma.user.update({ where: { id: otherAdminId }, data: { role: 'ADMIN' } });
+    }
   });
 });

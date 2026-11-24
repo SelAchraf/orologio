@@ -6,7 +6,7 @@ import { adminPaths } from '@/lib/paths';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { createUser, deleteUser, resetUserPassword, updateUser } from '@/services/admin';
 import { ApiError } from '@/services/api';
-import type { AdminUserDetail, StaffRole } from '@/types/admin';
+import type { AdminUserDetail, AssignableRole } from '@/types/admin';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Checkbox, Input, Label, Select } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
@@ -23,6 +23,7 @@ import type { AdminLayoutData } from '@/features/admin/AdminLayout';
 import { RoleBadge, UserStatus } from '@/features/admin/users/UserBadges';
 import { PASSWORD_MIN, useUserErrorCodes } from '@/features/admin/users/userErrors';
 import { AccountInput } from '@/features/admin/users/AccountInput';
+import { roleOptions } from '@/features/admin/users/roleOptions';
 import {
   TAKEN_FIELD,
   validateAccountFields,
@@ -34,9 +35,11 @@ export interface AdminUserEditData {
   user: AdminUserDetail | null;
 }
 
-const ROLES: StaffRole[] = ['SELLER', 'ADMIN'];
-
-/** Create a staff account, or edit one: details, active toggle, password reset, delete (D-040). */
+/**
+ * Create a staff account, or edit one: details, active toggle, password reset, delete (D-040).
+ * An account the signed-in user cannot manage opens read-only, and the super admin's account is
+ * never offered for deactivation, demotion, reset or deletion (D-042).
+ */
 export function AdminUserEditPage() {
   const { user } = useLoaderData() as AdminUserEditData;
   const { user: me } = useRouteLoaderData('admin') as AdminLayoutData;
@@ -54,6 +57,9 @@ export function AdminUserEditPage() {
   usePageMeta(title);
   const list = adminPaths.users(locale);
   const isSelf = user?.id === me.id;
+  // The server's canManage decides; the super admin's account is never editable by someone else.
+  const readOnly = Boolean(user && (!user.canManage || user.role === 'SUPER_ADMIN'));
+  const roles = roleOptions(me.role);
   /** Field errors: client checks before sending, or the field a *_TAKEN answer points at. */
   const [errors, setErrors] = useState<Partial<Record<AccountField, string>>>({});
   // A migrated account may keep its placeholder phone; the person is asked for it at sign-in.
@@ -87,7 +93,7 @@ export function AdminUserEditPage() {
       fullName: text(form, 'fullName'),
       ...(phone ? { phone } : {}),
       email: values.email || null,
-      role: text(form, 'role') as StaffRole,
+      role: text(form, 'role') as AssignableRole,
     };
     if (!user) {
       const ok = await run(
@@ -160,10 +166,40 @@ export function AdminUserEditPage() {
         <AdminFormHeader backTo={list} backLabel={t('adminUsers', 'backToUsers')} title={title} />
         <section className="max-w-2xl space-y-4 border border-line bg-white p-6">
           <AccountSummary user={user} />
-          <p className="text-sm text-charcoal">{t('adminUsers', 'ownAccount')}</p>
+          <p className="text-sm text-charcoal">
+            {t('adminUsers', user.role === 'SUPER_ADMIN' ? 'ownAccountOwner' : 'ownAccount')}
+          </p>
           <ButtonLink to={adminPaths.account(locale)} variant="secondary">
             {t('adminUsers', 'openAccount')}
           </ButtonLink>
+        </section>
+      </div>
+    );
+  }
+
+  if (user && readOnly) {
+    return (
+      <div className="space-y-6">
+        <AdminFormHeader backTo={list} backLabel={t('adminUsers', 'backToUsers')} title={title} />
+        <section className="max-w-2xl space-y-4 border border-line bg-white p-6">
+          <AccountSummary user={user} />
+          <dl className="grid gap-3 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-8">
+            <dt className="text-muted">{t('adminUsers', 'username')}</dt>
+            <dd dir="ltr" className="text-start font-medium rtl:text-end">
+              {user.username}
+            </dd>
+            <dt className="text-muted">{t('adminUsers', 'phone')}</dt>
+            <dd className="tabular-nums">
+              {user.phoneMissing ? (
+                <span className="text-warning">{t('adminUsers', 'phonePending')}</span>
+              ) : (
+                <span dir="ltr">{user.phone}</span>
+              )}
+            </dd>
+            <dt className="text-muted">{t('adminUsers', 'email')}</dt>
+            <dd>{user.email ? <span dir="ltr">{user.email}</span> : t('admin', 'none')}</dd>
+          </dl>
+          <Notice kind="info">{t('adminUsers', 'readOnly')}</Notice>
         </section>
       </div>
     );
@@ -238,26 +274,38 @@ export function AdminUserEditPage() {
           maxLength={254}
           autoComplete="off"
         />
-        <div>
-          <Label htmlFor="role" required>
-            {t('adminUsers', 'role')}
-          </Label>
-          <Select
-            id="role"
-            name="role"
-            defaultValue={user?.role ?? 'SELLER'}
-            aria-describedby="role-hint"
-          >
-            {ROLES.map((role) => (
-              <option key={role} value={role}>
-                {t('adminUsers', `role_${role}`)}
-              </option>
-            ))}
-          </Select>
-          <p id="role-hint" className="mt-1 text-xs text-muted">
-            {t('adminUsers', 'roleHint')}
-          </p>
-        </div>
+        {roles.length > 1 ? (
+          <div>
+            <Label htmlFor="role" required>
+              {t('adminUsers', 'role')}
+            </Label>
+            <Select
+              id="role"
+              name="role"
+              defaultValue={user?.role ?? 'SELLER'}
+              aria-describedby="role-hint"
+            >
+              {roles.map((role) => (
+                <option key={role} value={role}>
+                  {t('adminUsers', `role_${role}`)}
+                </option>
+              ))}
+            </Select>
+            <p id="role-hint" className="mt-1 text-xs text-muted">
+              {t('adminUsers', 'roleHint')}
+            </p>
+          </div>
+        ) : (
+          // A single choice (an admin gives only SELLER, D-042): shown, not offered.
+          <div>
+            <input type="hidden" name="role" value={roles[0] ?? 'SELLER'} />
+            <p className="text-sm font-medium text-charcoal">{t('adminUsers', 'role')}</p>
+            <p className="mt-2">
+              <RoleBadge role={roles[0] ?? 'SELLER'} />
+            </p>
+            <p className="mt-1 text-xs text-muted">{t('adminUsers', 'roleSellerOnlyHint')}</p>
+          </div>
+        )}
         {user ? (
           <div>
             <Checkbox
