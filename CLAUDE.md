@@ -43,7 +43,7 @@ pnpm format              # prettier --write .
 pnpm docs:catalog        # regenerate docs/catalog/*.md from the database
 pnpm --filter server db:generate          # prisma generate (client output: server/src/generated/prisma)
 pnpm --filter server db:migrate           # prisma migrate dev
-pnpm --filter server db:seed              # first admin from ADMIN_EMAIL / ADMIN_PASSWORD / ADMIN_NAME
+pnpm --filter server db:seed              # first admin from ADMIN_USERNAME / ADMIN_PHONE / ADMIN_PASSWORD / ADMIN_NAME (ADMIN_EMAIL optional); idempotent by username
 pnpm --filter server db:seed:categories   # upsert categories from prisma/seeds/categories.json
 pnpm --filter server db:seed:delivery     # upsert indicative delivery fees from prisma/seeds/delivery-rates.json
 pnpm --filter server db:seed:pages        # create missing draft pages and FAQ questions (prisma/seeds/pages.json); never overwrites

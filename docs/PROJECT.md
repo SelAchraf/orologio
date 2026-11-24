@@ -101,6 +101,7 @@ Policy wording and actual delivery promises must be supplied or approved by the 
 - Protected admin sign-in.
 - Server-side role authorization.
 - No public admin registration. The first administrator is created from the command line (D-013); every other account is created by an administrator in the panel (D-040).
+- Staff sign in with a **username** and password (D-041). Every account has a username, a full name, a phone number (Algerian, required) and a role; the email address is optional and used only to contact the person. Each user can change their own name, phone and email in "Mon compte"; only an administrator changes a username or a role.
 - Two staff roles (D-040):
   - **Administrateur** — full access: catalog, stock, orders, boutique sales, delivery fees, store settings, pages, dashboard and user accounts.
   - **Vendeur** — records boutique sales and handles website orders (list, details, status, internal note). No access to the catalog, stock, delivery fees, settings, pages, FAQ, dashboard or users. "Vente boutique" is their first screen.

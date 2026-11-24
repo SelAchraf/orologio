@@ -79,7 +79,7 @@ import { AdminUsersPage, type AdminUsersData } from '@/pages/admin/AdminUsersPag
 import { AdminUserEditPage, type AdminUserEditData } from '@/pages/admin/AdminUserEditPage';
 import { AdminAccountPage } from '@/pages/admin/AdminAccountPage';
 import { AdminPasswordSetupPage } from '@/pages/admin/AdminPasswordSetupPage';
-import { adminOnlyRedirect, landingPath } from '@/features/admin/access';
+import { adminOnlyRedirect, landingPath, needsAccountSetup } from '@/features/admin/access';
 import { isMovementType } from '@/features/admin/inventory/movements';
 import type { AdminUser, OrderSource, OrderStatus } from '@/types/admin';
 import { queryFromSearchParams } from '@/features/catalog/query';
@@ -172,13 +172,14 @@ async function signedInUser(locale: Locale): Promise<AdminUser> {
 }
 
 /**
- * Admin pages require a session, and a password set by an admin must be replaced first (D-040).
+ * Admin pages require a session, and the account must be complete first: a password set by an
+ * admin replaced (D-040) and a phone entered by accounts migrated from email sign-in (D-041).
  * Child loaders run in parallel with this one; a redirect thrown here wins over their errors.
  */
 async function adminLoader({ params }: LoaderFunctionArgs): Promise<AdminLayoutData> {
   const locale = localeOf(params);
   const user = await signedInUser(locale);
-  if (user.mustChangePassword) throw redirect(adminPaths.passwordSetup(locale));
+  if (needsAccountSetup(user)) throw redirect(adminPaths.passwordSetup(locale));
   return { user };
 }
 
@@ -206,11 +207,11 @@ function adminOnly<T>(loader: (args: LoaderFunctionArgs) => Promise<T> | T) {
   };
 }
 
-/** Standalone forced password change: only for a signed-in user who still has to do it. */
+/** Standalone account setup (password and/or phone): only for a signed-in user who still needs it. */
 async function passwordSetupLoader({ params }: LoaderFunctionArgs): Promise<{ user: AdminUser }> {
   const locale = localeOf(params);
   const user = await signedInUser(locale);
-  if (!user.mustChangePassword) throw redirect(landingPath(locale, user.role));
+  if (!needsAccountSetup(user)) throw redirect(landingPath(locale, user.role));
   return { user };
 }
 

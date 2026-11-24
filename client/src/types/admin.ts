@@ -22,11 +22,18 @@ export type StaffRole = 'ADMIN' | 'SELLER';
 
 export interface AdminUser {
   id: string;
+  /** Sign-in identifier (D-041). */
+  username: string;
   fullName: string;
-  email: string;
+  /** Local Algerian form, or a `pending-…` placeholder while `phoneMissing` (D-041). */
+  phone: string;
+  /** Contact only (D-041). */
+  email: string | null;
   role: StaffRole;
   /** True until the person replaces a password set by an admin (D-040). */
   mustChangePassword: boolean;
+  /** True while the account still has the placeholder phone from the D-041 migration. */
+  phoneMissing: boolean;
 }
 
 /** A staff account in the Utilisateurs list (D-040). Never carries the password hash. */
@@ -49,9 +56,18 @@ export interface UserListQuery {
 }
 
 export interface UserInput {
+  username: string;
   fullName: string;
-  email: string;
+  phone: string;
+  email: string | null;
   role: StaffRole;
+}
+
+/** What a user may change on their own account (D-041). */
+export interface ProfileInput {
+  fullName?: string;
+  phone?: string;
+  email?: string | null;
 }
 
 export interface UserRef {

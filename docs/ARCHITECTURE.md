@@ -95,7 +95,7 @@ Keep modules aligned with actual complexity. Do not create empty folders or boil
 The authoritative schema is `server/prisma/schema.prisma`; migrations live in `server/prisma/migrations/`. Summary of what was implemented, applying D-015 to D-021:
 
 - Localized text uses explicit `nameAr`/`nameFr`, `descriptionAr`/`descriptionFr` columns.
-- `User` (staff accounts with role `ADMIN` or `SELLER`, D-040; `CUSTOMER` role reserved; `mustChangePassword`, `lastLoginAt`), `Brand`, `Category`, `Product`, `ProductCategory` (many-to-many), `ProductImage` (Cloudinary `publicId`), `ProductVariant`, `StockMovement`, `DeliveryRate`, `Order`, `OrderItem`, `OrderStatusHistory`, `StoreSetting` (single row), `Page` (about, FAQ, policies), `FaqItem` (FAQ questions, D-037).
+- `User` (staff accounts with role `ADMIN` or `SELLER`, D-040; `CUSTOMER` role reserved; `username` unique sign-in name, `phone` unique, `email` optional and unique, D-041; `mustChangePassword`, `lastLoginAt`), `Brand`, `Category`, `Product`, `ProductCategory` (many-to-many), `ProductImage` (Cloudinary `publicId`), `ProductVariant`, `StockMovement`, `DeliveryRate`, `Order`, `OrderItem`, `OrderStatusHistory`, `StoreSetting` (single row), `Page` (about, FAQ, policies), `FaqItem` (FAQ questions, D-037).
 - Every product has at least one variant. Price (`Decimal(12,2)`) and `stockQuantity` live on the variant only. Variants are labelled (`nameAr`/`nameFr`) rather than modelled as structured option/value tables; add option tables only if the catalog proves to need them.
 - `ProductImage.variantId` (nullable, `onDelete: SetNull`, indexed) links an image to the variant it shows; `null` means shared by every variant, and deleting a variant leaves its images as shared images (D-029, migration `20261118131644_variant_images`). Images always stay on the product.
 - `StockMovement` is a signed ledger with `@@unique([orderId, variantId, type])`, which makes confirmation decrements and cancellation restores idempotent.
@@ -283,7 +283,11 @@ Boutique sales (D-034, 2026-11-19), admins and sellers (`requireAuth` + `require
 - `GET /admin/orders?source=WEBSITE|BOUTIQUE` filters by channel; list rows carry `paymentMethod`, and detail adds `discount`.
 - `GET /admin/dashboard`: `newOrders7d { WEBSITE, BOUTIQUE }`; `revenue.{today,last30Days,allTime}` = `{ deliveredOrders, revenue, collected, byChannel: { WEBSITE, BOUTIQUE: { …, byPayment: { CASH, CARD } } } }` (revenue rule in D-034).
 
-Staff accounts and roles (D-040, 2026-11-24):
+Staff accounts and roles (D-040, 2026-11-24; sign-in by username, D-041):
+
+- `User.username`: required, unique, trimmed and lower-cased, `^[a-z0-9._-]{3,32}$`; the only sign-in identifier. `User.phone`: required, unique, an Algerian number normalized by `lib/phone.ts`, or `pending-<id>` for accounts migrated from email sign-in until their owner enters one. `User.email`: optional (`null`), unique when set, trimmed and lower-cased, contact only.
+- `POST /admin/auth/login` — body `{ username, password }` (username trimmed and lower-cased, 1–254 characters, not pattern-checked so every failure is the same 401 `Invalid username or password`). Login by email is not accepted.
+- `SessionUser` (login, `GET /auth/me`): `id`, `username`, `fullName`, `phone`, `email`, `role`, `mustChangePassword`, `phoneMissing` (phone starts with `pending-`).
 
 - `User.role`: `ADMIN` | `SELLER` (`CUSTOMER` reserved, D-015). `User.mustChangePassword` (boolean, default false) is set when an admin creates the account or resets its password, and cleared when its owner changes it. `User.lastLoginAt` is set on each successful sign-in.
 - Middleware order under `/admin` (`routes.ts`): `/auth` first (each endpoint guards itself), then `requireAuth` + `requirePasswordChanged` (403 `PASSWORD_CHANGE_REQUIRED` while `mustChangePassword`), then `requireRole('ADMIN', 'SELLER')` for `/orders` and `/boutique-sales`, then `requireRole('ADMIN')` for everything else.
@@ -298,16 +302,16 @@ Staff accounts and roles (D-040, 2026-11-24):
 
 Auth endpoints added by D-040 (both `requireAuth`, Origin check):
 
-- `PATCH /admin/auth/me` — body `{ fullName }` (strict, 1–120 characters, trimmed). 200 `{ user }`.
+- `PATCH /admin/auth/me` — body `{ fullName?, phone?, email? }` (strict, at least one; `email: null` or `""` clears it; username and role are refused). 200 `{ user }`; 409 `PHONE_TAKEN`, `EMAIL_TAKEN`.
 - `POST /admin/auth/password` — body `{ currentPassword, newPassword }` (strict; `newPassword` uses `passwordPolicy`, 12–256). Rate-limited 10 per IP per 15 minutes (`passwordChangeRateLimit`, its own counter). 401 `INVALID_CURRENT_PASSWORD`, 400 `SAME_PASSWORD`. Clears `mustChangePassword`, deletes the user's other sessions and keeps the current one. 200 `{ user }`.
 - `SessionUser` (login, `GET /me`) now carries `mustChangePassword`.
 
 `/admin/users` (ADMIN only; staff accounts only, `CUSTOMER` rows are never listed or changed):
 
-- `GET /` — `page`, `pageSize`, `search` (name or email, case-insensitive), `role` (`ADMIN` | `SELLER`), `status` (`active` | `inactive`). `{ users, meta }`; each row: `id`, `fullName`, `email`, `role`, `isActive`, `mustChangePassword`, `lastLoginAt`, `createdAt` (never the hash). Active accounts first, then by name.
+- `GET /` — `page`, `pageSize`, `search` (username, name or email, case-insensitive, or phone digits), `role` (`ADMIN` | `SELLER`), `status` (`active` | `inactive`). `{ users, meta }`; each row: `id`, `username`, `fullName`, `phone`, `phoneMissing`, `email`, `role`, `isActive`, `mustChangePassword`, `lastLoginAt`, `createdAt` (never the hash). Active accounts first, then by name.
 - `GET /:id` — the same fields plus `hasHistory` (the user created an order, changed a status or made a stock movement).
-- `POST /` — `{ fullName, email, role: ADMIN | SELLER, password }` (strict). Email trimmed and lower-cased; sets `mustChangePassword`. 201 `{ user }`; 409 `EMAIL_TAKEN`.
-- `PATCH /:id` — `{ fullName?, email?, role?, isActive? }` (strict, at least one). Deactivating deletes the user's sessions. 409 `EMAIL_TAKEN`, `SELF_CHANGE`, `LAST_ADMIN`.
+- `POST /` — `{ username, fullName, phone, email?, role: ADMIN | SELLER, password }` (strict). Sets `mustChangePassword`. 201 `{ user }`; 409 `USERNAME_TAKEN`, `PHONE_TAKEN`, `EMAIL_TAKEN` (mapped from the unique index a P2002 names, `users.errors.ts`).
+- `PATCH /:id` — `{ username?, fullName?, phone?, email? (null clears), role?, isActive? }` (strict, at least one). Deactivating or a new username deletes the user's sessions. 409 `USERNAME_TAKEN`, `PHONE_TAKEN`, `EMAIL_TAKEN`, `SELF_CHANGE`, `LAST_ADMIN`.
 - `POST /:id/password` — `{ password }` (`passwordPolicy`). New hash, `mustChangePassword = true`, sessions deleted. 409 `SELF_CHANGE` on your own account.
 - `DELETE /:id` — 204 when the account has no history; 409 `USER_HAS_HISTORY`, `SELF_CHANGE`, `LAST_ADMIN`.
 - Deactivate, demote and delete run in one transaction under `pg_advisory_xact_lock(7040001)` (`users.guards.ts`), so two admins cannot remove each other at the same moment.

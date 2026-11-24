@@ -4,6 +4,7 @@ import { AppError } from '../../lib/errors.js';
 import { hashPassword } from '../../lib/password.js';
 import { paginate, pageMeta } from '../../lib/pagination.js';
 import { countOtherActiveAdmins, lockUsers } from './users.guards.js';
+import { isPhoneMissing, rethrowTaken } from './users.errors.js';
 import {
   STAFF_ROLES,
   type CreateUserInput,
@@ -14,7 +15,9 @@ import {
 /** Never includes the password hash. */
 const rowSelect = {
   id: true,
+  username: true,
   fullName: true,
+  phone: true,
   email: true,
   role: true,
   isActive: true,
@@ -29,20 +32,19 @@ const detailSelect = {
 } as const;
 
 type DetailRecord = Prisma.UserGetPayload<{ select: typeof detailSelect }>;
+type RowRecord = Prisma.UserGetPayload<{ select: typeof rowSelect }>;
+
+/** Adds `phoneMissing` for accounts still on the D-041 placeholder phone. */
+function toRow<T extends RowRecord>(user: T) {
+  return { ...user, phoneMissing: isPhoneMissing(user.phone) };
+}
 
 /** Only staff accounts are managed here; CUSTOMER rows (D-015) are never listed or touched. */
 const staffOnly = { role: { in: [...STAFF_ROLES] } } satisfies Prisma.UserWhereInput;
 
 function toDetail({ _count, ...user }: DetailRecord) {
   const hasHistory = _count.ordersCreated + _count.statusChanges + _count.stockMovements > 0;
-  return { ...user, hasHistory };
-}
-
-const emailTaken = () =>
-  new AppError(409, 'EMAIL_TAKEN', 'Another account already uses this email address');
-
-function isUniqueViolation(err: unknown): boolean {
-  return err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002';
+  return { ...toRow(user), hasHistory };
 }
 
 export async function list(query: ListUsersQuery) {
@@ -53,8 +55,10 @@ export async function list(query: ListUsersQuery) {
     ...(query.search
       ? {
           OR: [
+            { username: { contains: query.search, mode: 'insensitive' } },
             { fullName: { contains: query.search, mode: 'insensitive' } },
             { email: { contains: query.search, mode: 'insensitive' } },
+            { phone: { contains: query.search.replace(/[\s.\-()]/g, '') } },
           ],
         }
       : {}),
@@ -68,7 +72,7 @@ export async function list(query: ListUsersQuery) {
     }),
     prisma.user.count({ where }),
   ]);
-  return { users, meta: pageMeta(query, total) };
+  return { users: users.map(toRow), meta: pageMeta(query, total) };
 }
 
 export async function get(id: string) {
@@ -82,7 +86,9 @@ export async function create(input: CreateUserInput) {
   try {
     const user = await prisma.user.create({
       data: {
+        username: input.username,
         fullName: input.fullName,
+        phone: input.phone,
         email: input.email,
         role: input.role,
         passwordHash,
@@ -92,12 +98,11 @@ export async function create(input: CreateUserInput) {
     });
     return toDetail(user);
   } catch (err) {
-    if (isUniqueViolation(err)) throw emailTaken();
-    throw err;
+    rethrowTaken(err);
   }
 }
 
-type Target = { id: string; role: string; isActive: boolean };
+type Target = { id: string; username: string; role: string; isActive: boolean };
 
 /**
  * Safety rules (D-040), run under the users lock: an admin never removes themselves, and the last
@@ -123,7 +128,7 @@ async function assertMayRemoveAdmin(tx: Prisma.TransactionClient, actorId: strin
 async function findTarget(tx: Prisma.TransactionClient, id: string): Promise<Target> {
   const target = await tx.user.findFirst({
     where: { id, ...staffOnly },
-    select: { id: true, role: true, isActive: true },
+    select: { id: true, username: true, role: true, isActive: true },
   });
   if (!target) throw AppError.notFound('User not found');
   return target;
@@ -138,14 +143,15 @@ export async function update(actorId: string, id: string, input: UpdateUserInput
       const demotes = input.role !== undefined && input.role !== 'ADMIN' && target.role === 'ADMIN';
       if (deactivates || demotes) await assertMayRemoveAdmin(tx, actorId, target);
 
+      // A new username signs the person out everywhere, like a deactivation (D-041).
+      const renamed = input.username !== undefined && input.username !== target.username;
       const updated = await tx.user.update({ where: { id }, data: input, select: detailSelect });
-      if (deactivates) await tx.session.deleteMany({ where: { userId: id } });
+      if (deactivates || renamed) await tx.session.deleteMany({ where: { userId: id } });
       return updated;
     });
     return toDetail(user);
   } catch (err) {
-    if (isUniqueViolation(err)) throw emailTaken();
-    throw err;
+    rethrowTaken(err);
   }
 }
 

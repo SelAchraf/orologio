@@ -34,11 +34,14 @@ describe('admin access by role (D-040)', () => {
   it('lands each role on its first screen, after any forced password change', () => {
     expect(landingPath('fr', 'ADMIN')).toBe('/fr/admin');
     expect(landingPath('fr', 'SELLER')).toBe('/fr/admin/boutique');
-    expect(afterSignInPath({ role: 'SELLER', mustChangePassword: true }, 'ar')).toBe(
+    const done = { mustChangePassword: false, phoneMissing: false };
+    expect(afterSignInPath({ role: 'SELLER', ...done, mustChangePassword: true }, 'ar')).toBe(
       '/ar/admin/password',
     );
-    expect(afterSignInPath({ role: 'SELLER', mustChangePassword: false }, 'ar')).toBe(
-      '/ar/admin/boutique',
+    // An account migrated from email sign-in enters its phone first (D-041).
+    expect(afterSignInPath({ role: 'ADMIN', ...done, phoneMissing: true }, 'fr')).toBe(
+      '/fr/admin/password',
     );
+    expect(afterSignInPath({ role: 'SELLER', ...done }, 'ar')).toBe('/ar/admin/boutique');
   });
 });

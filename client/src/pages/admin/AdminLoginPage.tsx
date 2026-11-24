@@ -25,7 +25,7 @@ export function AdminLoginPage() {
     const form = new FormData(e.currentTarget);
     try {
       const user = await adminLogin(
-        String(form.get('email') ?? ''),
+        String(form.get('username') ?? '').trim(),
         String(form.get('password') ?? ''),
       );
       // Forced password change first, then the dashboard (admin) or the boutique sale (seller).
@@ -48,13 +48,18 @@ export function AdminLoginPage() {
         <h1 className="mt-2 text-base font-semibold text-charcoal">{t('admin', 'login')}</h1>
         <div className="mt-6 space-y-4">
           <div>
-            <Label htmlFor="email">{t('admin', 'email')}</Label>
+            {/* Sign-in by username (D-041); the server lower-cases it. */}
+            <Label htmlFor="username">{t('admin', 'username')}</Label>
             <Input
-              id="email"
-              name="email"
-              type="email"
+              id="username"
+              name="username"
+              type="text"
               autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               required
+              maxLength={64}
               dir="ltr"
             />
           </div>

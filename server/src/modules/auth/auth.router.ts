@@ -15,7 +15,7 @@ export const authRouter = Router();
 authRouter.post('/login', loginRateLimit, validate(loginSchema), async (req, res, next) => {
   try {
     const { body } = getInput<typeof loginSchema>(res);
-    const { token, expiresAt, user } = await authService.login(body.email, body.password, {
+    const { token, expiresAt, user } = await authService.login(body.username, body.password, {
       ipAddress: req.ip,
       userAgent: req.get('user-agent'),
     });
@@ -44,7 +44,7 @@ authRouter.get('/me', requireAuth, (_req, res) => {
 authRouter.patch('/me', requireAuth, validate(updateMeSchema), async (_req, res, next) => {
   try {
     const { body } = getInput<typeof updateMeSchema>(res);
-    res.json({ user: await authService.updateProfile(currentUser(res).id, body.fullName) });
+    res.json({ user: await authService.updateProfile(currentUser(res).id, body) });
   } catch (err) {
     next(err);
   }

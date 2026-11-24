@@ -4,7 +4,7 @@ import { createApp } from '../../app.js';
 import { env } from '../../config/env.js';
 import { prisma } from '../../lib/prisma.js';
 import { verifyPassword } from '../../lib/password.js';
-import { createTestUser, deleteTestUsers, testSessionCookie } from '../../test/users.js';
+import { createTestUser, deleteTestUsers, testPhone, testSessionCookie } from '../../test/users.js';
 import * as guards from './users.guards.js';
 
 // The real count by default; one test forces 0 to simulate two admins removing each other at once.
@@ -23,8 +23,9 @@ const OTHER_ADMIN = 'users-admin2@test.local';
 const SELLER = 'users-seller@test.local';
 const CREATED = 'users-created@test.local';
 const FRESH = 'users-fresh@test.local';
+const NO_EMAIL = 'users-noemail@test.local';
 const ORDER_NUMBER = 'USR-TEST-0001';
-const ALL = [ADMIN, OTHER_ADMIN, SELLER, CREATED, FRESH];
+const ALL = [ADMIN, OTHER_ADMIN, SELLER, CREATED, FRESH, NO_EMAIL];
 
 function as(cookie: string) {
   const auth = (req: request.Test) => req.set('Cookie', cookie).set('Origin', env.CLIENT_ORIGIN);
@@ -76,16 +77,32 @@ describe('access by role', () => {
 describe('managing accounts', () => {
   let createdId: string;
 
-  it('creates a seller who must change the temporary password', async () => {
+  /** A valid create body; tests override fields. */
+  const body = (over: Record<string, unknown> = {}) => ({
+    username: 'users-fresh',
+    fullName: 'X',
+    phone: testPhone(FRESH),
+    role: 'SELLER',
+    password: TEMP_PASSWORD,
+    ...over,
+  });
+
+  it('creates a seller with every field; the temporary password must be changed', async () => {
+    const local = testPhone(CREATED);
     const res = await admin.post(USERS).send({
+      username: '  Users-Created ',
       fullName: ' Nadia B. ',
+      phone: `+213${local.slice(1)}`,
       email: '  Users-Created@TEST.local ',
       role: 'SELLER',
       password: TEMP_PASSWORD,
     });
     expect(res.status).toBe(201);
     expect(res.body.user).toMatchObject({
+      username: 'users-created',
       fullName: 'Nadia B.',
+      phone: local,
+      phoneMissing: false,
       email: CREATED,
       role: 'SELLER',
       isActive: true,
@@ -97,25 +114,51 @@ describe('managing accounts', () => {
     createdId = res.body.user.id;
   });
 
-  it('refuses a duplicate email, a short password and the CUSTOMER role', async () => {
-    const dup = await admin.post(USERS).send({
-      fullName: 'X',
-      email: 'USERS-CREATED@test.local',
-      role: 'ADMIN',
-      password: TEMP_PASSWORD,
-    });
-    expect(dup.status).toBe(409);
-    expect(dup.body.error.code).toBe('EMAIL_TAKEN');
-
-    const short = await admin
+  it('makes the email optional and clearable', async () => {
+    const res = await admin
       .post(USERS)
-      .send({ fullName: 'X', email: FRESH, role: 'SELLER', password: 'short' });
-    expect(short.status).toBe(400);
+      .send(body({ username: 'users-noemail', phone: testPhone(NO_EMAIL) }));
+    expect(res.status).toBe(201);
+    expect(res.body.user.email).toBeNull();
 
-    const customer = await admin
-      .post(USERS)
-      .send({ fullName: 'X', email: FRESH, role: 'CUSTOMER', password: TEMP_PASSWORD });
-    expect(customer.status).toBe(400);
+    const set = await admin.patch(`${USERS}/${res.body.user.id}`).send({ email: NO_EMAIL });
+    expect(set.body.user.email).toBe(NO_EMAIL);
+    const cleared = await admin.patch(`${USERS}/${res.body.user.id}`).send({ email: null });
+    expect(cleared.status).toBe(200);
+    expect(cleared.body.user.email).toBeNull();
+  });
+
+  it('refuses an invalid username, phone or email, a short password and the CUSTOMER role', async () => {
+    for (const over of [
+      { username: 'ab' },
+      { username: 'has space' },
+      { username: 'élodie' },
+      { username: 'a'.repeat(33) },
+      { username: 'name@shop' },
+      { phone: '12345' },
+      { phone: '0812345678' },
+      { email: 'not-an-email' },
+      { password: 'short' },
+      { role: 'CUSTOMER' },
+      { username: undefined },
+      { phone: undefined },
+    ]) {
+      const res = await admin.post(USERS).send(body(over));
+      expect(res.status, JSON.stringify(over)).toBe(400);
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    }
+  });
+
+  it('refuses a taken username, phone or email with its own code', async () => {
+    for (const [over, code] of [
+      [{ username: 'USERS-CREATED' }, 'USERNAME_TAKEN'],
+      [{ phone: testPhone(SELLER) }, 'PHONE_TAKEN'],
+      [{ email: 'USERS-CREATED@test.local' }, 'EMAIL_TAKEN'],
+    ] as const) {
+      const res = await admin.post(USERS).send(body(over));
+      expect(res.status, code).toBe(409);
+      expect(res.body.error.code).toBe(code);
+    }
   });
 
   it('lists accounts with search, role and status filters, without hashes', async () => {
@@ -131,36 +174,58 @@ describe('managing accounts', () => {
         'isActive',
         'lastLoginAt',
         'mustChangePassword',
+        'phone',
+        'phoneMissing',
         'role',
+        'username',
       ].sort(),
     );
     expect(res.body.meta).toMatchObject({ page: 1, total: 1 });
 
+    // The phone matches too, typed with spaces.
+    const local = testPhone(CREATED);
+    const byPhone = await admin.get(
+      `${USERS}?search=${encodeURIComponent(`${local.slice(0, 4)} ${local.slice(4)}`)}`,
+    );
+    expect(byPhone.body.users.map((u: { id: string }) => u.id)).toEqual([createdId]);
+
     const sellers = await admin.get(`${USERS}?search=users-&role=SELLER`);
-    expect(sellers.body.users.map((u: { email: string }) => u.email).sort()).toEqual([
-      CREATED,
-      SELLER,
+    expect(sellers.body.users.map((u: { username: string }) => u.username).sort()).toEqual([
+      'users-created',
+      'users-noemail',
+      'users-seller',
     ]);
 
     const inactive = await admin.get(`${USERS}?search=users-&status=inactive`);
     expect(inactive.body.users).toEqual([]);
   });
 
-  it('edits name, email and role, and refuses a taken email', async () => {
-    const res = await admin
-      .patch(`${USERS}/${createdId}`)
-      .send({ fullName: 'Nadia Bensalem', role: 'ADMIN' });
+  it('edits every field, and refuses taken values with their codes', async () => {
+    const phone = testPhone('users-created-2');
+    const res = await admin.patch(`${USERS}/${createdId}`).send({
+      fullName: 'Nadia Bensalem',
+      role: 'ADMIN',
+      phone,
+      username: 'users-created',
+    });
     expect(res.status).toBe(200);
-    expect(res.body.user).toMatchObject({ fullName: 'Nadia Bensalem', role: 'ADMIN' });
+    expect(res.body.user).toMatchObject({ fullName: 'Nadia Bensalem', role: 'ADMIN', phone });
 
     const back = await admin.patch(`${USERS}/${createdId}`).send({ role: 'SELLER' });
     expect(back.body.user.role).toBe('SELLER');
 
-    const taken = await admin.patch(`${USERS}/${createdId}`).send({ email: SELLER });
-    expect(taken.status).toBe(409);
-    expect(taken.body.error.code).toBe('EMAIL_TAKEN');
+    for (const [over, code] of [
+      [{ email: SELLER }, 'EMAIL_TAKEN'],
+      [{ username: 'users-seller' }, 'USERNAME_TAKEN'],
+      [{ phone: testPhone(SELLER) }, 'PHONE_TAKEN'],
+    ] as const) {
+      const taken = await admin.patch(`${USERS}/${createdId}`).send(over);
+      expect(taken.status, code).toBe(409);
+      expect(taken.body.error.code).toBe(code);
+    }
 
     expect((await admin.patch(`${USERS}/${createdId}`).send({})).status).toBe(400);
+    expect((await admin.patch(`${USERS}/${createdId}`).send({ username: 'x' })).status).toBe(400);
   });
 
   it('returns 404 for an unknown account', async () => {
@@ -256,6 +321,24 @@ describe('sessions and passwords', () => {
 
     const inactive = await admin.get(`${USERS}?search=users-seller&status=inactive`);
     expect(inactive.body.users).toHaveLength(1);
+  });
+});
+
+describe('username changes', () => {
+  it('a new username ends that user’s sessions; the same one does not', async () => {
+    await prisma.user.update({ where: { id: sellerId }, data: { isActive: true } });
+    const seller = as(await testSessionCookie(sellerId));
+    expect((await seller.get(`${API}/orders`)).status).toBe(200);
+
+    const same = await admin.patch(`${USERS}/${sellerId}`).send({ username: 'users-seller' });
+    expect(same.status).toBe(200);
+    expect((await seller.get(`${API}/orders`)).status).toBe(200);
+
+    const renamed = await admin.patch(`${USERS}/${sellerId}`).send({ username: 'users-seller.2' });
+    expect(renamed.status).toBe(200);
+    expect(renamed.body.user.username).toBe('users-seller.2');
+    expect(await prisma.session.count({ where: { userId: sellerId } })).toBe(0);
+    expect((await seller.get(`${API}/orders`)).status).toBe(401);
   });
 });
 

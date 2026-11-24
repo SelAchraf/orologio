@@ -27,12 +27,20 @@ export function adminOnlyRedirect(user: Pick<AdminUser, 'role'>, locale: Locale)
   return user.role === 'ADMIN' ? null : landingPath(locale, user.role);
 }
 
-/** Where a signed-in user goes next: the forced password change first, then their landing. */
+/**
+ * Whether the account must be completed before the panel opens: a password set by an admin
+ * (D-040) or the placeholder phone of an account migrated from email sign-in (D-041).
+ */
+export function needsAccountSetup(user: Pick<AdminUser, 'mustChangePassword' | 'phoneMissing'>) {
+  return user.mustChangePassword || user.phoneMissing;
+}
+
+/** Where a signed-in user goes next: the account setup screen first, then their landing. */
 export function afterSignInPath(
-  user: Pick<AdminUser, 'role' | 'mustChangePassword'>,
+  user: Pick<AdminUser, 'role' | 'mustChangePassword' | 'phoneMissing'>,
   locale: Locale,
 ): string {
-  return user.mustChangePassword
+  return needsAccountSetup(user)
     ? adminPaths.passwordSetup(locale)
     : landingPath(locale, user.role);
 }

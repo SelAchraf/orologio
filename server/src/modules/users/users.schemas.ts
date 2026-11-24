@@ -1,13 +1,17 @@
 import { z } from 'zod';
 import { paginationQuery } from '../../lib/pagination.js';
-import { passwordPolicy } from '../auth/auth.schemas.js';
+import {
+  accountPhoneSchema,
+  fullNameSchema,
+  optionalEmailSchema,
+  passwordPolicy,
+  usernameSchema,
+} from '../auth/auth.schemas.js';
 
 /** Roles an admin can give in the panel (D-040). CUSTOMER stays reserved for D-015. */
 export const STAFF_ROLES = ['ADMIN', 'SELLER'] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
-const fullName = z.string().trim().min(1).max(120);
-const email = z.string().trim().toLowerCase().max(254).pipe(z.email());
 const role = z.enum(STAFF_ROLES);
 
 export const userIdParams = z.object({ id: z.string().min(1) });
@@ -23,13 +27,29 @@ export const listUsersSchema = {
 export const userParamsSchema = { params: userIdParams };
 
 export const createUserSchema = {
-  body: z.object({ fullName, email, role, password: passwordPolicy }).strict(),
+  body: z
+    .object({
+      username: usernameSchema,
+      fullName: fullNameSchema,
+      phone: accountPhoneSchema,
+      email: optionalEmailSchema.optional().transform((v) => v ?? null),
+      role,
+      password: passwordPolicy,
+    })
+    .strict(),
 };
 
 export const updateUserSchema = {
   params: userIdParams,
   body: z
-    .object({ fullName, email, role, isActive: z.boolean() })
+    .object({
+      username: usernameSchema,
+      fullName: fullNameSchema,
+      phone: accountPhoneSchema,
+      email: optionalEmailSchema,
+      role,
+      isActive: z.boolean(),
+    })
     .partial()
     .strict()
     .refine((data) => Object.keys(data).length > 0, 'No fields to update'),

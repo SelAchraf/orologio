@@ -15,6 +15,7 @@ import type {
   AdminUser,
   AdminUserDetail,
   AdminUserRow,
+  ProfileInput,
   UserInput,
   UserListQuery,
   AdminWilaya,
@@ -46,10 +47,11 @@ function clean(query: object) {
 }
 
 // Auth
-export async function adminLogin(email: string, password: string): Promise<AdminUser> {
+/** Sign-in by username (D-041). */
+export async function adminLogin(username: string, password: string): Promise<AdminUser> {
   const { data } = await api.post<{ user: AdminUser }>(
     `${A}/auth/login`,
-    { email, password },
+    { username, password },
     opts,
   );
   return data.user;
@@ -73,8 +75,8 @@ export function adminMe(): Promise<AdminUser> {
     });
   return meInFlight;
 }
-export async function updateMe(fullName: string): Promise<AdminUser> {
-  const { data } = await api.patch<{ user: AdminUser }>(`${A}/auth/me`, { fullName }, opts);
+export async function updateMe(input: ProfileInput): Promise<AdminUser> {
+  const { data } = await api.patch<{ user: AdminUser }>(`${A}/auth/me`, input, opts);
   return data.user;
 }
 export async function changeOwnPassword(

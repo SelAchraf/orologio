@@ -1,10 +1,11 @@
-import { useRef, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useLoaderData, useNavigate, useRevalidator, useRouteLoaderData } from 'react-router';
 import { useLocale, useT } from '@/lib/i18n';
 import { formatDateTime } from '@/lib/dates';
 import { adminPaths } from '@/lib/paths';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { createUser, deleteUser, resetUserPassword, updateUser } from '@/services/admin';
+import { ApiError } from '@/services/api';
 import type { AdminUserDetail, StaffRole } from '@/types/admin';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Checkbox, Input, Label, Select } from '@/components/ui/Field';
@@ -21,6 +22,12 @@ import {
 import type { AdminLayoutData } from '@/features/admin/AdminLayout';
 import { RoleBadge, UserStatus } from '@/features/admin/users/UserBadges';
 import { PASSWORD_MIN, useUserErrorCodes } from '@/features/admin/users/userErrors';
+import { AccountInput } from '@/features/admin/users/AccountInput';
+import {
+  TAKEN_FIELD,
+  validateAccountFields,
+  type AccountField,
+} from '@/features/admin/users/accountFields';
 
 export interface AdminUserEditData {
   /** null on the "new user" route. */
@@ -47,19 +54,47 @@ export function AdminUserEditPage() {
   usePageMeta(title);
   const list = adminPaths.users(locale);
   const isSelf = user?.id === me.id;
+  /** Field errors: client checks before sending, or the field a *_TAKEN answer points at. */
+  const [errors, setErrors] = useState<Partial<Record<AccountField, string>>>({});
+  // A migrated account may keep its placeholder phone; the person is asked for it at sign-in.
+  const phoneOptional = Boolean(user?.phoneMissing);
+
+  /** Marks the field of a USERNAME_TAKEN / PHONE_TAKEN / EMAIL_TAKEN answer, then lets useAction show it. */
+  function markTaken(err: unknown): never {
+    const field = err instanceof ApiError ? TAKEN_FIELD[err.code] : undefined;
+    if (field && err instanceof ApiError) setErrors({ [field]: codes[err.code] });
+    throw err;
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
-    const form = new FormData(e.currentTarget);
+    const formEl = e.currentTarget;
+    const form = new FormData(formEl);
+    const phone = text(form, 'phone');
+    const values = { username: text(form, 'username'), phone, email: text(form, 'email') };
+    const found = validateAccountFields(
+      phoneOptional && !phone ? { ...values, phone: undefined } : values,
+    );
+    const keys = Object.keys(found) as AccountField[];
+    setErrors(Object.fromEntries(keys.map((k) => [k, t('adminUsers', found[k]!)])));
+    if (keys.length) {
+      formEl.querySelector<HTMLInputElement>(`[name="${keys[0]}"]`)?.focus();
+      return;
+    }
     const details = {
+      username: values.username,
       fullName: text(form, 'fullName'),
-      email: text(form, 'email'),
+      ...(phone ? { phone } : {}),
+      email: values.email || null,
       role: text(form, 'role') as StaffRole,
     };
     if (!user) {
       const ok = await run(
-        () => createUser({ ...details, password: String(form.get('password')) }),
+        () =>
+          createUser({ ...details, phone, password: String(form.get('password')) }).catch(
+            markTaken,
+          ),
         {
           error: t('admin', 'saveError'),
           codes,
@@ -75,7 +110,10 @@ export function AdminUserEditPage() {
       return;
     }
     const ok = await run(
-      () => updateUser(user.id, { ...details, isActive: form.get('isActive') === 'on' }),
+      () =>
+        updateUser(user.id, { ...details, isActive: form.get('isActive') === 'on' }).catch(
+          markTaken,
+        ),
       { success: t('admin', 'saved'), error: t('admin', 'saveError'), codes },
     );
     if (ok) {
@@ -150,34 +188,56 @@ export function AdminUserEditPage() {
             <AccountSummary user={user} />
           </div>
         )}
-        <div>
-          <Label htmlFor="fullName" required>
-            {t('adminUsers', 'fullName')}
-          </Label>
-          <Input
-            id="fullName"
-            name="fullName"
-            defaultValue={user?.fullName ?? ''}
-            required
-            maxLength={120}
-            autoComplete="off"
-          />
-        </div>
-        <div>
-          <Label htmlFor="email" required>
-            {t('adminUsers', 'email')}
-          </Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            dir="ltr"
-            defaultValue={user?.email ?? ''}
-            required
-            maxLength={254}
-            autoComplete="off"
-          />
-        </div>
+        <AccountInput
+          id="username"
+          name="username"
+          label={t('adminUsers', 'username')}
+          hint={t('adminUsers', 'usernameHint')}
+          error={errors.username}
+          defaultValue={user?.username ?? ''}
+          required
+          maxLength={32}
+          dir="ltr"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+        />
+        <AccountInput
+          id="fullName"
+          name="fullName"
+          label={t('adminUsers', 'fullName')}
+          defaultValue={user?.fullName ?? ''}
+          required
+          maxLength={120}
+          autoComplete="off"
+        />
+        <AccountInput
+          id="phone"
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          dir="ltr"
+          label={t('adminUsers', 'phone')}
+          hint={t('adminUsers', phoneOptional ? 'phonePendingAdminHint' : 'phoneHint')}
+          error={errors.phone}
+          defaultValue={user && !user.phoneMissing ? user.phone : ''}
+          required={!phoneOptional}
+          maxLength={32}
+          autoComplete="off"
+        />
+        <AccountInput
+          id="email"
+          name="email"
+          type="text"
+          inputMode="email"
+          dir="ltr"
+          label={t('adminUsers', 'emailOptional')}
+          hint={t('adminUsers', 'emailHint')}
+          error={errors.email}
+          defaultValue={user?.email ?? ''}
+          maxLength={254}
+          autoComplete="off"
+        />
         <div>
           <Label htmlFor="role" required>
             {t('adminUsers', 'role')}

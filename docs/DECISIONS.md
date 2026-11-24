@@ -84,6 +84,7 @@ Record accepted decisions here. Add new decisions with date, context, decision, 
 - CSRF: `SameSite=Strict` plus an `Origin` check on every cookie-authenticated state-changing request; the Origin must equal `CLIENT_ORIGIN`.
 - Rate limiting: login is limited to 10 attempts per IP per 15 minutes.
 - No public admin registration; the first admin is created with `pnpm db:seed` from `ADMIN_EMAIL` / `ADMIN_PASSWORD` (minimum 12 characters).
+- Amended by D-041 (2026-11-24): sign-in is by **username**, not email, and the seed takes `ADMIN_USERNAME` / `ADMIN_PHONE` (`ADMIN_EMAIL` optional). Sessions, cookie, CSRF, hashing and the login rate limit are unchanged.
 - Consequences: Sessions can be revoked by deleting rows. The client and API must share a site in production (same registrable domain) for `SameSite=Strict` cookies to work; a cross-site deployment would require revisiting this decision.
 
 ## D-014 — Toolchain and package manager
@@ -362,3 +363,17 @@ Record accepted decisions here. Add new decisions with date, context, decision, 
   - **Safety rules**, checked on the server in one transaction under a Postgres advisory lock (as D-039): an admin cannot deactivate, demote, delete or reset the password of their own account (409 `SELF_CHANGE`; their own name and password go through "Mon compte"), and the last active admin cannot be deactivated, demoted or deleted (409 `LAST_ADMIN`). A duplicate email is 409 `EMAIL_TAKEN`; emails are trimmed and lower-cased.
   - **Last sign-in.** `lastLoginAt` is set at each successful sign-in and shown in the Utilisateurs list.
 - Consequences: new `User` columns `mustChangePassword` (default false, so the seeded admin is not affected) and `lastLoginAt`, and the `SELLER` enum value (migration `20261124090000_user_roles_seller`). The boutique sale screen now reads the public store settings for the receipt, since a seller cannot read `/admin/settings`. The first admin is still created by `db:seed` (D-013); every later account is created in the panel.
+
+## D-041 — Sign-in by username; every account has a phone
+
+- Date: 2026-11-24
+- Status: Accepted (owner request). **Amends D-013** (sign-in was by email) and extends D-040 (staff accounts).
+- Context: shop staff do not all have or use an email address; the owner wants a short login name and a phone number on every account.
+- Decision:
+  - **Account fields.** `username` (required, unique, the only sign-in identifier: trimmed, lower-cased, 3–32 characters among `a–z`, `0–9`, `.`, `_`, `-`); `fullName` (required); `phone` (required, unique, validated and normalized to the local form with `lib/phone.ts`, the checkout rule); `email` (optional, unique when given, trimmed and lower-cased, contact only); `role` unchanged (ADMIN / SELLER).
+  - **Sign-in.** `POST /admin/auth/login` takes `{ username, password }`; the username is lower-cased before the lookup. Login by email is no longer accepted. The login field is not checked against the username pattern, so an email, an unknown name, a wrong password and a disabled account all get the same 401 "Invalid username or password"; the dummy-hash timing protection and the login rate limit are kept.
+  - **Who edits what.** An admin edits every field of any account (`/admin/users`); a new username ends that user's sessions. Each user edits their own name, phone and email in "Mon compte" (`PATCH /admin/auth/me`); only an admin changes a username or a role. Duplicates are 409 `USERNAME_TAKEN`, `PHONE_TAKEN` or `EMAIL_TAKEN` (from the unique index that failed).
+  - **Migration of existing accounts** (`20261124140000_user_username_phone`): the columns are added nullable; each account, oldest first, gets a username from the part of its email before `@`, lower-cased, any other character replaced by `-`, padded to 3 and cut to 32, with a numeric suffix when taken (`admin`, `admin2`…); the phone gets the unique placeholder `pending-<id>`; then both become NOT NULL and unique, and `email` becomes nullable.
+  - **Placeholder phones.** The API reports `phoneMissing: true` (`/auth/me`, login, the users list and detail) while the phone starts with `pending-`. After sign-in the panel opens the account setup screen (the one used for the forced password change, D-040), which asks for the phone first; the rest of the panel opens once it is saved. The users list shows "À compléter" for such accounts; an admin may also enter the number.
+  - **Seed.** `pnpm db:seed` requires `ADMIN_USERNAME` and `ADMIN_PHONE`, keeps `ADMIN_EMAIL` optional, and is idempotent by username.
+- Consequences: existing admins sign in with the username derived from their email (for example `admin@orologio.local` → `admin`) and must enter their phone at their next sign-in; tell them their username before deploying. The phone requirement is enforced by the panel, not by the API (only the password change is enforced server-side, D-040). Actor names on orders, boutique sales, status history and stock movements still come from `fullName`; nothing reads a user's email.

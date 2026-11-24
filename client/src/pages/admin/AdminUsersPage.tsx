@@ -107,6 +107,7 @@ export function AdminUsersPage() {
             <thead className="text-xs tracking-wider text-muted uppercase">
               <tr className="border-b border-line">
                 <th className="px-4 py-3 text-start">{t('adminUsers', 'name')}</th>
+                <th className="px-4 py-3 text-start">{t('adminUsers', 'contact')}</th>
                 <th className="px-4 py-3 text-start">{t('adminUsers', 'role')}</th>
                 <th className="px-4 py-3 text-start">{t('adminUsers', 'status')}</th>
                 <th className="px-4 py-3 text-start">{t('adminUsers', 'lastLogin')}</th>
@@ -127,8 +128,21 @@ export function AdminUsersPage() {
                         </span>
                       )}
                     </span>
-                    <span className="block text-xs text-muted" dir="ltr">
-                      {u.email}
+                    {/* Inline LTR spans keep Latin values readable and aligned to the start in Arabic. */}
+                    <span className="block text-xs text-muted">
+                      <span dir="ltr">{u.username}</span>
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    <span className="block tabular-nums">
+                      {u.phoneMissing ? (
+                        <span className="text-warning">{t('adminUsers', 'phonePending')}</span>
+                      ) : (
+                        <span dir="ltr">{u.phone}</span>
+                      )}
+                    </span>
+                    <span className="block text-xs text-muted">
+                      {u.email ? <span dir="ltr">{u.email}</span> : t('admin', 'none')}
                     </span>
                   </td>
                   <td className="px-4 py-3">

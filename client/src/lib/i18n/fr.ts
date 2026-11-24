@@ -248,7 +248,7 @@ export const fr = {
     cancel: 'Annuler',
     title: 'Administration',
     login: 'Connexion administrateur',
-    email: 'E-mail',
+    username: "Nom d'utilisateur",
     password: 'Mot de passe',
     signIn: 'Se connecter',
     signingIn: 'Connexion…',
@@ -767,7 +767,7 @@ export const fr = {
       'Compte créé. La personne devra choisir son propre mot de passe à sa première connexion.',
     backToUsers: 'Retour aux utilisateurs',
     search: 'Rechercher',
-    searchPlaceholder: 'Nom ou e-mail',
+    searchPlaceholder: "Nom, nom d'utilisateur, téléphone ou e-mail",
     role: 'Rôle',
     status: 'Statut',
     all: 'Tous',
@@ -779,6 +779,7 @@ export const fr = {
     noUsers: 'Aucun compte pour le moment.',
     noMatch: 'Aucun compte ne correspond à ces filtres.',
     name: 'Nom',
+    contact: 'Contact',
     actions: 'Actions',
     edit: 'Modifier',
     editNamed: 'Modifier le compte de {name}',
@@ -795,7 +796,16 @@ export const fr = {
       'Vendeur : vente boutique et commandes du site. Administrateur : accès complet, y compris le catalogue, les réglages et les utilisateurs.',
     details: 'Compte',
     fullName: 'Nom complet',
+    username: "Nom d'utilisateur",
+    usernameHint:
+      'Sert à se connecter. 3 à 32 caractères : lettres minuscules sans accent, chiffres, point, tiret ou tiret bas.',
+    phone: 'Téléphone',
+    phoneHint: 'Numéro algérien, par exemple 0661 23 45 67.',
+    phonePending: 'À compléter',
+    phonePendingAdminHint:
+      "Pas encore de numéro : la personne le saisira à sa prochaine connexion. Vous pouvez aussi l'indiquer ici.",
     email: 'E-mail',
+    emailOptional: 'E-mail (facultatif)',
     tempPassword: 'Mot de passe temporaire',
     tempPasswordHint:
       'Au moins 12 caractères. Transmettez-le à la personne : elle devra choisir son propre mot de passe à sa première connexion.',
@@ -819,15 +829,26 @@ export const fr = {
       "C'est votre compte. Votre nom et votre mot de passe se modifient depuis « Mon compte ». Un autre administrateur peut changer votre rôle ou vous désactiver.",
     openAccount: 'Ouvrir Mon compte',
     errEmailTaken: 'Un autre compte utilise déjà cette adresse e-mail.',
+    errUsernameTaken: "Ce nom d'utilisateur est déjà pris.",
+    errPhoneTaken: 'Un autre compte utilise déjà ce numéro de téléphone.',
+    errUsernameInvalid:
+      "Nom d'utilisateur invalide : 3 à 32 caractères parmi a–z, 0–9, « . », « _ » et « - ».",
+    errPhoneInvalid: 'Numéro invalide. Saisissez un numéro algérien, par exemple 0661 23 45 67.',
+    errEmailInvalid: 'Adresse e-mail invalide.',
     errLastAdmin: 'Impossible : il doit rester au moins un administrateur actif.',
     errSelfChange:
       'Vous ne pouvez pas désactiver, rétrograder, réinitialiser ou supprimer votre propre compte.',
     errHasHistory: 'Ce compte a un historique : désactivez-le au lieu de le supprimer.',
-    errValidation: 'Vérifiez les champs : le mot de passe doit contenir au moins 12 caractères.',
+    errValidation:
+      "Vérifiez les champs : nom d'utilisateur, téléphone, e-mail, et un mot de passe d'au moins 12 caractères.",
     accountTitle: 'Mon compte',
     profile: 'Profil',
-    emailHint: 'Pour changer votre adresse e-mail, demandez à un administrateur.',
-    nameSaved: 'Nom enregistré.',
+    emailHint:
+      "Sert uniquement à contacter la personne ; la connexion se fait avec le nom d'utilisateur.",
+    profileHint: "Votre nom d'utilisateur et votre rôle sont gérés par un administrateur.",
+    profileSaved: 'Profil enregistré.',
+    phoneMissingNotice:
+      'Votre compte n’a pas encore de numéro de téléphone. Indiquez-le ci-dessous.',
     passwordTitle: 'Mot de passe',
     passwordSessionsHint:
       'Changer votre mot de passe déconnecte vos autres sessions (autres appareils ou navigateurs).',
@@ -845,5 +866,13 @@ export const fr = {
       "Bonjour {name}. Votre compte utilise un mot de passe temporaire. Choisissez le vôtre pour accéder à l'administration.",
     setupTempPassword: 'Mot de passe temporaire',
     setupSubmit: 'Enregistrer et continuer',
+    completeTitle: 'Complétez votre compte',
+    completeHint:
+      "Bonjour {name}. Vous vous connectez désormais avec le nom d'utilisateur « {username} ». Avant de continuer, indiquez votre numéro de téléphone.",
+    phoneStepTitle: 'Votre numéro de téléphone',
+    phoneStepHint:
+      'Il permet à la boutique de vous joindre. Numéro algérien, par exemple 0661 23 45 67.',
+    savePhone: 'Enregistrer le numéro',
+    passwordStepTitle: 'Votre mot de passe',
   },
 } as const;
