@@ -255,7 +255,7 @@ export const fr = {
     loginError: 'Identifiants incorrects ou compte désactivé.',
     loginRateLimited: 'Trop de tentatives. Réessayez dans quelques minutes.',
     logout: 'Se déconnecter',
-    signedInAs: 'Connecté en tant que',
+    accountLabel: 'Mon compte : {name}, {role}',
     navDashboard: 'Tableau de bord',
     navOrders: 'Commandes',
     navBoutique: 'Vente boutique',

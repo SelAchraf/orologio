@@ -253,7 +253,7 @@ export const ar: Dictionary = {
     loginError: 'بيانات الدخول غير صحيحة أو الحساب معطّل.',
     loginRateLimited: 'محاولات كثيرة. حاول مجدداً بعد بضع دقائق.',
     logout: 'تسجيل الخروج',
-    signedInAs: 'متصل بصفتك',
+    accountLabel: 'حسابي: {name}، {role}',
     navDashboard: 'لوحة التحكم',
     navOrders: 'الطلبات',
     navBoutique: 'بيع في المتجر',
