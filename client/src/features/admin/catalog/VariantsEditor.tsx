@@ -5,13 +5,13 @@ import { pick, useLocale, useT } from '@/lib/i18n';
 import { formatPrice } from '@/lib/format';
 import { adminPaths } from '@/lib/paths';
 import { addVariant, deleteVariant, updateVariant } from '@/services/admin';
-import type { Variant } from '@/types/catalog';
-import type { AdminProduct } from '@/types/admin';
+import type { AdminProduct, AdminVariant } from '@/types/admin';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '../useAction';
 import { readVariant } from './form';
 import { VariantFields } from './VariantFields';
+import { barcodeErrorMessage } from './barcodeMessages';
 
 // Container queries: the card sits in the main column of the product page, whose width varies.
 const grid = 'grid gap-3 @md:grid-cols-2 @3xl:grid-cols-4';
@@ -24,7 +24,7 @@ function VariantRow({
   onChanged,
 }: {
   product: AdminProduct;
-  variant: Variant;
+  variant: AdminVariant;
   onChanged: () => void;
 }) {
   const { locale } = useLocale();
@@ -37,6 +37,8 @@ function VariantRow({
   const errors = {
     error: t('admin', 'saveError'),
     conflict: t('adminCatalog', 'variantConflict'),
+    // A SKU equal to another variant's barcode names that variant (D-040).
+    describe: (err: unknown) => barcodeErrorMessage(err, t, locale),
   };
 
   // Opening moves focus to the first field; closing returns it to the Edit button.
@@ -88,6 +90,14 @@ function VariantRow({
           <span className="block text-xs whitespace-nowrap text-muted" dir="ltr">
             {variant.sku}
           </span>
+          {variant.barcodes.length > 0 && (
+            <span
+              className="block text-xs whitespace-nowrap text-muted"
+              title={variant.barcodes.map((b) => b.code).join(', ')}
+            >
+              {t('adminCatalog', 'barcodeCount', { count: variant.barcodes.length })}
+            </span>
+          )}
         </td>
         <td className="px-4 py-3 text-end whitespace-nowrap tabular-nums">
           {formatPrice(variant.price, locale)}
@@ -149,7 +159,11 @@ function VariantRow({
         <tr className="bg-ivory">
           <td colSpan={COLUMNS} className="px-4 pt-1 pb-5">
             <form id={formId} onSubmit={save} className={`${grid} border border-line bg-white p-5`}>
-              <VariantFields prefix={prefix} variant={variant} />
+              <VariantFields
+                prefix={prefix}
+                variant={variant}
+                live={{ productId: product.id, onChanged }}
+              />
               <div className="flex flex-wrap items-center gap-4 @md:col-span-2 @3xl:col-span-4">
                 <Button type="submit" loading={busy} className="px-4 py-2">
                   {t('admin', 'save')}
@@ -181,6 +195,7 @@ function VariantRow({
 }
 
 function AddVariantForm({ product, onChanged }: { product: AdminProduct; onChanged: () => void }) {
+  const { locale } = useLocale();
   const t = useT();
   const { msg, setMsg, busy, run } = useAction();
   // The form stays folded behind one button until the admin asks for it.
@@ -209,6 +224,7 @@ function AddVariantForm({ product, onChanged }: { product: AdminProduct; onChang
       success: t('admin', 'saved'),
       error: t('admin', 'saveError'),
       conflict: t('adminCatalog', 'variantConflict'),
+      describe: (err) => barcodeErrorMessage(err, t, locale),
     });
     if (ok) {
       form.reset();

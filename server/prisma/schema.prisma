@@ -90,6 +90,7 @@ model User {
   ordersCreated    Order[]              @relation("OrderCreatedBy")
   statusChanges    OrderStatusHistory[]
   stockMovements   StockMovement[]
+  barcodesCreated  VariantBarcode[]
 
   @@map("users")
 }
@@ -278,13 +279,30 @@ model ProductVariant {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  product        Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product        Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
   orderItems     OrderItem[]
   stockMovements StockMovement[]
   images         ProductImage[]
+  barcodes       VariantBarcode[]
 
   @@index([productId, sortOrder])
   @@map("product_variants")
+}
+
+/// Supplier barcode of a variant (D-040). `code` is normalized (lib/barcode.ts) and never equals
+/// another variant's SKU (checked by the products service).
+model VariantBarcode {
+  id          String   @id @default(cuid())
+  variantId   String
+  code        String   @unique
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  createdBy User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([variantId])
+  @@map("variant_barcodes")
 }
 
 /// Ledger of stock changes so confirmation/cancellation are idempotent (D-018).

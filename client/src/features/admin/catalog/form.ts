@@ -13,6 +13,7 @@ export function text(form: FormData, key: string) {
 export function readVariant(form: FormData): (VariantInput & { stockQuantity: number }) | null {
   const price = text(form, 'price');
   if (!MONEY_PATTERN.test(price)) return null;
+  const barcodes = form.getAll('barcodes').map(String);
   return {
     sku: text(form, 'sku'),
     nameFr: text(form, 'variantNameFr'),
@@ -22,6 +23,8 @@ export function readVariant(form: FormData): (VariantInput & { stockQuantity: nu
     sortOrder: Math.max(0, Math.floor(Number(text(form, 'sortOrder')) || 0)),
     isActive: form.get('isActive') === 'on',
     isDefault: false,
+    // Chips of the "Codes-barres" field (D-040), already normalized; sent only when present.
+    ...(barcodes.length ? { barcodes } : {}),
   };
 }
 

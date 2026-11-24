@@ -290,7 +290,27 @@ export interface AdminProduct {
   categories: Pick<Category, 'id' | 'slug' | 'nameAr' | 'nameFr'>[];
   attributeValues: (AttributeValueRef & { attribute: AttributeRef })[];
   images: ProductImage[];
-  variants: Variant[];
+  variants: AdminVariant[];
+}
+
+/** Supplier barcode of a variant (D-040); admin payloads only. */
+export interface VariantBarcode {
+  id: string;
+  code: string;
+}
+
+export interface AdminVariant extends Variant {
+  barcodes: VariantBarcode[];
+}
+
+/** How a scan or search term matched a variant (D-040). */
+export type MatchedBy = 'SKU' | 'BARCODE' | 'TEXT';
+
+/** Owner named in a 409 BARCODE_IN_USE (or a SKU clash) response. */
+export interface CodeOwner {
+  sku: string;
+  productNameFr: string;
+  productNameAr: string;
 }
 
 export interface ProductInput {
@@ -315,6 +335,8 @@ export interface VariantInput {
   isDefault: boolean;
   isActive: boolean;
   sortOrder: number;
+  /** Supplier barcodes, sent only when creating a variant (D-040). */
+  barcodes?: string[];
 }
 
 export interface ProductListQuery {
@@ -342,6 +364,8 @@ export interface StockRow {
   stockQuantity: number;
   isActive: boolean;
   updatedAt: string;
+  /** Present on inventory search results: exact SKU/barcode matches come first (D-040). */
+  matchedBy?: MatchedBy;
   product: {
     id: string;
     slug: string;
@@ -394,6 +418,7 @@ export interface BoutiqueVariant {
   nameFr: string;
   price: string;
   stockQuantity: number;
+  matchedBy: MatchedBy;
   product: {
     id: string;
     nameAr: string;

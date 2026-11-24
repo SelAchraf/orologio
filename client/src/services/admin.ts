@@ -28,6 +28,7 @@ import type {
   StockMovement,
   StockMovementsQuery,
   StockRow,
+  VariantBarcode,
   VariantInput,
 } from '@/types/admin';
 
@@ -262,6 +263,30 @@ export async function deleteVariant(productId: string, variantId: string): Promi
     opts,
   );
   return data.product;
+}
+
+// Catalog: variant barcodes (D-040)
+export async function addVariantBarcode(
+  productId: string,
+  variantId: string,
+  code: string,
+): Promise<VariantBarcode & { createdAt: string }> {
+  const { data } = await api.post<{ barcode: VariantBarcode & { createdAt: string } }>(
+    `${A}/products/${id(productId)}/variants/${id(variantId)}/barcodes`,
+    { code },
+    opts,
+  );
+  return data.barcode;
+}
+export async function deleteVariantBarcode(
+  productId: string,
+  variantId: string,
+  barcodeId: string,
+): Promise<void> {
+  await api.delete(
+    `${A}/products/${id(productId)}/variants/${id(variantId)}/barcodes/${id(barcodeId)}`,
+    opts,
+  );
 }
 
 // Catalog: images

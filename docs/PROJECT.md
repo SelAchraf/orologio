@@ -85,12 +85,13 @@ WhatsApp ordering is removed (D-034 supersedes D-020 and D-024). The store Whats
 ### 4.7 Informational pages
 
 - About.
-- Contact.
 - FAQ.
 - Shipping/delivery policy.
 - Returns and exchanges policy.
 - Privacy policy.
 - Terms and conditions.
+
+No separate Contact page (owner decision, 2026-11-23): contact details are shown in the footer and the FAQ contact block.
 
 Policy wording and actual delivery promises must be supplied or approved by the store owner; do not invent legal terms or delivery guarantees.
 
@@ -115,7 +116,8 @@ Policy wording and actual delivery promises must be supplied or approved by the 
 - Create, edit, archive/unpublish, and manage products.
 - Manage categories.
 - Manage product images.
-- Manage variants if required.
+- Search products by name, SKU or barcode.
+- Manage variants if required. Each variant has one internal SKU (shown on receipts and orders) and any number of supplier barcodes (D-040): the variant form has a "Codes-barres" field where each scan becomes a chip; Enter in the SKU field moves to the next field instead of saving; a price that looks like a barcode (8+ digits, no separator) is refused.
 - Set prices in DZD.
 - Manage stock.
 
@@ -130,7 +132,7 @@ Policy wording and actual delivery promises must be supplied or approved by the 
 
 ### 5.4.1 Boutique sale ("Vente boutique", D-034)
 
-- Find a variant by SKU (a barcode scanner typing the SKU then Enter adds it), product name or brand; see its image, name, version, price and available stock.
+- Find a variant by scanning its SKU or one of its barcodes (then Enter adds it; codes are normalized, so AZERTY input, Arabic digits and UPC/EAN forms all match, D-040), or by product name or brand; see its image, name, version, price and available stock. A scanned code that matches nothing can be attached to a variant on the spot, and the line is then added. The same scan works in "Ajuster le stock".
 - Add lines with a quantity that cannot exceed the available stock; change or remove lines.
 - Prices come from the database only. An optional discount in DZD applies to the whole sale (never below 0, never above the subtotal).
 - Payment method: cash or card. Customer name and phone are optional (the phone is validated when given). Optional internal note.
