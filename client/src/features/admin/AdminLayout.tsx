@@ -16,6 +16,8 @@ import {
   SlidersHorizontal,
   Store,
   Truck,
+  UserRound,
+  Users,
   Watch,
   X,
   type LucideIcon,
@@ -23,7 +25,8 @@ import {
 import { useLocale, useT } from '@/lib/i18n';
 import { adminPaths, paths } from '@/lib/paths';
 import { adminLogout } from '@/services/admin';
-import type { AdminUser } from '@/types/admin';
+import type { AdminUser, StaffRole } from '@/types/admin';
+import { ADMIN_ONLY, ALL_STAFF, navForRole } from './access';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 
 export interface AdminLayoutData {
@@ -74,28 +77,85 @@ export function AdminLayout() {
   // Read before the first paint, so the sidebar never flashes at the wrong width.
   const [collapsed, setCollapsed] = useState(readCollapsed);
 
-  const items: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
+  const allItems: {
+    to: string;
+    label: string;
+    icon: LucideIcon;
+    roles: readonly StaffRole[];
+    end?: boolean;
+  }[] = [
     {
       to: adminPaths.dashboard(locale),
       label: t('admin', 'navDashboard'),
       icon: LayoutDashboard,
+      roles: ADMIN_ONLY,
       end: true,
     },
-    { to: adminPaths.boutique(locale), label: t('admin', 'navBoutique'), icon: ScanBarcode },
-    { to: adminPaths.orders(locale), label: t('admin', 'navOrders'), icon: ShoppingBag, end: true },
-    { to: adminPaths.products(locale), label: t('admin', 'navProducts'), icon: Watch },
-    { to: adminPaths.categories(locale), label: t('admin', 'navCategories'), icon: FolderTree },
-    { to: adminPaths.brands(locale), label: t('admin', 'navBrands'), icon: BadgeCheck },
+    {
+      to: adminPaths.boutique(locale),
+      label: t('admin', 'navBoutique'),
+      icon: ScanBarcode,
+      roles: ALL_STAFF,
+    },
+    {
+      to: adminPaths.orders(locale),
+      label: t('admin', 'navOrders'),
+      icon: ShoppingBag,
+      roles: ALL_STAFF,
+      end: true,
+    },
+    {
+      to: adminPaths.products(locale),
+      label: t('admin', 'navProducts'),
+      icon: Watch,
+      roles: ADMIN_ONLY,
+    },
+    {
+      to: adminPaths.categories(locale),
+      label: t('admin', 'navCategories'),
+      icon: FolderTree,
+      roles: ADMIN_ONLY,
+    },
+    {
+      to: adminPaths.brands(locale),
+      label: t('admin', 'navBrands'),
+      icon: BadgeCheck,
+      roles: ADMIN_ONLY,
+    },
     {
       to: adminPaths.attributes(locale),
       label: t('admin', 'navAttributes'),
       icon: SlidersHorizontal,
+      roles: ADMIN_ONLY,
     },
-    { to: adminPaths.inventory(locale), label: t('admin', 'navInventory'), icon: Boxes },
-    { to: adminPaths.delivery(locale), label: t('admin', 'navDelivery'), icon: Truck },
-    { to: adminPaths.settings(locale), label: t('admin', 'navSettings'), icon: Settings },
-    { to: adminPaths.pages(locale), label: t('admin', 'navPages'), icon: FileText },
+    {
+      to: adminPaths.inventory(locale),
+      label: t('admin', 'navInventory'),
+      icon: Boxes,
+      roles: ADMIN_ONLY,
+    },
+    {
+      to: adminPaths.delivery(locale),
+      label: t('admin', 'navDelivery'),
+      icon: Truck,
+      roles: ADMIN_ONLY,
+    },
+    {
+      to: adminPaths.settings(locale),
+      label: t('admin', 'navSettings'),
+      icon: Settings,
+      roles: ADMIN_ONLY,
+    },
+    {
+      to: adminPaths.pages(locale),
+      label: t('admin', 'navPages'),
+      icon: FileText,
+      roles: ADMIN_ONLY,
+    },
+    { to: adminPaths.users(locale), label: t('admin', 'navUsers'), icon: Users, roles: ADMIN_ONLY },
   ];
+  // A seller sees only the boutique sale and orders (D-040); the server enforces the same rule.
+  const items = navForRole(allItems, user.role);
 
   // Phones: Escape closes the open menu and puts focus back on its button.
   useEffect(() => {
@@ -246,7 +306,23 @@ export function AdminLayout() {
             <div className={rail ? 'lg:hidden' : ''}>
               <p className="text-xs text-muted">{t('admin', 'signedInAs')}</p>
               <p className="truncate font-medium">{user.fullName}</p>
+              <p className="text-xs text-muted">{t('adminUsers', `role_${user.role}`)}</p>
             </div>
+            <NavLink
+              to={adminPaths.account(locale)}
+              onClick={() => setOpen(false)}
+              {...railName(t('admin', 'navAccount'))}
+              className={({ isActive }) =>
+                `mt-2 inline-flex min-h-10 items-center gap-1.5 text-sm transition-colors ${
+                  isActive
+                    ? 'text-forest underline underline-offset-4'
+                    : 'text-charcoal hover:text-forest'
+                } ${rail ? 'lg:mt-0 lg:size-10 lg:justify-center' : ''}`
+              }
+            >
+              <UserRound className="size-4 shrink-0" aria-hidden="true" />
+              <span className={labelClass}>{t('admin', 'navAccount')}</span>
+            </NavLink>
             <div
               className={`mt-3 flex items-center justify-between gap-3 ${rail ? 'lg:mt-0 lg:flex-col lg:gap-1' : ''}`}
             >

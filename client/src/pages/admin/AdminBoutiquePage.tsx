@@ -9,14 +9,16 @@ import { normalizeAlgerianPhone } from '@/lib/phone';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { createBoutiqueSale, searchBoutiqueVariants } from '@/services/admin';
 import { ApiError } from '@/services/api';
-import type { AdminSettings, BoutiqueSale, BoutiqueVariant } from '@/types/admin';
+import type { StoreSettings } from '@/types/catalog';
+import type { BoutiqueSale, BoutiqueVariant } from '@/types/admin';
 import { Button } from '@/components/ui/Button';
 import { Input, Label } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 import { QuantityStepper } from '@/components/cart/QuantityStepper';
 
 export interface AdminBoutiqueData {
-  settings: AdminSettings;
+  /** Public store settings: sellers cannot read the admin settings (D-040). */
+  settings: StoreSettings;
 }
 
 interface Line {
@@ -492,7 +494,7 @@ function SaleDone({
   orderHref,
 }: {
   sale: BoutiqueSale;
-  settings: AdminSettings;
+  settings: StoreSettings;
   onNewSale: () => void;
   orderHref: string;
 }) {

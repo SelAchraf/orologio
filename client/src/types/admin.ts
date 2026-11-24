@@ -17,11 +17,41 @@ export type PaymentMethod = 'COD' | 'CASH' | 'CARD';
 /** Website deliveries, or IN_STORE for a boutique sale. */
 export type OrderDeliveryType = DeliveryType | 'IN_STORE';
 
+/** Roles that can sign in to the admin panel (D-040). */
+export type StaffRole = 'ADMIN' | 'SELLER';
+
 export interface AdminUser {
   id: string;
   fullName: string;
   email: string;
-  role: 'ADMIN' | 'CUSTOMER';
+  role: StaffRole;
+  /** True until the person replaces a password set by an admin (D-040). */
+  mustChangePassword: boolean;
+}
+
+/** A staff account in the Utilisateurs list (D-040). Never carries the password hash. */
+export interface AdminUserRow extends AdminUser {
+  isActive: boolean;
+  lastLoginAt: string | null;
+  createdAt: string;
+}
+
+export interface AdminUserDetail extends AdminUserRow {
+  /** Recorded orders, status changes or stock movements: the account can only be deactivated. */
+  hasHistory: boolean;
+}
+
+export interface UserListQuery {
+  page?: number;
+  search?: string;
+  role?: StaffRole;
+  status?: 'active' | 'inactive';
+}
+
+export interface UserInput {
+  fullName: string;
+  email: string;
+  role: StaffRole;
 }
 
 export interface UserRef {

@@ -2,13 +2,13 @@ import { Logo } from '@/components/ui/Logo';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { useLocale, useT } from '@/lib/i18n';
-import { adminPaths } from '@/lib/paths';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { adminLogin } from '@/services/admin';
 import { ApiError } from '@/services/api';
 import { Button } from '@/components/ui/Button';
 import { Input, Label } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
+import { afterSignInPath } from '@/features/admin/access';
 
 export function AdminLoginPage() {
   const { locale } = useLocale();
@@ -24,8 +24,12 @@ export function AdminLoginPage() {
     setBusy(true);
     const form = new FormData(e.currentTarget);
     try {
-      await adminLogin(String(form.get('email') ?? ''), String(form.get('password') ?? ''));
-      navigate(adminPaths.dashboard(locale), { replace: true });
+      const user = await adminLogin(
+        String(form.get('email') ?? ''),
+        String(form.get('password') ?? ''),
+      );
+      // Forced password change first, then the dashboard (admin) or the boutique sale (seller).
+      navigate(afterSignInPath(user, locale), { replace: true });
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 429

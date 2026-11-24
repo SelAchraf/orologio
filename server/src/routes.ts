@@ -20,7 +20,8 @@ import { adminDeliveryRouter, publicDeliveryRouter } from './modules/delivery/de
 import { publicOrdersRouter } from './modules/orders/orders.router.js';
 import { adminOrdersRouter } from './modules/orders/admin-orders.router.js';
 import { adminBoutiqueRouter } from './modules/boutique/boutique.router.js';
-import { requireAuth, requireRole } from './middleware/auth.js';
+import { adminUsersRouter } from './modules/users/users.router.js';
+import { requireAuth, requirePasswordChanged, requireRole } from './middleware/auth.js';
 
 /** All API routes, mounted under /api/v1. */
 export const apiRouter = Router();
@@ -36,21 +37,27 @@ apiRouter.use('/pages', publicPagesRouter);
 apiRouter.use('/delivery-rates', publicDeliveryRouter);
 apiRouter.use('/orders', publicOrdersRouter);
 
-// Admin: authentication endpoints are public; everything else under /admin requires ADMIN.
+// Admin (D-040): authentication endpoints are public (each guards itself). Everything else needs a
+// session whose password is not waiting to be changed; sellers reach only orders and boutique sales.
 export const adminRouter = Router();
 adminRouter.use('/auth', authRouter);
-adminRouter.use(requireAuth, requireRole('ADMIN'));
+adminRouter.use(requireAuth, requirePasswordChanged);
+
+const staff = requireRole('ADMIN', 'SELLER');
+adminRouter.use('/orders', staff, adminOrdersRouter);
+adminRouter.use('/boutique-sales', staff, adminBoutiqueRouter);
+
+adminRouter.use(requireRole('ADMIN'));
 adminRouter.use('/categories', adminCategoriesRouter);
 adminRouter.use('/brands', adminBrandsRouter);
 adminRouter.use('/products', adminProductsRouter);
 adminRouter.use('/attributes', adminAttributesRouter);
 adminRouter.use('/inventory', adminInventoryRouter);
 adminRouter.use('/delivery-rates', adminDeliveryRouter);
-adminRouter.use('/orders', adminOrdersRouter);
-adminRouter.use('/boutique-sales', adminBoutiqueRouter);
 adminRouter.use('/settings', adminSettingsRouter);
 adminRouter.use('/pages', adminPagesRouter);
 adminRouter.use('/faq', adminFaqRouter);
 adminRouter.use('/dashboard', adminDashboardRouter);
+adminRouter.use('/users', adminUsersRouter);
 
 apiRouter.use('/admin', adminRouter);

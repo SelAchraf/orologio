@@ -100,7 +100,13 @@ Policy wording and actual delivery promises must be supplied or approved by the 
 
 - Protected admin sign-in.
 - Server-side role authorization.
-- No public admin registration.
+- No public admin registration. The first administrator is created from the command line (D-013); every other account is created by an administrator in the panel (D-040).
+- Two staff roles (D-040):
+  - **Administrateur** — full access: catalog, stock, orders, boutique sales, delivery fees, store settings, pages, dashboard and user accounts.
+  - **Vendeur** — records boutique sales and handles website orders (list, details, status, internal note). No access to the catalog, stock, delivery fees, settings, pages, FAQ, dashboard or users. "Vente boutique" is their first screen.
+- User accounts ("Utilisateurs", administrators only): create an account with a temporary password (12 characters at least) that the person must replace at first sign-in; edit name, email and role; deactivate (ends the person's sessions at once; their history is kept); reset a password; delete only an account with no recorded activity. The list shows role, status, whether a password change is pending, and the last sign-in.
+- Safety: an administrator cannot deactivate, demote, reset or delete their own account, and the last active administrator cannot be deactivated, demoted or deleted.
+- "Mon compte": every user changes their own name and password (current password required; other sessions are signed out).
 
 ### 5.2 Overview
 

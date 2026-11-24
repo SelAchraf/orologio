@@ -59,6 +59,21 @@ export function requireRole(...roles: UserRole[]): RequestHandler {
   };
 }
 
+/**
+ * Blocks a user whose password was set by an admin until they choose their own (D-040).
+ * Must run after requireAuth; `/admin/auth/*` stays reachable so they can do it.
+ */
+export const requirePasswordChanged: RequestHandler = (_req, res, next) => {
+  const user = res.locals.user as SessionUser | undefined;
+  if (!user) return next(AppError.unauthorized());
+  if (user.mustChangePassword) {
+    return next(
+      new AppError(403, 'PASSWORD_CHANGE_REQUIRED', 'Choose a new password before continuing'),
+    );
+  }
+  next();
+};
+
 export function currentUser(res: { locals: Record<string, unknown> }): SessionUser {
   return res.locals.user as SessionUser;
 }

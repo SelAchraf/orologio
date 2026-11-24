@@ -3,10 +3,17 @@ import request from 'supertest';
 import { createApp } from '../../app.js';
 import { env } from '../../config/env.js';
 import { prisma } from '../../lib/prisma.js';
-import { createTestUser, deleteTestUsers, TEST_PASSWORD } from '../../test/users.js';
+import {
+  createTestUser,
+  deleteTestUsers,
+  TEST_PASSWORD,
+  testSessionCookie,
+} from '../../test/users.js';
 
 const ADMIN = 'auth-admin@test.local';
 const DISABLED = 'auth-disabled@test.local';
+const SELF = 'auth-self@test.local';
+const PASSWORD = '/api/v1/admin/auth/password';
 const LOGIN = '/api/v1/admin/auth/login';
 const ME = '/api/v1/admin/auth/me';
 const LOGOUT = '/api/v1/admin/auth/logout';
@@ -19,13 +26,15 @@ async function loginAs(email: string, password = TEST_PASSWORD) {
   return { res, cookie };
 }
 
+let adminId: string;
+
 beforeAll(async () => {
-  await createTestUser(ADMIN);
+  adminId = (await createTestUser(ADMIN)).id;
   await createTestUser(DISABLED, { isActive: false });
 });
 
 afterAll(async () => {
-  await deleteTestUsers(ADMIN, DISABLED);
+  await deleteTestUsers(ADMIN, DISABLED, SELF);
 });
 
 describe('admin auth', () => {
@@ -37,12 +46,20 @@ describe('admin auth', () => {
       fullName: 'Test User',
       email: ADMIN,
       role: 'ADMIN',
+      mustChangePassword: false,
     });
     expect(res.body.user.passwordHash).toBeUndefined();
     expect(cookie).toMatch(/orologio_admin_session=/);
     expect(cookie).toMatch(/HttpOnly/);
     expect(cookie).toMatch(/SameSite=Strict/);
     expect(cookie).toMatch(/Path=\/api\/v1\/admin/);
+  });
+
+  it('records the last login date', async () => {
+    const before = Date.now();
+    await loginAs(ADMIN);
+    const user = await prisma.user.findUniqueOrThrow({ where: { email: ADMIN } });
+    expect(user.lastLoginAt?.getTime()).toBeGreaterThanOrEqual(before - 1000);
   });
 
   it('rejects a wrong password, an unknown email, and a disabled account alike', async () => {
@@ -67,7 +84,7 @@ describe('admin auth', () => {
   });
 
   it('returns the current user with a session cookie and 401 without', async () => {
-    const { cookie } = await loginAs(ADMIN);
+    const cookie = await testSessionCookie(adminId);
     const withCookie = await request(app).get(ME).set('Cookie', cookie);
     expect(withCookie.status).toBe(200);
     expect(withCookie.body.user.email).toBe(ADMIN);
@@ -81,7 +98,7 @@ describe('admin auth', () => {
   });
 
   it('blocks state-changing requests without a trusted Origin (CSRF)', async () => {
-    const { cookie } = await loginAs(ADMIN);
+    const cookie = await testSessionCookie(adminId);
     const noOrigin = await request(app).post(LOGOUT).set('Cookie', cookie);
     expect(noOrigin.status).toBe(403);
 
@@ -93,7 +110,7 @@ describe('admin auth', () => {
   });
 
   it('logs out, deleting the session server-side', async () => {
-    const { cookie } = await loginAs(ADMIN);
+    const cookie = await testSessionCookie(adminId);
     const res = await request(app)
       .post(LOGOUT)
       .set('Cookie', cookie)
@@ -105,7 +122,7 @@ describe('admin auth', () => {
   });
 
   it('rejects an expired session', async () => {
-    const { cookie } = await loginAs(ADMIN);
+    const cookie = await testSessionCookie(adminId);
     const user = await prisma.user.findUniqueOrThrow({ where: { email: ADMIN } });
     await prisma.session.updateMany({
       where: { userId: user.id },
@@ -113,5 +130,75 @@ describe('admin auth', () => {
     });
     const res = await request(app).get(ME).set('Cookie', cookie);
     expect(res.status).toBe(401);
+  });
+});
+
+describe('own account (D-040)', () => {
+  const NEW_PASSWORD = 'a-brand-new-password';
+  let userId: string;
+
+  beforeAll(async () => {
+    userId = (await createTestUser(SELF, { role: 'SELLER' })).id;
+  });
+
+  const send = (req: request.Test, cookie: string) =>
+    req.set('Cookie', cookie).set('Origin', env.CLIENT_ORIGIN);
+
+  it('changes the display name', async () => {
+    const cookie = await testSessionCookie(userId);
+    const res = await send(request(app).patch(ME), cookie).send({ fullName: '  Karim S.  ' });
+    expect(res.status).toBe(200);
+    expect(res.body.user).toMatchObject({ fullName: 'Karim S.', email: SELF, role: 'SELLER' });
+
+    const empty = await send(request(app).patch(ME), cookie).send({ fullName: '   ' });
+    expect(empty.status).toBe(400);
+    const extra = await send(request(app).patch(ME), cookie).send({ fullName: 'A', role: 'ADMIN' });
+    expect(extra.status).toBe(400);
+    expect((await request(app).patch(ME).send({ fullName: 'A' })).status).toBe(401);
+  });
+
+  it('refuses a wrong current password, a short one and the same one', async () => {
+    const cookie = await testSessionCookie(userId);
+    const wrong = await send(request(app).post(PASSWORD), cookie).send({
+      currentPassword: 'not-the-password',
+      newPassword: NEW_PASSWORD,
+    });
+    expect(wrong.status).toBe(401);
+    expect(wrong.body.error.code).toBe('INVALID_CURRENT_PASSWORD');
+
+    const short = await send(request(app).post(PASSWORD), cookie).send({
+      currentPassword: TEST_PASSWORD,
+      newPassword: 'short',
+    });
+    expect(short.status).toBe(400);
+
+    const same = await send(request(app).post(PASSWORD), cookie).send({
+      currentPassword: TEST_PASSWORD,
+      newPassword: TEST_PASSWORD,
+    });
+    expect(same.status).toBe(400);
+    expect(same.body.error.code).toBe('SAME_PASSWORD');
+  });
+
+  it('changes the password, keeps this session and ends the others', async () => {
+    await prisma.user.update({ where: { id: userId }, data: { mustChangePassword: true } });
+    const current = await testSessionCookie(userId);
+    const other = await testSessionCookie(userId);
+
+    const res = await send(request(app).post(PASSWORD), current).send({
+      currentPassword: TEST_PASSWORD,
+      newPassword: NEW_PASSWORD,
+    });
+    expect(res.status).toBe(200);
+    expect(res.body.user.mustChangePassword).toBe(false);
+
+    expect((await request(app).get(ME).set('Cookie', current)).status).toBe(200);
+    expect((await request(app).get(ME).set('Cookie', other)).status).toBe(401);
+    expect(await prisma.session.count({ where: { userId } })).toBe(1);
+
+    const { res: oldLogin } = await loginAs(SELF, TEST_PASSWORD);
+    expect(oldLogin.status).toBe(401);
+    const { res: newLogin } = await loginAs(SELF, NEW_PASSWORD);
+    expect(newLogin.status).toBe(200);
   });
 });

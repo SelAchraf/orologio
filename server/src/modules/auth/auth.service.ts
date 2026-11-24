@@ -10,6 +10,8 @@ export interface SessionUser {
   fullName: string;
   email: string;
   role: UserRole;
+  /** True until the person replaces a password set by an admin (D-040). */
+  mustChangePassword: boolean;
 }
 
 export interface SessionContext {
@@ -17,7 +19,13 @@ export interface SessionContext {
   userAgent?: string | undefined;
 }
 
-const userSelect = { id: true, fullName: true, email: true, role: true } as const;
+export const userSelect = {
+  id: true,
+  fullName: true,
+  email: true,
+  role: true,
+  mustChangePassword: true,
+} as const;
 
 function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
@@ -40,21 +48,30 @@ export async function login(
     throw AppError.unauthorized('Invalid email or password');
   }
 
+  const { token, expiresAt } = await createSession(user.id, context);
+  await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+
+  const { passwordHash: _hash, isActive: _active, ...publicUser } = user;
+  return { token, expiresAt, user: publicUser };
+}
+
+/** Opens a session for a user. Returns the raw token for the cookie; only its hash is stored. */
+export async function createSession(
+  userId: string,
+  context: SessionContext = {},
+): Promise<{ token: string; expiresAt: Date }> {
   const token = randomBytes(32).toString('base64url');
   const expiresAt = new Date(Date.now() + env.SESSION_TTL_HOURS * 60 * 60 * 1000);
-
   await prisma.session.create({
     data: {
       tokenHash: hashToken(token),
-      userId: user.id,
+      userId,
       expiresAt,
       ipAddress: context.ipAddress ?? null,
       userAgent: context.userAgent?.slice(0, 512) ?? null,
     },
   });
-
-  const { passwordHash: _hash, isActive: _active, ...publicUser } = user;
-  return { token, expiresAt, user: publicUser };
+  return { token, expiresAt };
 }
 
 /** Resolves a cookie token to its user, or null when missing, expired, or the user is disabled. */
@@ -79,6 +96,45 @@ export async function getSessionUser(token: string): Promise<SessionUser | null>
 
 export async function logout(token: string): Promise<void> {
   await prisma.session.deleteMany({ where: { tokenHash: hashToken(token) } });
+}
+
+/** Changes the signed-in user's display name. */
+export function updateProfile(userId: string, fullName: string): Promise<SessionUser> {
+  return prisma.user.update({ where: { id: userId }, data: { fullName }, select: userSelect });
+}
+
+/**
+ * Self-service password change (D-040): checks the current password, stores the new one, clears
+ * `mustChangePassword` and ends every other session of the user, keeping the one in use.
+ */
+export async function changePassword(
+  userId: string,
+  currentToken: string,
+  currentPassword: string,
+  newPassword: string,
+): Promise<SessionUser> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { passwordHash: true },
+  });
+  if (!user || !(await verifyPassword(user.passwordHash, currentPassword))) {
+    throw new AppError(401, 'INVALID_CURRENT_PASSWORD', 'The current password is incorrect');
+  }
+  if (newPassword === currentPassword) {
+    throw new AppError(400, 'SAME_PASSWORD', 'The new password must differ from the current one');
+  }
+  const passwordHash = await hashPassword(newPassword);
+  const [updated] = await prisma.$transaction([
+    prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash, mustChangePassword: false },
+      select: userSelect,
+    }),
+    prisma.session.deleteMany({
+      where: { userId, NOT: { tokenHash: hashToken(currentToken) } },
+    }),
+  ]);
+  return updated;
 }
 
 export async function deleteExpiredSessions(): Promise<number> {

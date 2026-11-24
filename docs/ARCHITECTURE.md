@@ -95,7 +95,7 @@ Keep modules aligned with actual complexity. Do not create empty folders or boil
 The authoritative schema is `server/prisma/schema.prisma`; migrations live in `server/prisma/migrations/`. Summary of what was implemented, applying D-015 to D-021:
 
 - Localized text uses explicit `nameAr`/`nameFr`, `descriptionAr`/`descriptionFr` columns.
-- `User` (admins now, `CUSTOMER` role reserved), `Brand`, `Category`, `Product`, `ProductCategory` (many-to-many), `ProductImage` (Cloudinary `publicId`), `ProductVariant`, `StockMovement`, `DeliveryRate`, `Order`, `OrderItem`, `OrderStatusHistory`, `StoreSetting` (single row), `Page` (about, FAQ, policies), `FaqItem` (FAQ questions, D-037).
+- `User` (staff accounts with role `ADMIN` or `SELLER`, D-040; `CUSTOMER` role reserved; `mustChangePassword`, `lastLoginAt`), `Brand`, `Category`, `Product`, `ProductCategory` (many-to-many), `ProductImage` (Cloudinary `publicId`), `ProductVariant`, `StockMovement`, `DeliveryRate`, `Order`, `OrderItem`, `OrderStatusHistory`, `StoreSetting` (single row), `Page` (about, FAQ, policies), `FaqItem` (FAQ questions, D-037).
 - Every product has at least one variant. Price (`Decimal(12,2)`) and `stockQuantity` live on the variant only. Variants are labelled (`nameAr`/`nameFr`) rather than modelled as structured option/value tables; add option tables only if the catalog proves to need them.
 - `ProductImage.variantId` (nullable, `onDelete: SetNull`, indexed) links an image to the variant it shows; `null` means shared by every variant, and deleting a variant leaves its images as shared images (D-029, migration `20261118131644_variant_images`). Images always stay on the product.
 - `StockMovement` is a signed ledger with `@@unique([orderId, variantId, type])`, which makes confirmation decrements and cancellation restores idempotent.
@@ -276,12 +276,41 @@ Stock movements (2026-11-19): `GET /admin/inventory/movements` is the admin stoc
 
 Featured products (2026-11-22, D-039): `GET /admin/products` accepts `isFeatured=true|false` and every response carries `featured: { count, max }` (all products with `isFeatured`, published or not; `max` = 8). `POST /admin/products` and `PATCH /admin/products/:id` refuse to feature a product once 8 are featured: 409 with code `FEATURED_LIMIT` and `details.max`. Saving a product that is already featured never needs a free slot. The check runs inside the product transaction under a Postgres advisory lock, so two saves cannot take the last slot together.
 
-Boutique sales (D-034, 2026-11-19), admin only (`requireAuth` + `requireRole('ADMIN')`, Origin check on the POST):
+Boutique sales (D-034, 2026-11-19), admins and sellers (`requireAuth` + `requireRole('ADMIN', 'SELLER')` since D-040, Origin check on the POST):
 
 - `GET /admin/boutique-sales/variants?search=` — active variants (product published or not) whose SKU, variant name, product name or brand contains the term; an exact SKU match comes first; at most 20. Each row: `id`, `sku`, `nameFr`/`nameAr`, `price`, `stockQuantity`, `product { id, nameFr, nameAr, brand, imageUrl }`.
 - `POST /admin/boutique-sales` — body `{ clientRequestId (uuid), lines: [{ variantId, quantity }] (1–20 lines, 1–20 each, no duplicates), paymentMethod: CASH | CARD, discount?, customerName?, customerPhone?, internalNote? }`, strict (any price field is a 400). 201 with `{ sale }` (order number, status, payment method, customer, subtotal, discount, total, items, `createdBy`), or 200 with the first sale for a repeated `clientRequestId`. Rejections: 409 `ITEMS_UNAVAILABLE` (inactive or unknown variant), 409 `INSUFFICIENT_STOCK` (`details: [{ variantId, sku, availableQuantity? }]`), 400 `INVALID_DISCOUNT` (above the subtotal), 400 `VALIDATION_ERROR`.
 - `GET /admin/orders?source=WEBSITE|BOUTIQUE` filters by channel; list rows carry `paymentMethod`, and detail adds `discount`.
 - `GET /admin/dashboard`: `newOrders7d { WEBSITE, BOUTIQUE }`; `revenue.{today,last30Days,allTime}` = `{ deliveredOrders, revenue, collected, byChannel: { WEBSITE, BOUTIQUE: { …, byPayment: { CASH, CARD } } } }` (revenue rule in D-034).
+
+Staff accounts and roles (D-040, 2026-11-24):
+
+- `User.role`: `ADMIN` | `SELLER` (`CUSTOMER` reserved, D-015). `User.mustChangePassword` (boolean, default false) is set when an admin creates the account or resets its password, and cleared when its owner changes it. `User.lastLoginAt` is set on each successful sign-in.
+- Middleware order under `/admin` (`routes.ts`): `/auth` first (each endpoint guards itself), then `requireAuth` + `requirePasswordChanged` (403 `PASSWORD_CHANGE_REQUIRED` while `mustChangePassword`), then `requireRole('ADMIN', 'SELLER')` for `/orders` and `/boutique-sales`, then `requireRole('ADMIN')` for everything else.
+
+| Admin area                                                                                                                               | ADMIN | SELLER |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ----- | ------ |
+| `/admin/auth/*` (sign-in, `me`, own name and password)                                                                                   | yes   | yes    |
+| `/admin/boutique-sales`                                                                                                                  | yes   | yes    |
+| `/admin/orders` (list, detail, status, internal note)                                                                                    | yes   | yes    |
+| `/admin/dashboard`, `/products`, `/categories`, `/brands`, `/attributes`, `/inventory`, `/delivery-rates`, `/settings`, `/pages`, `/faq` | yes   | 403    |
+| `/admin/users`                                                                                                                           | yes   | 403    |
+
+Auth endpoints added by D-040 (both `requireAuth`, Origin check):
+
+- `PATCH /admin/auth/me` — body `{ fullName }` (strict, 1–120 characters, trimmed). 200 `{ user }`.
+- `POST /admin/auth/password` — body `{ currentPassword, newPassword }` (strict; `newPassword` uses `passwordPolicy`, 12–256). Rate-limited 10 per IP per 15 minutes (`passwordChangeRateLimit`, its own counter). 401 `INVALID_CURRENT_PASSWORD`, 400 `SAME_PASSWORD`. Clears `mustChangePassword`, deletes the user's other sessions and keeps the current one. 200 `{ user }`.
+- `SessionUser` (login, `GET /me`) now carries `mustChangePassword`.
+
+`/admin/users` (ADMIN only; staff accounts only, `CUSTOMER` rows are never listed or changed):
+
+- `GET /` — `page`, `pageSize`, `search` (name or email, case-insensitive), `role` (`ADMIN` | `SELLER`), `status` (`active` | `inactive`). `{ users, meta }`; each row: `id`, `fullName`, `email`, `role`, `isActive`, `mustChangePassword`, `lastLoginAt`, `createdAt` (never the hash). Active accounts first, then by name.
+- `GET /:id` — the same fields plus `hasHistory` (the user created an order, changed a status or made a stock movement).
+- `POST /` — `{ fullName, email, role: ADMIN | SELLER, password }` (strict). Email trimmed and lower-cased; sets `mustChangePassword`. 201 `{ user }`; 409 `EMAIL_TAKEN`.
+- `PATCH /:id` — `{ fullName?, email?, role?, isActive? }` (strict, at least one). Deactivating deletes the user's sessions. 409 `EMAIL_TAKEN`, `SELF_CHANGE`, `LAST_ADMIN`.
+- `POST /:id/password` — `{ password }` (`passwordPolicy`). New hash, `mustChangePassword = true`, sessions deleted. 409 `SELF_CHANGE` on your own account.
+- `DELETE /:id` — 204 when the account has no history; 409 `USER_HAS_HISTORY`, `SELF_CHANGE`, `LAST_ADMIN`.
+- Deactivate, demote and delete run in one transaction under `pg_advisory_xact_lock(7040001)` (`users.guards.ts`), so two admins cannot remove each other at the same moment.
 
 ## 8. WhatsApp boundary
 
