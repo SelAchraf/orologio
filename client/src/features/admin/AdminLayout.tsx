@@ -33,6 +33,8 @@ import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 
 export interface AdminLayoutData {
   user: AdminUser;
+  /** Website orders waiting for confirmation; null when the count could not be read. */
+  pendingOrders: number | null;
 }
 
 /** Per-browser choice of the desktop sidebar width ('collapsed' or 'expanded'). */
@@ -78,7 +80,7 @@ const footerAction =
  * pinned at the bottom) that collapses to an icon rail; the choice is remembered per browser.
  */
 export function AdminLayout() {
-  const { user } = useRouteLoaderData('admin') as AdminLayoutData;
+  const { user, pendingOrders } = useRouteLoaderData('admin') as AdminLayoutData;
   const { locale } = useLocale();
   const t = useT();
   const navigate = useNavigate();
@@ -93,6 +95,7 @@ export function AdminLayout() {
     icon: LucideIcon;
     roles: readonly StaffRole[];
     end?: boolean;
+    badge?: number;
   }[] = [
     {
       to: adminPaths.dashboard(locale),
@@ -113,6 +116,7 @@ export function AdminLayout() {
       icon: ShoppingBag,
       roles: ALL_STAFF,
       end: true,
+      badge: pendingOrders ?? 0,
     },
     {
       to: adminPaths.products(locale),
@@ -207,25 +211,46 @@ export function AdminLayout() {
 
   const nav = (
     <nav aria-label={t('admin', 'title')} className="flex flex-col gap-1">
-      {items.map(({ to, label, icon: Icon, end }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={end}
-          onClick={() => setOpen(false)}
-          {...railName(label)}
-          className={({ isActive }) =>
-            `flex min-h-10 items-center gap-3 border-s-2 px-3 text-sm whitespace-nowrap transition-colors duration-200 ${insetRing} ${rail ? 'lg:justify-center lg:px-0' : ''} ${
-              isActive
-                ? 'border-champagne bg-forest text-ivory focus-visible:outline-champagne'
-                : 'border-transparent text-charcoal hover:border-line hover:bg-ivory'
-            }`
-          }
-        >
-          <Icon className="size-4.5 shrink-0" aria-hidden="true" />
-          <span className={labelClass}>{label}</span>
-        </NavLink>
-      ))}
+      {items.map(({ to, label, icon: Icon, end, badge }) => {
+        const badgeLabel = badge ? t('admin', 'pendingBadge', { count: badge }) : '';
+        const name = badge ? `${label} · ${badgeLabel}` : label;
+        return (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            onClick={() => setOpen(false)}
+            {...railName(name)}
+            className={({ isActive }) =>
+              `flex min-h-10 items-center gap-3 border-s-2 px-3 text-sm whitespace-nowrap transition-colors duration-200 ${insetRing} ${rail ? 'lg:justify-center lg:px-0' : ''} ${
+                isActive
+                  ? 'border-champagne bg-forest text-ivory focus-visible:outline-champagne'
+                  : 'border-transparent text-charcoal hover:border-line hover:bg-ivory'
+              }`
+            }
+          >
+            <span className="relative flex">
+              <Icon className="size-4.5 shrink-0" aria-hidden="true" />
+              {badge ? (
+                <span
+                  aria-hidden="true"
+                  className={`absolute -end-1 -top-1 hidden size-2 rounded-full bg-champagne ring-2 ring-white ${rail ? 'lg:block' : ''}`}
+                />
+              ) : null}
+            </span>
+            <span className={labelClass}>{label}</span>
+            {badge ? (
+              <span
+                title={badgeLabel}
+                className={`ms-auto inline-flex min-w-6 items-center justify-center rounded-full bg-champagne px-1.5 text-xs leading-5 font-semibold text-forest tabular-nums ${rail ? 'lg:hidden' : ''}`}
+              >
+                <span aria-hidden="true">{badge > 99 ? '99+' : badge}</span>
+                <span className="sr-only">{badgeLabel}</span>
+              </span>
+            ) : null}
+          </NavLink>
+        );
+      })}
       <Link
         to={paths.home(locale)}
         {...railName(t('admin', 'navStorefront'))}
@@ -280,6 +305,13 @@ export function AdminLayout() {
               className={`absolute size-5 ${iconMotion} ${open ? 'opacity-100' : 'rotate-90 opacity-0'}`}
               aria-hidden="true"
             />
+            {/* Orders waiting for confirmation, visible while the menu is closed. */}
+            {!open && pendingOrders ? (
+              <span
+                aria-hidden="true"
+                className="absolute end-1.5 top-1.5 size-2 rounded-full bg-champagne ring-2 ring-white"
+              />
+            ) : null}
           </button>
           {/* Desktop: one chevron that turns with the sidebar and leans the way it will move. */}
           <button

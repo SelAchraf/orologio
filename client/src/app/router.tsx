@@ -185,7 +185,11 @@ async function adminLoader({ params }: LoaderFunctionArgs): Promise<AdminLayoutD
   const locale = localeOf(params);
   const user = await signedInUser(locale);
   if (needsAccountSetup(user)) throw redirect(adminPaths.passwordSetup(locale));
-  return { user };
+  // Badge on "Commandes": website orders waiting for confirmation. Optional, never blocks the page.
+  const pendingOrders = await fetchAdminOrders({ status: 'PENDING', pageSize: 1 })
+    .then((r) => r.meta.total)
+    .catch(() => null);
+  return { user, pendingOrders };
 }
 
 /** Sends a seller who opened an admin-only screen to the boutique sale (D-040). */

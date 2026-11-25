@@ -168,6 +168,7 @@ export interface OrderListQuery {
   search?: string;
   from?: string;
   to?: string;
+  pageSize?: number;
 }
 
 /** DELIVERED orders only; revenue = subtotal − discount (fees excluded), collected = total. */
@@ -175,6 +176,8 @@ export interface RevenueFigures {
   deliveredOrders: number;
   revenue: string;
   collected: string;
+  /** revenue ÷ deliveredOrders ("panier moyen"), "0" without sales. */
+  averageOrder: string;
 }
 
 export interface RevenueBreakdown extends RevenueFigures {
@@ -184,11 +187,51 @@ export interface RevenueBreakdown extends RevenueFigures {
   };
 }
 
+export interface DashboardTrendDay {
+  /** `YYYY-MM-DD`, Algiers calendar day. */
+  date: string;
+  WEBSITE: { sales: number; revenue: string };
+  BOUTIQUE: { sales: number; revenue: string };
+}
+
 export interface DashboardSummary {
   generatedAt: string;
   ordersByStatus: Record<OrderStatus, number>;
   newOrders7d: Record<OrderSource, number>;
-  revenue: { today: RevenueBreakdown; last30Days: RevenueBreakdown; allTime: RevenueBreakdown };
+  revenue: {
+    today: RevenueBreakdown;
+    last30Days: RevenueBreakdown;
+    previous30Days: RevenueBreakdown;
+    allTime: RevenueBreakdown;
+  };
+  /** Work waiting for staff (dashboard.service `workQueue`). */
+  queue: {
+    oldestPendingAt: string | null;
+    stalePending: number;
+    staleAfterHours: number;
+    pendingShortStock: number;
+    codToCollect: string;
+    outOfStock: number;
+  };
+  /** Delivered revenue per Algiers day, last 30 days, oldest first. */
+  trend: DashboardTrendDay[];
+  topProducts30d: {
+    id: string;
+    nameFr: string;
+    nameAr: string;
+    imageUrl: string | null;
+    quantity: number;
+    revenue: string;
+  }[];
+  website30d: {
+    created: number;
+    delivered: number;
+    cancelled: number;
+    open: number;
+    /** delivered ÷ (delivered + cancelled), in %; null while none is settled. */
+    deliveryRate: number | null;
+  };
+  topWilayas30d: { wilayaCode: number; wilayaName: string; orders: number; total: string }[];
   products: { published: number; unpublished: number };
   lowStock: {
     threshold: number;

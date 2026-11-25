@@ -6,7 +6,7 @@ import { adminSession } from '../../test/admin-session.js';
 import { borrowDeliveryRates } from '../../test/delivery-rates.js';
 import { deleteTestUsers } from '../../test/users.js';
 import { createWebsiteOrder } from '../orders/orders.service.js';
-import { startOfAlgiersDay } from './dashboard.service.js';
+import { algiersDate, startOfAlgiersDay } from './dashboard.service.js';
 
 const ADMIN = 'dashboard-admin@test.local';
 const PREFIX = 'dash-test';
@@ -57,6 +57,11 @@ describe('admin dashboard', () => {
     expect(startOfAlgiersDay(new Date('2026-11-19T10:00:00Z')).toISOString()).toBe(
       '2026-11-18T23:00:00.000Z',
     );
+  });
+
+  it('dates a day in Algiers time', () => {
+    expect(algiersDate(new Date('2026-11-19T23:30:00Z'))).toBe('2026-11-20');
+    expect(algiersDate(new Date('2026-11-19T22:59:00Z'))).toBe('2026-11-19');
   });
 
   it('reports counts, delivered revenue per channel, low stock, and recent orders', async () => {
@@ -118,5 +123,54 @@ describe('admin dashboard', () => {
       order.orderNumber,
     );
     expect(a.products.published).toBeGreaterThanOrEqual(1);
+
+    // Previous period and average basket.
+    expect(a.revenue.previous30Days).toHaveProperty('revenue');
+    expect(Number(a.revenue.allTime.averageOrder)).toBeGreaterThan(0);
+
+    // Daily trend: 30 Algiers days ending today, today's boutique sale included.
+    expect(a.trend).toHaveLength(30);
+    const today = a.trend.at(-1);
+    expect(today.date).toBe(algiersDate(new Date()));
+    expect(Number(today.BOUTIQUE.revenue)).toBeGreaterThanOrEqual(4500);
+    expect(today.BOUTIQUE.sales).toBeGreaterThanOrEqual(1);
+    expect(Number(today.WEBSITE.revenue)).toBeGreaterThanOrEqual(10000);
+
+    // Best sellers and website outcomes over 30 days.
+    const best = a.topProducts30d.find((p: { nameFr: string }) => p.nameFr.startsWith(PREFIX));
+    if (best) expect(best.quantity).toBe(3);
+    expect(a.website30d.delivered).toBeGreaterThanOrEqual(1);
+    expect(a.website30d.deliveryRate).not.toBeNull();
+    expect(a.website30d.created).toBe(
+      a.website30d.delivered + a.website30d.cancelled + a.website30d.open,
+    );
+    expect(a.topWilayas30d.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('lists pending orders that the current stock cannot fill', async () => {
+    // 1 unit left (4 − 2 − 1): a pending order for 2 cannot be confirmed.
+    const before = await admin.get('/api/v1/admin/dashboard');
+    await createWebsiteOrder({
+      clientRequestId: randomUUID(),
+      items: [{ variantId, quantity: 1 }],
+      customer: { fullName: CUSTOMER, phone: '0770000001', commune: 'Béchar', address: 'Rue 3' },
+      delivery: { wilayaCode: WILAYA, deliveryType: 'HOME' },
+    });
+    await createWebsiteOrder({
+      clientRequestId: randomUUID(),
+      items: [{ variantId, quantity: 1 }],
+      customer: { fullName: CUSTOMER, phone: '0770000002', commune: 'Béchar', address: 'Rue 4' },
+      delivery: { wilayaCode: WILAYA, deliveryType: 'HOME' },
+    });
+    // Stock drops to 0 after the orders were placed (orders do not reserve stock, D-018).
+    await prisma.productVariant.update({ where: { id: variantId }, data: { stockQuantity: 0 } });
+
+    const after = await admin.get('/api/v1/admin/dashboard');
+    const q = after.body.queue;
+    expect(q.pendingShortStock).toBeGreaterThanOrEqual(before.body.queue.pendingShortStock + 2);
+    expect(q.outOfStock).toBeGreaterThanOrEqual(1);
+    expect(q.staleAfterHours).toBe(48);
+    expect(new Date(q.oldestPendingAt).getTime()).toBeLessThanOrEqual(Date.now());
+    expect(after.body.ordersByStatus.PENDING).toBeGreaterThanOrEqual(2);
   });
 });
