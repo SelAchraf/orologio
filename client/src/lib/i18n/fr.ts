@@ -250,6 +250,8 @@ export const fr = {
     login: 'Connexion administrateur',
     username: "Nom d'utilisateur",
     password: 'Mot de passe',
+    showPassword: 'Afficher le mot de passe',
+    hidePassword: 'Masquer le mot de passe',
     signIn: 'Se connecter',
     signingIn: 'Connexion…',
     loginError: 'Identifiants incorrects ou compte désactivé.',

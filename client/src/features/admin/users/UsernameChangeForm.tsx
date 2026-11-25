@@ -4,7 +4,8 @@ import { changeOwnUsername } from '@/services/admin';
 import { ApiError } from '@/services/api';
 import type { AdminUser } from '@/types/admin';
 import { Button } from '@/components/ui/Button';
-import { Input, Label } from '@/components/ui/Field';
+import { Label } from '@/components/ui/Field';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
 import { useFadingSuccess } from '@/features/admin/useFadingSuccess';
@@ -94,10 +95,9 @@ export function UsernameChangeForm({
         <Label htmlFor="account-username-password" required>
           {t('adminUsers', 'currentPassword')}
         </Label>
-        <Input
+        <PasswordInput
           id="account-username-password"
           name="currentPassword"
-          type="password"
           dir="ltr"
           required
           maxLength={256}

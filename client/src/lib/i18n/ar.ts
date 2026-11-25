@@ -248,6 +248,8 @@ export const ar: Dictionary = {
     login: 'تسجيل دخول المسؤول',
     username: 'اسم المستخدم',
     password: 'كلمة المرور',
+    showPassword: 'إظهار كلمة المرور',
+    hidePassword: 'إخفاء كلمة المرور',
     signIn: 'تسجيل الدخول',
     signingIn: 'جارٍ تسجيل الدخول…',
     loginError: 'بيانات الدخول غير صحيحة أو الحساب معطّل.',

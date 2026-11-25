@@ -8,7 +8,8 @@ import { createUser, deleteUser, resetUserPassword, updateUser } from '@/service
 import { ApiError } from '@/services/api';
 import type { AdminUserDetail, AssignableRole } from '@/types/admin';
 import { Button, ButtonLink } from '@/components/ui/Button';
-import { Checkbox, Input, Label, Select } from '@/components/ui/Field';
+import { Checkbox, Label, Select } from '@/components/ui/Field';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
 import { useFormDirty } from '@/features/admin/useFormDirty';
@@ -323,16 +324,14 @@ export function AdminUserEditPage() {
             <Label htmlFor="password" required>
               {t('adminUsers', 'tempPassword')}
             </Label>
-            <Input
+            <PasswordInput
               id="password"
               name="password"
-              type="text"
               dir="ltr"
               required
               minLength={PASSWORD_MIN}
               maxLength={256}
               autoComplete="new-password"
-              spellCheck={false}
               aria-describedby="password-hint"
             />
             <p id="password-hint" className="mt-1 text-xs text-muted">
@@ -353,16 +352,14 @@ export function AdminUserEditPage() {
               <Label htmlFor="newPassword" required>
                 {t('adminUsers', 'newTempPassword')}
               </Label>
-              <Input
+              <PasswordInput
                 id="newPassword"
                 name="newPassword"
-                type="text"
                 dir="ltr"
                 required
                 minLength={PASSWORD_MIN}
                 maxLength={256}
                 autoComplete="new-password"
-                spellCheck={false}
               />
             </div>
             <Button type="submit" variant="secondary" loading={reset.busy}>
