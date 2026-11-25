@@ -471,6 +471,10 @@ export async function create(input: CreateProductInput, actorId?: string) {
         variants.map((v) => v.sku),
       );
       const barcodes = await prepareNewBarcodes(tx, variants, fields);
+      // Variants are listed by (sortOrder, createdAt). Rows created in one transaction share
+      // now(), so equal sortOrders would come back in any order: stamp them 1 ms apart to keep
+      // the order the admin entered them in.
+      const createdBase = Date.now();
 
       const product = await tx.product.create({
         data: {
@@ -479,7 +483,12 @@ export async function create(input: CreateProductInput, actorId?: string) {
           slug,
           categories: { create: categories.map((categoryId) => ({ categoryId })) },
           attributeValues: { create: valueIds.map((attributeValueId) => ({ attributeValueId })) },
-          variants: { create: variants.map((v, i) => variantData(v, barcodes[i], actorId)) },
+          variants: {
+            create: variants.map((v, i) => ({
+              ...variantData(v, barcodes[i], actorId),
+              createdAt: new Date(createdBase + i),
+            })),
+          },
         },
         select: { id: true },
       });
