@@ -445,3 +445,15 @@ Record accepted decisions here. Add new decisions with date, context, decision, 
   - **Pending badge**: the "Commandes" nav item shows the number of PENDING orders for every role (from `GET /admin/orders?status=PENDING&pageSize=1`, loaded with the admin layout; a failure only hides the badge); a dot on the collapsed rail icon and on the phone menu button.
 - Definitions live in `server/src/modules/dashboard/dashboard.service.ts`. Revenue rules (D-034) are unchanged; `averageOrder` = revenue ÷ delivered orders.
 - Consequences: the dashboard request runs about ten more queries (grouped, bounded); the admin layout makes one more small request per navigation.
+
+## D-046 — Search metadata, robots.txt and sitemap
+
+- Date: 2026-11-25
+- Status: Accepted (TASKS Phase 7 "Add SEO metadata, sitemap, and robots.txt"). No schema change.
+- Context: the storefront is a client-rendered SPA with two languages under `/fr` and `/ar` (D-022). It set only the title and description; there was no canonical URL, language pairing, robots file or sitemap, and private screens could be indexed.
+- Decision:
+  - **Per-page metadata** (`usePageMeta`, rules in `client/src/lib/seo.ts`): title, description, canonical URL, `hreflang` alternates (`fr`, `ar`, `x-default` = French), `robots`, and Open Graph (`og:title`, `og:description`, `og:url`, `og:type`, `og:image`, `og:locale` `fr_DZ` / `ar_DZ`). Product pages use `og:type=product` and the first product image; other pages the share card.
+  - **Canonical URL** = the path plus only `page` (when > 1) and a single `gender`. Listings with any other parameter (search, brand, price, stock, sort, attribute filters) are `noindex, follow` with the canonical pointing to the plain listing. Admin, cart, checkout and order confirmation are always `noindex`.
+  - **Product structured data**: schema.org `Product` with brand, images and an `Offer` in DZD (an `AggregateOffer` with low/high price when active variants differ), availability from stock. The FAQ page keeps its `FAQPage` data (D-037).
+  - **`/robots.txt` and `/sitemap.xml`** are served by the API at the site root (outside `/api/v1`, module `seo`), built from `CLIENT_ORIGIN` and the database: home, shop, active categories, published products and published pages, each in both languages with `xhtml:link` alternates and `lastmod`. robots.txt disallows `/api/` and the private screens of both locales. Cached for an hour. In development Vite proxies both paths; in production the web server must forward them to the API.
+- Consequences: crawlers that do not run JavaScript (most link-preview bots) still see only the static tags in `index.html`; per-product previews on social networks would need server-side rendering or prerendering, which is not part of this decision. `CLIENT_ORIGIN` must be the public origin in production, since the sitemap and robots.txt use it.

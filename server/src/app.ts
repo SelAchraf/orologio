@@ -6,6 +6,7 @@ import { pinoHttp } from 'pino-http';
 import { env } from './config/env.js';
 import { logger } from './lib/logger.js';
 import { apiRouter } from './routes.js';
+import { seoRouter } from './modules/seo/seo.router.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
 
 export const API_PREFIX = '/api/v1';
@@ -30,6 +31,7 @@ export function createApp() {
   );
 
   app.use(API_PREFIX, apiRouter);
+  app.use(seoRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { pick, useLocale, useT } from '@/lib/i18n';
 import { paths } from '@/lib/paths';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { jsonLd, productStructuredData } from '@/lib/seo';
 import type { Product } from '@/types/catalog';
 import { Container } from '@/components/ui/Container';
 import { SectionHeading } from '@/components/ui/States';
@@ -26,7 +27,17 @@ export function ProductPage() {
   const t = useT();
   const name = pick(product, 'name', locale);
   const description = pick(product, 'description', locale);
-  usePageMeta(name, description.slice(0, 160));
+  usePageMeta(name, description.slice(0, 160), {
+    type: 'product',
+    image: product.images[0]?.url,
+  });
+  const structuredData = jsonLd(
+    productStructuredData(
+      product,
+      locale,
+      `${window.location.origin}${paths.product(locale, product.slug)}`,
+    ),
+  );
 
   const initial = product.variants.find((v) => v.isDefault) ?? product.variants[0];
   const [variantId, setVariantId] = useState(initial?.id ?? '');
@@ -34,6 +45,8 @@ export function ProductPage() {
 
   return (
     <Container className="pt-page">
+      {/* Escaped JSON only (no "<"), so the content cannot close the script tag. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       <Link
         to={paths.shop(locale)}
         className="group inline-flex min-h-11 items-center gap-2 text-sm text-muted transition-colors hover:text-forest"

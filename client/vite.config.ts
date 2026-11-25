@@ -15,6 +15,9 @@ export default defineConfig({
         target: 'http://localhost:4000',
         changeOrigin: true,
       },
+      // Served by the API from the database (D-046); production forwards them the same way.
+      '/robots.txt': { target: 'http://localhost:4000', changeOrigin: true },
+      '/sitemap.xml': { target: 'http://localhost:4000', changeOrigin: true },
     },
   },
 });

@@ -8,12 +8,13 @@ import { WhatsAppIcon } from '@/components/ui/BrandIcons';
 import { RichContent } from './RichContent';
 import { toPlainText } from './content';
 import { filterFaq, type LocalizedFaq } from './faqSearch';
+import { jsonLd } from '@/lib/seo';
 
 /** Question ids are stable, so each question has a shareable anchor: #q-<id>. */
 const anchorOf = (id: string) => `q-${id}`;
 
 function FaqJsonLd({ items }: { items: LocalizedFaq[] }) {
-  const json = JSON.stringify({
+  const json = jsonLd({
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: items.map((item) => ({
@@ -21,7 +22,7 @@ function FaqJsonLd({ items }: { items: LocalizedFaq[] }) {
       name: item.question,
       acceptedAnswer: { '@type': 'Answer', text: toPlainText(item.answer) },
     })),
-  }).replace(/</g, '\\u003c');
+  });
   // Escaped JSON only (no "<"), so the script content cannot close the tag.
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
 }

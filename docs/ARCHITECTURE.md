@@ -258,6 +258,8 @@ Potential public endpoints:
 - `POST /orders` (website COD checkout)
 - `GET /orders/lookup/:orderNumber` only if a secure lookup design is approved
 
+Outside the prefix, at the site root (D-046): `GET /robots.txt` and `GET /sitemap.xml`, built from `CLIENT_ORIGIN` and the database (module `seo`); the web server forwards both paths from the storefront origin to the API.
+
 Potential admin endpoints:
 
 - `POST /admin/auth/login`
