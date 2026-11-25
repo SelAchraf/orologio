@@ -225,10 +225,8 @@ export const ar: Dictionary = {
     feesUnavailable: 'جدول التكاليف غير متاح حاليًا.',
   },
   states: {
-    loading: 'جارٍ التحميل…',
     error: 'حدث خطأ.',
     errorDetail: 'تعذر تحميل هذه الصفحة حالياً. يرجى المحاولة مرة أخرى.',
-    retry: 'إعادة المحاولة',
     notFound: 'الصفحة غير موجودة',
     notFoundText: 'الصفحة المطلوبة غير موجودة أو لم تعد متاحة.',
     backHome: 'العودة إلى الرئيسية',
@@ -272,7 +270,6 @@ export const ar: Dictionary = {
     navPages: 'الصفحات',
     navUsers: 'المستخدمون',
     pendingBadge: '{count} طلب للتأكيد',
-    navAccount: 'حسابي',
     navStorefront: 'عرض الموقع',
     collapseSidebar: 'طيّ القائمة',
     expandSidebar: 'توسيع القائمة',
@@ -614,7 +611,6 @@ export const ar: Dictionary = {
     imagesCount: '{count} / {max} صورة',
     imageHint:
       'JPEG أو PNG أو WebP أو AVIF، بحجم أقصاه 5 ميغابايت. الصورة الأولى هي المعروضة في المتجر.',
-    uploading: 'جارٍ الرفع…',
     imageInvalid: 'صورة مرفوضة: JPEG أو PNG أو WebP أو AVIF، بحجم أقصاه 5 ميغابايت.',
     imageLimit: 'تم بلوغ الحد الأقصى لعدد الصور.',
     uploadsUnavailable: 'رفع الصور غير مهيّأ بعد على الخادم (بيانات Cloudinary ناقصة).',
@@ -700,7 +696,6 @@ export const ar: Dictionary = {
     barcodes: 'الرموز الشريطية',
     barcodesHint: 'امسح الرمز الشريطي الموجود على العلبة',
     barcodesPlaceholder: 'امسح رمزًا شريطيًا أو أدخله ثم اضغط Enter',
-    barcodesEmpty: 'لا يوجد رمز شريطي.',
     barcodeRemove: 'إزالة الرمز الشريطي {code}',
     barcodeDuplicate: 'هذا الرمز موجود في القائمة.',
     barcodeInvalidLength:
@@ -735,7 +730,6 @@ export const ar: Dictionary = {
     status: 'الحالة',
     active: 'نشطة',
     inactive: 'غير نشطة',
-    notConfigured: 'غير مضبوطة',
     add: 'إضافة ولاية',
     addSubmit: 'إضافة',
     chooseWilaya: 'اختر ولاية',

@@ -227,10 +227,8 @@ export const fr = {
     feesUnavailable: 'Le tableau des frais est momentanément indisponible.',
   },
   states: {
-    loading: 'Chargement…',
     error: 'Une erreur est survenue.',
     errorDetail: 'Impossible de charger cette page pour le moment. Veuillez réessayer.',
-    retry: 'Réessayer',
     notFound: 'Page introuvable',
     notFoundText: "La page demandée n'existe pas ou n'est plus disponible.",
     backHome: "Retour à l'accueil",
@@ -274,7 +272,6 @@ export const fr = {
     navPages: 'Pages',
     navUsers: 'Utilisateurs',
     pendingBadge: '{count} commande(s) à confirmer',
-    navAccount: 'Mon compte',
     navStorefront: 'Voir le site',
     collapseSidebar: 'Réduire le menu',
     expandSidebar: 'Agrandir le menu',
@@ -628,7 +625,6 @@ export const fr = {
     imagesCount: '{count} / {max} images',
     imageHint:
       'JPEG, PNG, WebP ou AVIF, 5 Mo maximum. La première image est celle affichée dans le catalogue.',
-    uploading: 'Envoi…',
     imageInvalid: 'Image refusée : JPEG, PNG, WebP ou AVIF, 5 Mo maximum.',
     imageLimit: "Nombre maximal d'images atteint.",
     uploadsUnavailable:
@@ -722,7 +718,6 @@ export const fr = {
     barcodes: 'Codes-barres',
     barcodesHint: 'Scannez le code-barres de la boîte',
     barcodesPlaceholder: 'Scanner ou saisir un code-barres, puis Entrée',
-    barcodesEmpty: 'Aucun code-barres.',
     barcodeRemove: 'Retirer le code-barres {code}',
     barcodeDuplicate: 'Ce code est déjà dans la liste.',
     barcodeInvalidLength:
@@ -759,7 +754,6 @@ export const fr = {
     status: 'Statut',
     active: 'Active',
     inactive: 'Inactive',
-    notConfigured: 'Non configurée',
     add: 'Ajouter une wilaya',
     addSubmit: 'Ajouter',
     chooseWilaya: 'Choisir une wilaya',
