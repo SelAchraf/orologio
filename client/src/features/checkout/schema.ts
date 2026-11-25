@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { normalizeAlgerianPhone } from '@/lib/phone';
 
+// No `new Function` probe: the production Content-Security-Policy forbids eval (D-048), and the
+// probe would log a violation on every checkout. Validation is the same, without the compiled path.
+z.config({ jitless: true });
+
 /** Issue messages are keys of the `checkout` dictionary section, translated where displayed. */
 export const checkoutSchema = z.object({
   fullName: z.string().trim().min(2, 'nameRequired').max(120, 'nameRequired'),

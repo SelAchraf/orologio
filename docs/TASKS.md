@@ -108,11 +108,11 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [x] Run security review. `DONE` 2026-11-25 — server and client reviewed; fixed `javascript:` social links (settings now http(s) only, footer filters stored values), session token written to logs by the login response's `Set-Cookie` (redacted), expired sessions never deleted (hourly sweep). `pnpm audit --prod` clean. Deployment notes carried to the deployment instructions task (see PROGRESS).
 - [x] Optimize images and performance. `DONE` 2026-11-25 — D-047: uploaded images resized and served as AVIF/WebP by Cloudinary with `srcset` (a card image 145 KB → 8 KB); every page loaded on demand (first-visit JavaScript 315 → about 225 KB gzipped). Not measured on real devices or with Lighthouse on the production host.
 - [x] Add SEO metadata, sitemap, and robots.txt. `DONE` 2026-11-25 — D-046: canonical, `hreflang`, robots and Open Graph per page; `noindex` on private screens and filtered listings; schema.org Product on product pages; `/robots.txt` and `/sitemap.xml` from the API. Production web server must forward both paths to the API.
-- [ ] Configure production environment and HTTPS.
-- [ ] Configure database backups and restore test.
+- [ ] Configure production environment and HTTPS. `IN_PROGRESS` — D-048: instructions and files ready (`docs/DEPLOYMENT.md` §3, `deploy/nginx`, `deploy/systemd`); CSP checked against the production build. Remaining: the server, domain and certificate themselves (owner/operator).
+- [ ] Configure database backups and restore test. `IN_PROGRESS` — `backup-db.sh` / `restore-db.sh` written and tested 2026-11-25 on a throwaway PostgreSQL 18 (backup, checksum, restore, row counts, migrations up to date, owner sign-in on the copy; refusals for the live database, a non-empty target and a damaged file). Remaining on the server: the nightly cron, the off-server rclone copy, and the first restore test (`docs/DEPLOYMENT.md` §3.11, §6.2).
 - [ ] Verify policies, contact details, and delivery claims. Includes replacing every `[À compléter : …]` / `[يُستكمل: …]` marker in the drafted pages and FAQ (D-037), then publishing them.
 - [x] Perform end-to-end order tests. `DONE` 2026-11-25 on the local dev stack — 32 browser checks, twice, all passing: FR (phone) and AR (desktop) checkout with home and stop-desk fees, validation, admin confirm → delivered and confirm → cancel with stock checks, seller boutique sale and access limits, sold-out cart. Repeat on the production host before launch (real delivery fees, HTTPS, cookies).
-- [ ] Prepare deployment and rollback instructions.
+- [x] Prepare deployment and rollback instructions. `DONE` 2026-11-25 — D-048, `docs/DEPLOYMENT.md`, `deploy/scripts/release.sh` and `rollback.sh`, rehearsed locally (two releases, a rollback, a failing release reverted automatically).
 
 ## Current focus
 

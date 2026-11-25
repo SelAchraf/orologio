@@ -56,8 +56,9 @@ pnpm --filter server user:transfer-super-admin -- <from> <to>        # <to> (act
 - Server tests hit a real PostgreSQL database (`DATABASE_URL`); without one, DB-backed tests fail.
   Report that as "not run / blocked", not as passing.
 - Run `db:generate` before server typecheck/build if `src/generated/prisma` is missing.
-- Server config is validated in `server/src/config/env.ts` (`DATABASE_URL`, `PORT`,
-  `CLIENT_ORIGIN`, `SESSION_TTL_HOURS`, optional `CLOUDINARY_*`). `.env` files are denied to Claude
+- Server config is validated in `server/src/config/env.ts` (`DATABASE_URL`, `PORT`, optional `HOST`,
+  `CLIENT_ORIGIN`, `SESSION_TTL_HOURS`, optional `CLOUDINARY_*`). Production setup: `docs/DEPLOYMENT.md`
+  and `deploy/` (D-048). `.env` files are denied to Claude
   by `.claude/settings.json`; use the `.env.example` files as reference and never read real `.env`.
 
 ## Server layout and conventions

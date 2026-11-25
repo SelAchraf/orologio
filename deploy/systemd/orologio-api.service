@@ -1,0 +1,32 @@
+# OROLOGIO API (D-048). Copy to /etc/systemd/system/orologio-api.service, then
+# `systemctl daemon-reload && systemctl enable --now orologio-api`.
+# Settings come from /srv/orologio/shared/server.env, linked into each release as server/.env.
+
+[Unit]
+Description=OROLOGIO API
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=orologio
+Group=orologio
+WorkingDirectory=/srv/orologio/current/server
+ExecStart=/usr/bin/node dist/server.js
+Restart=on-failure
+RestartSec=5
+
+# Hardening: the API only needs to read its release and reach PostgreSQL and Cloudinary.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/srv/orologio
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

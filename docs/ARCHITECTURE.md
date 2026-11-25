@@ -363,13 +363,13 @@ WhatsApp is a contact channel only (D-034): the footer and the home page link to
 
 - Provide `.env.example` with placeholders, never real credentials.
 - Use Prisma migrations committed to version control.
-- Define database backup and restore procedures before production.
+- Define database backup and restore procedures before production. Done: D-048, `docs/DEPLOYMENT.md` §6, `deploy/scripts/backup-db.sh` and `restore-db.sh`.
 - Add health/readiness endpoints without exposing sensitive internals.
 - Add tests for order calculations, stock transitions, permissions, and checkout validation.
-- Document deployment configuration separately when the hosting provider is selected.
+- Document deployment configuration separately when the hosting provider is selected. Done: `docs/DEPLOYMENT.md` and `deploy/` (D-048).
 
 ## 11. Decisions still requiring confirmation
 
 - Exact delivery-fee amounts per wilaya (structure decided in D-019; amounts entered by admin).
-- Hosting provider and production topology.
+- ~~Hosting provider and production topology.~~ Resolved on 2026-11-25: one Linux VPS (D-048, `docs/DEPLOYMENT.md`).
 - Resolved on 2026-11-15: guest checkout (D-015), variants (D-016), multiple categories (D-017), stock timing (D-018), staff-entered WhatsApp orders (D-020, superseded by D-034: two channels, website and boutique).

@@ -5,9 +5,14 @@ import { deleteExpiredSessions } from './modules/auth/auth.service.js';
 
 const app = createApp();
 
-app.listen(env.PORT, () => {
-  logger.info({ port: env.PORT, env: env.NODE_ENV }, 'OROLOGIO API listening');
-});
+const onListening = () => {
+  logger.info(
+    { host: env.HOST ?? 'all', port: env.PORT, env: env.NODE_ENV },
+    'OROLOGIO API listening',
+  );
+};
+if (env.HOST) app.listen(env.PORT, env.HOST, onListening);
+else app.listen(env.PORT, onListening);
 
 // Expired sessions are already refused on every request; this only removes their rows.
 const SESSION_SWEEP_MS = 60 * 60 * 1000;
