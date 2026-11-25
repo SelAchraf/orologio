@@ -316,23 +316,6 @@ export interface AdminPage {
   updatedAt: string;
 }
 
-export interface AdminProductRow {
-  id: string;
-  slug: string;
-  nameAr: string;
-  nameFr: string;
-  isPublished: boolean;
-  variants: {
-    id: string;
-    sku: string;
-    nameAr: string;
-    nameFr: string;
-    price: string;
-    stockQuantity: number;
-    isActive: boolean;
-  }[];
-}
-
 // Catalog management
 export interface AdminCategory {
   id: string;

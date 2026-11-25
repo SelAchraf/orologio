@@ -17,8 +17,6 @@ export const moneySchema = z
       ),
   );
 
-export type Money = Prisma.Decimal;
-
 export function decimal(value: string | number | Prisma.Decimal): Prisma.Decimal {
   return new Prisma.Decimal(value);
 }

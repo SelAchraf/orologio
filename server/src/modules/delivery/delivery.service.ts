@@ -23,8 +23,6 @@ const publicRateSelect = {
   stopDeskFee: true,
 } satisfies Prisma.DeliveryRateSelect;
 
-export type DeliveryRateRow = Prisma.DeliveryRateGetPayload<{ select: typeof rateSelect }>;
-
 /** Active rates only, in wilaya-code order. Used by checkout for the wilaya selector. */
 export async function listPublic() {
   return prisma.deliveryRate.findMany({

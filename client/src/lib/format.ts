@@ -18,10 +18,5 @@ export function formatNumber(value: number, locale: Locale): string {
   return formatters[locale].format(value);
 }
 
-/** Plural helper for the two supported languages (simple count-based rule). */
-export function plural(count: number, singular: string, pluralForm: string) {
-  return count === 1 ? singular : pluralForm;
-}
-
 /** DZD amount as the API accepts it: up to 10 digits and at most 2 decimals. */
 export const MONEY_PATTERN = /^\d{1,10}(?:\.\d{1,2})?$/;

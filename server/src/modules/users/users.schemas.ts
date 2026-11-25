@@ -10,7 +10,6 @@ import {
 
 /** Roles listed and managed in the panel (D-040, D-042). CUSTOMER stays reserved for D-015. */
 export const STAFF_ROLES = ['SUPER_ADMIN', 'ADMIN', 'SELLER'] as const;
-export type StaffRole = (typeof STAFF_ROLES)[number];
 
 /** Roles the API can give (D-042). SUPER_ADMIN is never assigned through it: 400 if sent. */
 export const ASSIGNABLE_ROLES = ['ADMIN', 'SELLER'] as const;
