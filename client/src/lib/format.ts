@@ -13,6 +13,11 @@ export function formatPrice(amount: string | number, locale: Locale): string {
   return locale === 'ar' ? `${number} د.ج` : `${number} DA`;
 }
 
+/** Formats a plain count (page numbers, result totals) the same way prices are formatted. */
+export function formatNumber(value: number, locale: Locale): string {
+  return formatters[locale].format(value);
+}
+
 /** Plural helper for the two supported languages (simple count-based rule). */
 export function plural(count: number, singular: string, pluralForm: string) {
   return count === 1 ? singular : pluralForm;

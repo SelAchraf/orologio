@@ -5,7 +5,7 @@
 - Project stage: Requirements confirmed; setup in progress.
 - Implementation status: Backend APIs complete for catalog, orders, delivery, settings, pages, and dashboard; public storefront with cart and COD checkout (WhatsApp as a contact link only); admin UI for sign-in, dashboard (revenue per channel, daily cash check), orders, boutique sale with printable receipt (D-034), catalog (products, variants, images, categories, brands, inventory), delivery fees, store settings, pages, and staff accounts with super admin, administrator and seller roles (D-040, D-042).
 - Current phase: Phases 0–6 implemented; Phase 7 — Quality and launch is next.
-- Last updated: 2026-11-24.
+- Last updated: 2026-11-25.
 
 ## Confirmed
 
@@ -543,3 +543,8 @@ Phase 7: responsive/RTL/accessibility QA on real devices, security review, SEO, 
 - Client: `components/ui/PhoneInput.tsx` — phone fields (checkout, boutique sale customer, user page, Mon compte) accept digits only, 10 at most; letters, spaces and symbols are dropped as typed or pasted, and a pasted `+213` / `00213` number becomes the local `0…` form (`sanitizePhone` in `lib/phone.ts`, tested). The Algerian format check (D-041 / checkout rule) is unchanged on client and server.
 - Client: Mon compte shows the username of admin and seller accounts as a read-only field at the start of the profile form (beside the full name and phone), instead of a line above it; it has no `name`, so it is never sent and never enables Save. The super admin still changes theirs in the username card (D-042). Read-only fields share one style in `components/ui/Field.tsx` (ivory background, muted text, still focusable and selectable).
 - Verified: client typecheck, lint, tests (138), Prettier check and build; headless Chrome on the sign-in page in FR and AR: masked by default, the button reveals the value and changes its label.
+
+### 2026-11-25 — Numbered, windowed pagination (D-044)
+
+- Client: `features/catalog/pagination.ts` — `getPageItems(current, total, siblings = 1)` (first/last always shown, `siblings` on each side, never an ellipsis for one page, constant `2 × siblings + 5` items on long lists, out-of-range `current` clamped), 8 Vitest tests. `features/catalog/Pagination.tsx` rewritten: ‹ Précédent · numbered links and ellipses · Suivant ›, current page filled forest with `aria-current="page"`, "Page N" labels, disabled ends as non-focusable `aria-disabled` cells, chevron-only ends and `siblings = 0` below `sm`, chevrons flipped in RTL, "Affichage de X–Y sur Z" summary, scroll to the top of the list after a page change (smooth unless reduced motion). The Commandes, Produits, Stock and Utilisateurs admin lists use the same bar as the shop; a "go to page" field was added and then removed the same day at the owner's request. `formatNumber` in `lib/format.ts`. Strings `pageLabel` and `showing` in FR and AR; `catalog.page` removed.
+- Verified: client lint, typecheck and tests (25 files, 150 tests). Headless Chrome against the running dev servers with the shop page size temporarily set to 1 (33 pages, reverted afterwards): `/fr/shop` and `/ar/shop` on page 17 at 1280 px (`1 … 16 17 18 … 33`) and 360 px (`‹ 1 … 17 … 33 ›`, one row, no overflow), Arabic order and chevrons mirrored; pages 1 and 33 (disabled ends, `aria-current`, window `1 2 3 4 5 … 33` / `1 … 29 30 31 32 33`); links keep `sort` and `q`. Not verified in a browser: an admin list (no admin credentials available to Claude), keyboard tabbing and the scroll after a click (headless screenshots and DOM dumps only).

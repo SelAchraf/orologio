@@ -416,3 +416,15 @@ Record accepted decisions here. Add new decisions with date, context, decision, 
   - **Existing data.** The migration copies (never moves) every existing SKU made only of digits, 8/12/13/14 long, with a valid GS1 check digit, into `variant_barcodes`, normalized the same way (12 digits padded to 13). SKUs are not changed.
   - **Form safety.** In the variant form, Enter in the SKU field moves to the next field; the "Codes-barres" field turns each scan into a chip; a price of 8 or more digits without a separator is refused as "Ceci ressemble à un code-barres".
 - Consequences: one more table and two endpoints; a variant can be found by any of its supplier codes without touching its SKU. A barcode attached to the wrong variant is fixed by deleting it and attaching it again. Inactive variants are never returned by the boutique search, so their barcodes do not scan there.
+
+## D-044 — Numbered, windowed pagination
+
+- Date: 2026-11-25
+- Status: Accepted (owner request). Replaces the Previous · "Page X sur Y" · Next bar on the shop and the admin lists.
+- Context: with many pages (orders, stock movements, a large catalog) the only way to reach a far page was clicking Next repeatedly.
+- Decision:
+  - **One component**, `client/src/features/catalog/Pagination.tsx`, used by the shop and the admin lists (Commandes, Produits, Stock, Utilisateurs). `<Pagination meta={meta} />` is unchanged, and the admin lists look and behave exactly like the shop (a "go to page" field was tried and removed the same day at the owner's request). Links still only set `?page=N` on the current search params, so filters and sort stay in the URL and the route loader refetches. No server change.
+  - **Window** (`getPageItems(current, total, siblings)` in `features/catalog/pagination.ts`, unit-tested): first and last pages always shown, `siblings` pages on each side of the current one, an ellipsis never hides a single page (that number is shown instead), and the bar keeps `2 × siblings + 5` items once there are more pages than that, so its width does not change while paging. `siblings` is 1 from `sm` up and 0 on phones, where Précédent / Suivant become chevron-only so the bar fits one row at 360 px.
+  - **Look and access.** Bordered 44 px cells as before; the current page is a forest cell with white text, not a link, with `aria-current="page"`. Number links are labelled "Page N" / "الصفحة N"; the ellipsis is `aria-hidden` and not focusable; Précédent / Suivant keep `rel="prev"` / `"next"` and become non-focusable `aria-disabled` cells on the first and last page. Chevrons flip in Arabic and the order of the numbers follows the document direction. A muted "Affichage de 21–40 sur 312" summary sits under the bar (beside it from `lg`), numbers formatted like prices (`formatNumber`).
+  - **Scroll.** Page links pass `preventScrollReset`; once the new page has loaded the window scrolls to the top of the list (the pagination's parent), below the sticky header, smoothly unless reduced motion is preferred. Back / forward keep ScrollRestoration's behavior.
+- Consequences: the `catalog.page` string ("Page {page} sur {total}") is removed.
