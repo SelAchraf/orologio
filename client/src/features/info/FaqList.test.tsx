@@ -129,7 +129,11 @@ describe('FAQ accordion', () => {
     await user.type(search, 'montre en or');
     expect(screen.getByText('Aucune question ne correspond à « montre en or ».')).toBeTruthy();
     await user.click(screen.getAllByRole('button', { name: 'Effacer la recherche' })[0]!);
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(2);
+    // Both questions are back (question headings hold the expand button; the contact title does not).
+    const questions = screen
+      .getAllByRole('heading', { level: 2 })
+      .filter((h) => h.querySelector('button[aria-expanded]'));
+    expect(questions).toHaveLength(2);
 
     expect(screen.getByRole('link', { name: /WhatsApp/ }).getAttribute('href')).toBe(
       'https://wa.me/213555000000',

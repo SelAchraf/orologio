@@ -215,6 +215,7 @@ export const fr = {
     faqContactText: 'Écrivez-nous, nous vous répondons avec plaisir.',
     phone: 'Téléphone',
     feesTitle: 'Frais de livraison indicatifs',
+    feesTable: 'Tableau des frais par wilaya',
     feesSearch: 'Rechercher une wilaya',
     feesWilaya: 'Wilaya',
     feesHome: 'À domicile',
@@ -247,6 +248,7 @@ export const fr = {
   paymentMethod: { COD: 'Paiement à la livraison', CASH: 'Espèces', CARD: 'Carte' },
   admin: {
     cancel: 'Annuler',
+    actions: 'Actions',
     title: 'Administration',
     login: 'Connexion administrateur',
     username: "Nom d'utilisateur",

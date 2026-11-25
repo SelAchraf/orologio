@@ -45,7 +45,7 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [x] Implement catalog and category pages. `DONE` 2026-11-15 — `/shop` and `/shop/:categorySlug` with category chips, grid, empty state, pagination; unknown category → 404.
 - [x] Implement search, filters, and sorting. `DONE` 2026-11-15 — URL-driven search, brand, gender, price range, in-stock, sort; collapsible filters on mobile.
 - [x] Implement product detail and gallery. `DONE` 2026-11-15 — gallery with thumbnails, variant selector (radio semantics, per-variant price), stock badge, description, categories, related products. Quantity/add-to-cart/WhatsApp actions arrive in Phase 4.
-- [ ] Implement responsive states and accessibility checks. `IN_PROGRESS` — code-level: semantic landmarks, labels, focus-visible, aria-live result count, reduced motion, keyboard-accessible drawer; responsive grids at 2/3/4 columns. Not yet verified in real browsers/devices (no browser available in this session) — do with Phase 7 QA.
+- [x] Implement responsive states and accessibility checks. `DONE` 2026-11-25 — code-level work from Phase 3, then verified in Chrome (Phase 7 accessibility review below): no horizontal overflow from 320 to 1440 px in both languages, axe WCAG 2.1 AA clean, keyboard walk. Real devices remain in Phase 7.
 
 ## Phase 4 — Cart, checkout, and WhatsApp
 
@@ -103,8 +103,8 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 ## Phase 7 — Quality and launch
 
 - [ ] Run responsive QA on real target devices/browsers.
-- [ ] Verify Arabic and French content/direction.
-- [ ] Run accessibility review.
+- [ ] Verify Arabic and French content/direction. `IN_PROGRESS` — direction verified 2026-11-25 (`lang`/`dir` on every audited screen, RTL layout screenshots, Arabic at 320–1440 px without overflow). Remaining: owner review of the translated copy (D-022).
+- [x] Run accessibility review. `DONE` 2026-11-25 — axe-core (WCAG 2.0/2.1 A and AA + best practices) on 12 storefront and 17 admin screens, FR and AR, at 320–1440 px (174 page/language/width combinations, zero violations after fixes); keyboard walk with visible focus on 7 storefront pages; mobile menu focus trap, Escape and focus return; skip link. Not done: screen reader testing (NVDA/VoiceOver) and real devices.
 - [x] Run security review. `DONE` 2026-11-25 — server and client reviewed; fixed `javascript:` social links (settings now http(s) only, footer filters stored values), session token written to logs by the login response's `Set-Cookie` (redacted), expired sessions never deleted (hourly sweep). `pnpm audit --prod` clean. Deployment notes carried to the deployment instructions task (see PROGRESS).
 - [x] Optimize images and performance. `DONE` 2026-11-25 — D-047: uploaded images resized and served as AVIF/WebP by Cloudinary with `srcset` (a card image 145 KB → 8 KB); every page loaded on demand (first-visit JavaScript 315 → about 225 KB gzipped). Not measured on real devices or with Lighthouse on the production host.
 - [x] Add SEO metadata, sitemap, and robots.txt. `DONE` 2026-11-25 — D-046: canonical, `hreflang`, robots and Open Graph per page; `noindex` on private screens and filtered listings; schema.org Product on product pages; `/robots.txt` and `/sitemap.xml` from the API. Production web server must forward both paths to the API.

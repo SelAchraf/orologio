@@ -93,7 +93,7 @@ export function CatalogPage() {
 
       <CatalogToolbar total={meta.total} />
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-12">
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
         <aside
           className="hidden lg:sticky lg:top-28 lg:col-span-3 lg:block lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto lg:pe-2"
           aria-label={t('catalog', 'filters')}

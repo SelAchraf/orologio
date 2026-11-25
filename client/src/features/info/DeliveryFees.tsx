@@ -71,7 +71,13 @@ export function DeliveryFees({ rates }: { rates: DeliveryRate[] | null }) {
               {t('info', 'feesNoResults', { query: query.trim() })}
             </p>
           ) : (
-            <div className="mt-3 max-h-[30rem] overflow-y-auto border border-line bg-white">
+            // Scrolls on its own: focusable so keyboard users can scroll it, named for screen readers.
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label={t('info', 'feesTable')}
+              className="mt-3 max-h-[30rem] overflow-y-auto border border-line bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+            >
               <table className="w-full text-sm">
                 <thead className="sticky top-0 bg-ivory text-xs tracking-wider text-muted uppercase">
                   <tr className="border-b border-line">

@@ -213,6 +213,7 @@ export const ar: Dictionary = {
     faqContactText: 'راسلنا وسنجيبك بكل سرور.',
     phone: 'الهاتف',
     feesTitle: 'تكاليف التوصيل التقديرية',
+    feesTable: 'جدول التكاليف حسب الولاية',
     feesSearch: 'ابحث عن ولاية',
     feesWilaya: 'الولاية',
     feesHome: 'إلى المنزل',
@@ -245,6 +246,7 @@ export const ar: Dictionary = {
   paymentMethod: { COD: 'الدفع عند الاستلام', CASH: 'نقداً', CARD: 'بطاقة' },
   admin: {
     cancel: 'إلغاء',
+    actions: 'الإجراءات',
     title: 'الإدارة',
     login: 'تسجيل دخول المسؤول',
     username: 'اسم المستخدم',

@@ -27,16 +27,18 @@ function ErrorContent() {
     (error instanceof ApiError && error.status === 404);
 
   return (
-    <Container className="py-page text-center">
-      <h1 className="font-display text-display-2 text-forest">
-        {notFound ? t('states', 'notFound') : t('states', 'error')}
-      </h1>
-      <p className="mx-auto mt-4 max-w-md text-muted">
-        {notFound ? t('states', 'notFoundText') : t('states', 'errorDetail')}
-      </p>
-      <ButtonLink to={paths.home(locale)} variant="secondary" className="mt-8">
-        {t('states', 'backHome')}
-      </ButtonLink>
-    </Container>
+    <main>
+      <Container className="py-page text-center">
+        <h1 className="font-display text-display-2 text-forest">
+          {notFound ? t('states', 'notFound') : t('states', 'error')}
+        </h1>
+        <p className="mx-auto mt-4 max-w-md text-muted">
+          {notFound ? t('states', 'notFoundText') : t('states', 'errorDetail')}
+        </p>
+        <ButtonLink to={paths.home(locale)} variant="secondary" className="mt-8">
+          {t('states', 'backHome')}
+        </ButtonLink>
+      </Container>
+    </main>
   );
 }

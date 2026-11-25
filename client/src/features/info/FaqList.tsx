@@ -58,7 +58,7 @@ function FaqContact({ settings }: { settings: StoreSettings | null }) {
   }[];
   if (!links.length) return null;
   return (
-    <aside className="mt-14 border-s-2 border-champagne bg-white px-6 py-6 sm:px-8">
+    <div className="mt-14 border-s-2 border-champagne bg-white px-6 py-6 sm:px-8">
       <h2 className="font-display text-2xl text-forest">{t('info', 'faqContactTitle')}</h2>
       <p className="mt-1 text-sm text-muted">{t('info', 'faqContactText')}</p>
       <ul className="mt-5 flex flex-wrap gap-x-8 gap-y-3 text-sm">
@@ -78,7 +78,7 @@ function FaqContact({ settings }: { settings: StoreSettings | null }) {
           </li>
         ))}
       </ul>
-    </aside>
+    </div>
   );
 }
 
@@ -198,7 +198,7 @@ export function FaqList({ items, settings }: { items: FaqItem[]; settings: Store
             const anchor = anchorOf(item.id);
             return (
               <li key={item.id} id={anchor} className="scroll-mt-28 border-b border-line">
-                <h3>
+                <h2>
                   <button
                     type="button"
                     id={`${anchor}-button`}
@@ -218,7 +218,7 @@ export function FaqList({ items, settings }: { items: FaqItem[]; settings: Store
                       />
                     </span>
                   </button>
-                </h3>
+                </h2>
                 <div id={`${anchor}-answer`}>
                   <AnimatePresence initial={false}>
                     {isOpen && (

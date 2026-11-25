@@ -67,7 +67,7 @@ export function CartPage() {
           </EmptyState>
         </div>
       ) : (
-        <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-16">
+        <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
           <section className="lg:col-span-8" aria-label={t('cart', 'item')}>
             <p className="text-sm text-muted" aria-live="polite">
               {revalidating

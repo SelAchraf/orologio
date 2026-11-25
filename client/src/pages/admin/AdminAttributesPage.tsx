@@ -59,7 +59,9 @@ export function AdminAttributesPage() {
                 <th className="px-4 py-3 text-start">{t('adminCatalog', 'valuesTitle')}</th>
                 <th className="px-4 py-3 text-start">{t('adminCatalog', 'type')}</th>
                 <th className="px-4 py-3 text-end">{t('adminCatalog', 'productsTitle')}</th>
-                <th className="px-4 py-3" />
+                <th className="relative px-4 py-3">
+                  <span className="sr-only">{t('admin', 'actions')}</span>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">

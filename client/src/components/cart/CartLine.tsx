@@ -24,7 +24,13 @@ export function CartLine({
 
   return (
     <li className={`flex gap-4 py-6 ${unavailable ? 'opacity-70' : ''}`}>
-      <Link to={paths.product(locale, item.slug)} className="group block w-24 shrink-0 sm:w-28">
+      {/* Same destination as the name link below: kept out of the tab order and screen readers. */}
+      <Link
+        to={paths.product(locale, item.slug)}
+        tabIndex={-1}
+        aria-hidden="true"
+        className="group block w-24 shrink-0 sm:w-28"
+      >
         <div className="aspect-4/5 overflow-hidden bg-white">
           {item.imageUrl ? (
             <img

@@ -206,9 +206,13 @@ export function CheckoutPage() {
         </p>
       )}
 
-      <form onSubmit={onSubmit} noValidate className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-16">
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16"
+      >
         <div className="space-y-10 lg:col-span-7">
-          <fieldset className="space-y-5">
+          <fieldset className="min-w-0 space-y-5">
             <legend className="mb-5 w-full border-b border-line pb-3 font-display text-display-4 text-forest">
               {t('checkout', 'contact')}
             </legend>
@@ -241,7 +245,7 @@ export function CheckoutPage() {
             </div>
           </fieldset>
 
-          <fieldset className="space-y-5">
+          <fieldset className="min-w-0 space-y-5">
             <legend className="mb-5 w-full border-b border-line pb-3 font-display text-display-4 text-forest">
               {t('checkout', 'delivery')}
             </legend>
@@ -266,7 +270,7 @@ export function CheckoutPage() {
               {fieldError('wilayaCode')}
             </div>
 
-            <fieldset>
+            <fieldset className="min-w-0">
               <legend className="mb-2 text-sm font-medium text-charcoal">
                 {t('checkout', 'deliveryType')}
               </legend>

@@ -59,7 +59,7 @@ export function ProductPage() {
         {t('product', 'backToShop')}
       </Link>
 
-      <div className="mt-4 grid gap-10 lg:grid-cols-12 lg:gap-16 xl:gap-20">
+      <div className="mt-4 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16 xl:gap-20">
         <div className="lg:col-span-7">
           {/* Keyed by variant so a change of version starts again on its first image. */}
           <ProductGallery
