@@ -16,8 +16,9 @@ import { ProfileForm } from '@/features/admin/users/ProfileForm';
 
 /**
  * "Mon compte" (D-040, D-041): every signed-in user changes their own name, phone, contact email
- * and password here. The role is shown read-only. The username too, except for the super admin,
- * who changes it here with their current password (D-042); others have theirs changed by an admin.
+ * and password here. The role is shown read-only, and so is the username (a read-only field in the
+ * profile form), except for the super admin, who changes it here with their current password
+ * (D-042); others have theirs changed by an admin.
  */
 export function AdminAccountPage() {
   const { user } = useRouteLoaderData('admin') as AdminLayoutData;
@@ -54,14 +55,6 @@ export function AdminAccountPage() {
           </p>
         </div>
         <dl className="grid gap-3 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-8">
-          {!isOwner && (
-            <>
-              <dt className="text-muted">{t('adminUsers', 'username')}</dt>
-              <dd dir="ltr" className="text-start font-medium rtl:text-end">
-                {user.username}
-              </dd>
-            </>
-          )}
           <dt className="text-muted">{t('adminUsers', 'role')}</dt>
           <dd>
             <RoleWithNote role={user.role} />
@@ -72,6 +65,7 @@ export function AdminAccountPage() {
           ref={formRef}
           user={user}
           idPrefix="account"
+          showUsername={!isOwner}
           onSave={(input) => updateMe(input)}
           onSaved={() => {
             reset();

@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { createApp } from '../../app.js';
 import { prisma } from '../../lib/prisma.js';
 import { adminSession } from '../../test/admin-session.js';
+import { borrowDeliveryRates } from '../../test/delivery-rates.js';
 import { deleteTestUsers } from '../../test/users.js';
 import { createWebsiteOrder } from './orders.service.js';
 
@@ -41,7 +42,11 @@ async function cleanup() {
   });
 }
 
+// Restores the shop's real fees for these wilayas when the suite ends.
+let restoreRates: (() => Promise<void>) | undefined;
+
 beforeAll(async () => {
+  restoreRates = await borrowDeliveryRates([WILAYA_HOME_ONLY, WILAYA_BOTH, WILAYA_INACTIVE]);
   await cleanup();
   admin = await adminSession(app, ADMIN);
 
@@ -83,6 +88,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await cleanup();
   await deleteTestUsers(ADMIN);
+  await restoreRates?.();
 });
 
 describe('order quote', () => {

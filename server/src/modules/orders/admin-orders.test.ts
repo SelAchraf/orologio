@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../app.js';
 import { prisma } from '../../lib/prisma.js';
 import { adminSession } from '../../test/admin-session.js';
+import { borrowDeliveryRates } from '../../test/delivery-rates.js';
 import { deleteTestUsers } from '../../test/users.js';
 import { createWebsiteOrder } from './orders.service.js';
 
@@ -48,7 +49,11 @@ async function cleanup() {
   await prisma.deliveryRate.deleteMany({ where: { wilayaCode: WILAYA } });
 }
 
+// Restores the shop's real fees for these wilayas when the suite ends.
+let restoreRates: (() => Promise<void>) | undefined;
+
 beforeAll(async () => {
+  restoreRates = await borrowDeliveryRates([WILAYA]);
   await cleanup();
   admin = await adminSession(app, ADMIN);
   adminId = (await admin.get('/api/v1/admin/auth/me')).body.user.id;
@@ -75,6 +80,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await cleanup();
   await deleteTestUsers(ADMIN);
+  await restoreRates?.();
 });
 
 describe('staff order entry (D-034)', () => {

@@ -4,14 +4,18 @@ import { createApp } from '../../app.js';
 import { prisma } from '../../lib/prisma.js';
 import { WILAYA_COUNT } from '../../lib/wilayas.js';
 import { adminSession } from '../../test/admin-session.js';
+import { borrowDeliveryRates } from '../../test/delivery-rates.js';
 import { deleteTestUsers } from '../../test/users.js';
 
 const ADMIN = 'delivery-admin@test.local';
 const app = createApp();
 let admin: Awaited<ReturnType<typeof adminSession>>;
 
-// Test wilayas (high codes unlikely to collide with real configuration): 57 and 58.
+// Test wilayas 57 and 58; the shop's real fees for them are restored when the suite ends.
+let restoreRates: (() => Promise<void>) | undefined;
+
 beforeAll(async () => {
+  restoreRates = await borrowDeliveryRates([57, 58]);
   await prisma.deliveryRate.deleteMany({ where: { wilayaCode: { in: [57, 58] } } });
   admin = await adminSession(app, ADMIN);
 });
@@ -19,6 +23,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await prisma.deliveryRate.deleteMany({ where: { wilayaCode: { in: [57, 58] } } });
   await deleteTestUsers(ADMIN);
+  await restoreRates?.();
 });
 
 describe('delivery rates', () => {

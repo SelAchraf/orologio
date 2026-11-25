@@ -6,6 +6,8 @@
  * reviews and edits the amounts in the admin before launch. Idempotent: goes through the same upsert as the admin screen, so
  * names always come from the reference list. Rates absent from the file are left unchanged.
  * Run: pnpm --filter server db:seed:delivery
+ * With `-- --missing-only`, only wilayas that have no rate yet are created; existing rates (and the
+ * owner's edits to them) are not touched.
  */
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
@@ -34,13 +36,18 @@ const existing = new Set(
   (await prisma.deliveryRate.findMany({ select: { wilayaCode: true } })).map((r) => r.wilayaCode),
 );
 
-for (const { wilayaCode, homeFee, stopDeskFee, isActive } of rates) {
+const missingOnly = process.argv.includes('--missing-only');
+const toWrite = missingOnly ? rates.filter((r) => !existing.has(r.wilayaCode)) : rates;
+
+for (const { wilayaCode, homeFee, stopDeskFee, isActive } of toWrite) {
   await upsert(wilayaCode, { homeFee, stopDeskFee, isActive });
 }
 
-const created = rates.filter((r) => !existing.has(r.wilayaCode)).length;
+const created = toWrite.filter((r) => !existing.has(r.wilayaCode));
 console.log(
-  `Delivery rates: ${created} created, ${rates.length - created} updated ` +
-    `(${rates.filter((r) => r.stopDeskFee === null).length} without stop desk).`,
+  `Delivery rates: ${created.length} created` +
+    (created.length ? ` (wilayas ${created.map((r) => r.wilayaCode).join(', ')})` : '') +
+    `, ${toWrite.length - created.length} updated` +
+    (missingOnly ? `, ${rates.length - toWrite.length} left unchanged.` : '.'),
 );
 await prisma.$disconnect();

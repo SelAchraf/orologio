@@ -8,8 +8,9 @@ import type {
 
 // 16px on phones so iOS Safari does not zoom the page when a field takes focus.
 // One height for every single-line control so fields, selects and buttons line up in a row.
+// A `readOnly` field looks like a disabled one but stays focusable and selectable (it can be copied).
 const control =
-  'min-h-11 w-full border border-line bg-white px-3.5 py-2.5 text-base text-charcoal transition-colors duration-200 placeholder:text-muted hover:border-charcoal/30 focus-visible:border-forest disabled:cursor-not-allowed disabled:bg-ivory disabled:text-muted sm:text-sm';
+  'min-h-11 w-full border border-line bg-white px-3.5 py-2.5 text-base text-charcoal transition-colors duration-200 placeholder:text-muted hover:border-charcoal/30 focus-visible:border-forest disabled:cursor-not-allowed disabled:bg-ivory disabled:text-muted sm:text-sm [&[readonly]]:cursor-default [&[readonly]]:bg-ivory [&[readonly]]:text-muted [&[readonly]]:hover:border-line';
 
 /** `required` only adds the visual marker; the control's own `required` attribute is what screen readers announce. */
 export function Label({

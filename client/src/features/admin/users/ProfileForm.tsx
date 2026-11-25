@@ -15,12 +15,15 @@ type ProfileField = 'fullName' | 'phone' | 'email';
  * The signed-in user's own name, phone and contact email (D-041), checked in the browser first
  * (checkout phone rule, email shape), then sent; a PHONE_TAKEN or EMAIL_TAKEN answer is shown under
  * its field. `fields` limits the form (the account setup screen asks only for the phone).
+ * `showUsername` adds the username as a read-only field: it has no `name`, so it is never sent and
+ * never makes the form dirty.
  */
 export function ProfileForm({
   ref,
   user,
   idPrefix,
   fields = ['fullName', 'phone', 'email'],
+  showUsername = false,
   onSave,
   onSaved,
   onChange,
@@ -30,6 +33,7 @@ export function ProfileForm({
   user: AdminUser;
   idPrefix: string;
   fields?: ProfileField[];
+  showUsername?: boolean;
   onSave: (input: ProfileInput) => Promise<AdminUser>;
   onSaved: (user: AdminUser) => void;
   onChange?: () => void;
@@ -86,6 +90,15 @@ export function ProfileForm({
       onInput={onChange}
       className={`grid max-w-3xl gap-4 ${fields.length > 1 ? 'sm:grid-cols-2' : ''}`}
     >
+      {showUsername && (
+        <AccountInput
+          id={id('username')}
+          label={t('adminUsers', 'username')}
+          value={user.username}
+          readOnly
+          dir="ltr"
+        />
+      )}
       {has('fullName') && (
         <AccountInput
           id={id('fullName')}
