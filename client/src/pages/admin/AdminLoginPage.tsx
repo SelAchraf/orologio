@@ -7,6 +7,7 @@ import { adminLogin } from '@/services/admin';
 import { ApiError } from '@/services/api';
 import { Button } from '@/components/ui/Button';
 import { Input, Label } from '@/components/ui/Field';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Notice } from '@/components/admin/Notice';
 import { afterSignInPath } from '@/features/admin/access';
 
@@ -65,10 +66,9 @@ export function AdminLoginPage() {
           </div>
           <div>
             <Label htmlFor="password">{t('admin', 'password')}</Label>
-            <Input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               autoComplete="current-password"
               required
               dir="ltr"

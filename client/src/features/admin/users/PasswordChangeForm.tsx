@@ -3,7 +3,8 @@ import { useT } from '@/lib/i18n';
 import { changeOwnPassword } from '@/services/admin';
 import type { AdminUser } from '@/types/admin';
 import { Button } from '@/components/ui/Button';
-import { Input, Label } from '@/components/ui/Field';
+import { Label } from '@/components/ui/Field';
+import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
 import { useFadingSuccess } from '@/features/admin/useFadingSuccess';
@@ -81,10 +82,9 @@ export function PasswordChangeForm({
         <Label htmlFor={id('current')} required>
           {currentLabel}
         </Label>
-        <Input
+        <PasswordInput
           id={id('current')}
           name="currentPassword"
-          type="password"
           dir="ltr"
           required
           maxLength={256}
@@ -95,10 +95,9 @@ export function PasswordChangeForm({
         <Label htmlFor={id('new')} required>
           {t('adminUsers', 'newPassword')}
         </Label>
-        <Input
+        <PasswordInput
           id={id('new')}
           name="newPassword"
-          type="password"
           dir="ltr"
           required
           minLength={PASSWORD_MIN}
@@ -114,10 +113,9 @@ export function PasswordChangeForm({
         <Label htmlFor={id('confirm')} required>
           {t('adminUsers', 'confirmPassword')}
         </Label>
-        <Input
+        <PasswordInput
           id={id('confirm')}
           name="confirmPassword"
-          type="password"
           dir="ltr"
           required
           minLength={PASSWORD_MIN}
