@@ -4,6 +4,7 @@ import { useLocale, useT } from '@/lib/i18n';
 import { paths } from '@/lib/paths';
 import type { Brand } from '@/types/catalog';
 import { Container } from '@/components/ui/Container';
+import { cdnImage } from '@/lib/image';
 
 /**
  * A set must be at least this wide so a row never shows an empty end, even on very wide screens.
@@ -30,7 +31,7 @@ function Logo({ brand, hidden }: { brand: LogoBrand; hidden: boolean }) {
       tabIndex={hidden ? -1 : undefined}
     >
       <img
-        src={brand.imageUrl}
+        src={cdnImage(brand.imageUrl, 320)}
         alt={hidden ? '' : brand.name}
         width={160}
         height={64}

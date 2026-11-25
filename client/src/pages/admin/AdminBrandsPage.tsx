@@ -9,6 +9,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
 import { FlashNotice } from '@/features/admin/AdminFormPage';
+import { cdnImage } from '@/lib/image';
 
 export interface AdminBrandsData {
   brands: AdminBrand[];
@@ -67,7 +68,7 @@ export function AdminBrandsPage() {
                       <span className="flex aspect-3/2 w-16 shrink-0 items-center justify-center overflow-hidden border border-line bg-white">
                         {b.imageUrl ? (
                           <img
-                            src={b.imageUrl}
+                            src={cdnImage(b.imageUrl, 160)}
                             alt=""
                             loading="lazy"
                             className="size-full object-contain p-1"

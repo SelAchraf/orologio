@@ -9,6 +9,7 @@ import { ButtonLink } from '@/components/ui/Button';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
 import { FlashNotice } from '@/features/admin/AdminFormPage';
+import { cdnImage } from '@/lib/image';
 
 export interface AdminCategoriesData {
   categories: AdminCategory[];
@@ -70,7 +71,7 @@ export function AdminCategoriesPage() {
                       <span className="flex aspect-3/2 w-16 shrink-0 items-center justify-center overflow-hidden border border-line bg-ivory">
                         {c.imageUrl ? (
                           <img
-                            src={c.imageUrl}
+                            src={cdnImage(c.imageUrl, 160)}
                             alt=""
                             loading="lazy"
                             className="size-full object-cover"

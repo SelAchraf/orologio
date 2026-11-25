@@ -4,6 +4,7 @@ import { useT } from '@/lib/i18n';
 import type { ActionMessage } from '@/features/admin/useAction';
 import { MAX_BYTES, TYPES } from './form';
 import type { ImageChange } from './imageDraft';
+import { cdnImage } from '@/lib/image';
 
 const iconButton =
   'flex min-h-10 items-center justify-center gap-2 border border-line bg-white px-3 text-sm text-forest transition-colors hover:border-forest disabled:cursor-not-allowed disabled:opacity-40';
@@ -100,7 +101,7 @@ export function CategoryImageField({
         />
         {shown ? (
           <img
-            src={shown}
+            src={cdnImage(shown, 640)}
             alt=""
             className={`size-full object-cover transition-opacity ${busy && file ? 'opacity-40' : ''}`}
           />

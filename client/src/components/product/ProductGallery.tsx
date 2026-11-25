@@ -9,6 +9,7 @@ import {
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { pick, useLocale, useT } from '@/lib/i18n';
 import type { ProductImage } from '@/types/catalog';
+import { cdnImage, responsiveImage } from '@/lib/image';
 
 /** Magnifier: lens diameter in px and how much it enlarges the picture under it. */
 const LENS = 180;
@@ -137,7 +138,8 @@ export function ProductGallery({
         <img
           ref={picture}
           key={current.id}
-          src={current.url}
+          // The magnifier enlarges whichever copy the browser picked (currentSrc), so offer up to 1600 px.
+          {...responsiveImage(current.url, '(min-width: 1024px) 50vw, 100vw', 1600, 480)}
           alt={pick(current, 'alt', locale) ?? productName}
           fetchPriority="high"
           decoding="async"
@@ -197,7 +199,12 @@ export function ProductGallery({
                 aria-current={i === index ? 'true' : undefined}
                 className={`block size-20 overflow-hidden border bg-white transition-[border-color,opacity] duration-200 ${i === index ? 'border-forest ring-1 ring-forest' : 'border-line opacity-75 hover:border-muted hover:opacity-100'}`}
               >
-                <img src={img.url} alt="" className="size-full object-cover" loading="lazy" />
+                <img
+                  src={cdnImage(img.url, 160)}
+                  alt=""
+                  className="size-full object-cover"
+                  loading="lazy"
+                />
               </button>
             </li>
           ))}

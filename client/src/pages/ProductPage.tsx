@@ -5,6 +5,7 @@ import { pick, useLocale, useT } from '@/lib/i18n';
 import { paths } from '@/lib/paths';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { jsonLd, productStructuredData } from '@/lib/seo';
+import { cdnImage } from '@/lib/image';
 import type { Product } from '@/types/catalog';
 import { Container } from '@/components/ui/Container';
 import { SectionHeading } from '@/components/ui/States';
@@ -29,7 +30,7 @@ export function ProductPage() {
   const description = pick(product, 'description', locale);
   usePageMeta(name, description.slice(0, 160), {
     type: 'product',
-    image: product.images[0]?.url,
+    image: product.images[0] && cdnImage(product.images[0].url, 1200),
   });
   const structuredData = jsonLd(
     productStructuredData(

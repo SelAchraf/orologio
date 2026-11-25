@@ -9,6 +9,7 @@ import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
 import { normalizeBarcode } from '@/lib/barcode';
 import { AttachCodePanel, type AttachOption } from '@/features/admin/catalog/AttachCodePanel';
+import { cdnImage } from '@/lib/image';
 
 const MIN_CHARS = 2;
 const DEBOUNCE_MS = 250;
@@ -141,7 +142,7 @@ export function AdjustPanel({ id }: { id: string }) {
                 <div className="size-12 shrink-0 overflow-hidden bg-ivory">
                   {variant.product.image && (
                     <img
-                      src={variant.product.image.url}
+                      src={cdnImage(variant.product.image.url, 160)}
                       alt=""
                       className="size-full object-cover"
                       loading="lazy"

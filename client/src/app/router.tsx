@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import {
   createBrowserRouter,
   redirect,
@@ -17,14 +18,12 @@ import {
   fetchSettings,
 } from '@/services/catalog';
 import { SiteLayout, type LayoutData } from '@/components/layout/SiteLayout';
-import { HomePage, type HomeData } from '@/pages/HomePage';
-import { CatalogPage, type CatalogData } from '@/pages/CatalogPage';
-import { ProductPage, type ProductData } from '@/pages/ProductPage';
+import type { HomeData } from '@/pages/HomePage';
+import type { CatalogData } from '@/pages/CatalogPage';
+import type { ProductData } from '@/pages/ProductPage';
 import { ErrorPage } from '@/pages/ErrorPage';
-import { InfoPage, type InfoPageLoaderData } from '@/pages/InfoPage';
-import { CartPage } from '@/pages/CartPage';
-import { CheckoutPage, type CheckoutData } from '@/pages/CheckoutPage';
-import { OrderConfirmationPage } from '@/pages/OrderConfirmationPage';
+import type { InfoPageLoaderData } from '@/pages/InfoPage';
+import type { CheckoutData } from '@/pages/CheckoutPage';
 import { fetchDeliveryRates } from '@/services/orders';
 import { ApiError } from '@/services/api';
 import { adminPaths } from '@/lib/paths';
@@ -48,37 +47,24 @@ import {
   fetchUser,
   fetchUsers,
 } from '@/services/admin';
-import { AdminLayout, type AdminLayoutData } from '@/features/admin/AdminLayout';
-import { AdminLoginPage } from '@/pages/admin/AdminLoginPage';
-import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
-import { AdminOrdersPage, type AdminOrdersData } from '@/pages/admin/AdminOrdersPage';
-import { AdminOrderDetailPage, type AdminOrderData } from '@/pages/admin/AdminOrderDetailPage';
-import { AdminBoutiquePage, type AdminBoutiqueData } from '@/pages/admin/AdminBoutiquePage';
-import { AdminDeliveryPage, type AdminDeliveryData } from '@/pages/admin/AdminDeliveryPage';
-import { AdminSettingsPage, type AdminSettingsData } from '@/pages/admin/AdminSettingsPage';
-import { AdminPagesPage, type AdminPagesData } from '@/pages/admin/AdminPagesPage';
-import { AdminProductsPage, type AdminProductsData } from '@/pages/admin/AdminProductsPage';
-import {
-  AdminProductEditPage,
-  type AdminProductEditData,
-} from '@/pages/admin/AdminProductEditPage';
-import { AdminCategoriesPage, type AdminCategoriesData } from '@/pages/admin/AdminCategoriesPage';
-import { AdminBrandsPage, type AdminBrandsData } from '@/pages/admin/AdminBrandsPage';
-import { AdminAttributesPage, type AdminAttributesData } from '@/pages/admin/AdminAttributesPage';
-import {
-  AdminCategoryEditPage,
-  type AdminCategoryEditData,
-} from '@/pages/admin/AdminCategoryEditPage';
-import { AdminBrandEditPage, type AdminBrandEditData } from '@/pages/admin/AdminBrandEditPage';
-import {
-  AdminAttributeEditPage,
-  type AdminAttributeEditData,
-} from '@/pages/admin/AdminAttributeEditPage';
-import { AdminInventoryPage, type AdminInventoryData } from '@/pages/admin/AdminInventoryPage';
-import { AdminUsersPage, type AdminUsersData } from '@/pages/admin/AdminUsersPage';
-import { AdminUserEditPage, type AdminUserEditData } from '@/pages/admin/AdminUserEditPage';
-import { AdminAccountPage } from '@/pages/admin/AdminAccountPage';
-import { AdminPasswordSetupPage } from '@/pages/admin/AdminPasswordSetupPage';
+import type { AdminLayoutData } from '@/features/admin/AdminLayout';
+import type { AdminOrdersData } from '@/pages/admin/AdminOrdersPage';
+import type { AdminOrderData } from '@/pages/admin/AdminOrderDetailPage';
+import type { AdminBoutiqueData } from '@/pages/admin/AdminBoutiquePage';
+import type { AdminDeliveryData } from '@/pages/admin/AdminDeliveryPage';
+import type { AdminSettingsData } from '@/pages/admin/AdminSettingsPage';
+import type { AdminPagesData } from '@/pages/admin/AdminPagesPage';
+import type { AdminProductsData } from '@/pages/admin/AdminProductsPage';
+import type { AdminProductEditData } from '@/pages/admin/AdminProductEditPage';
+import type { AdminCategoriesData } from '@/pages/admin/AdminCategoriesPage';
+import type { AdminBrandsData } from '@/pages/admin/AdminBrandsPage';
+import type { AdminAttributesData } from '@/pages/admin/AdminAttributesPage';
+import type { AdminCategoryEditData } from '@/pages/admin/AdminCategoryEditPage';
+import type { AdminBrandEditData } from '@/pages/admin/AdminBrandEditPage';
+import type { AdminAttributeEditData } from '@/pages/admin/AdminAttributeEditPage';
+import type { AdminInventoryData } from '@/pages/admin/AdminInventoryPage';
+import type { AdminUsersData } from '@/pages/admin/AdminUsersPage';
+import type { AdminUserEditData } from '@/pages/admin/AdminUserEditPage';
 import {
   ALL_STAFF,
   adminOnlyRedirect,
@@ -89,6 +75,14 @@ import { isMovementType } from '@/features/admin/inventory/movements';
 import type { AdminUser, OrderSource, OrderStatus } from '@/types/admin';
 import { queryFromSearchParams } from '@/features/catalog/query';
 import { loadHomeSelection } from '@/features/catalog/home-selection';
+
+/**
+ * Route pages are loaded on demand (D-047): React Router fetches a page's code in parallel with
+ * its loader, so the storefront no longer downloads the admin panel and vice versa.
+ */
+function lazyPage<K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) {
+  return async () => ({ Component: (await load())[name] });
+}
 
 function detectLocale(): Locale {
   const stored = (() => {
@@ -361,23 +355,34 @@ function inventoryShouldRevalidate({
 }
 
 const adminRoutes = [
-  { path: 'admin/login', element: <AdminLoginPage /> },
-  { path: 'admin/password', element: <AdminPasswordSetupPage />, loader: passwordSetupLoader },
+  {
+    path: 'admin/login',
+    lazy: lazyPage(() => import('@/pages/admin/AdminLoginPage'), 'AdminLoginPage'),
+  },
+  {
+    path: 'admin/password',
+    lazy: lazyPage(() => import('@/pages/admin/AdminPasswordSetupPage'), 'AdminPasswordSetupPage'),
+    loader: passwordSetupLoader,
+  },
   {
     id: 'admin',
     path: 'admin',
-    element: <AdminLayout />,
+    lazy: lazyPage(() => import('@/features/admin/AdminLayout'), 'AdminLayout'),
     loader: adminLoader,
     children: [
       {
         index: true,
-        element: <AdminDashboardPage />,
+        lazy: lazyPage(() => import('@/pages/admin/AdminDashboardPage'), 'AdminDashboardPage'),
         loader: adminOnly(({ request }: LoaderFunctionArgs) => fetchDashboard(request.signal)),
       },
-      { path: 'orders', element: <AdminOrdersPage />, loader: adminOrdersLoader },
+      {
+        path: 'orders',
+        lazy: lazyPage(() => import('@/pages/admin/AdminOrdersPage'), 'AdminOrdersPage'),
+        loader: adminOrdersLoader,
+      },
       {
         path: 'boutique',
-        element: <AdminBoutiquePage />,
+        lazy: lazyPage(() => import('@/pages/admin/AdminBoutiquePage'), 'AdminBoutiquePage'),
         // Store name, address and phone for the printed receipt (public settings: D-040).
         loader: async ({ request }: LoaderFunctionArgs): Promise<AdminBoutiqueData> => ({
           settings: await fetchSettings(request.signal),
@@ -385,25 +390,29 @@ const adminRoutes = [
       },
       {
         path: 'orders/:id',
-        element: <AdminOrderDetailPage />,
+        lazy: lazyPage(() => import('@/pages/admin/AdminOrderDetailPage'), 'AdminOrderDetailPage'),
         loader: async ({ params, request }: LoaderFunctionArgs): Promise<AdminOrderData> => ({
           order: await fetchAdminOrder(params.id ?? '', request.signal),
         }),
       },
-      { path: 'products', element: <AdminProductsPage />, loader: adminOnly(adminProductsLoader) },
+      {
+        path: 'products',
+        lazy: lazyPage(() => import('@/pages/admin/AdminProductsPage'), 'AdminProductsPage'),
+        loader: adminOnly(adminProductsLoader),
+      },
       {
         path: 'products/new',
-        element: <AdminProductEditPage />,
+        lazy: lazyPage(() => import('@/pages/admin/AdminProductEditPage'), 'AdminProductEditPage'),
         loader: adminOnly(adminProductLoader),
       },
       {
         path: 'products/:id',
-        element: <AdminProductEditPage />,
+        lazy: lazyPage(() => import('@/pages/admin/AdminProductEditPage'), 'AdminProductEditPage'),
         loader: adminOnly(adminProductLoader),
       },
       {
         path: 'categories',
-        element: <AdminCategoriesPage />,
+        lazy: lazyPage(() => import('@/pages/admin/AdminCategoriesPage'), 'AdminCategoriesPage'),
         loader: adminOnly(
           async ({ request }: LoaderFunctionArgs): Promise<AdminCategoriesData> => ({
             categories: await fetchAdminCategories(request.signal),
@@ -412,26 +421,40 @@ const adminRoutes = [
       },
       {
         path: 'categories/new',
-        element: <AdminCategoryEditPage />,
+        lazy: lazyPage(
+          () => import('@/pages/admin/AdminCategoryEditPage'),
+          'AdminCategoryEditPage',
+        ),
         loader: adminOnly(adminCategoryLoader),
       },
       {
         path: 'categories/:id',
-        element: <AdminCategoryEditPage />,
+        lazy: lazyPage(
+          () => import('@/pages/admin/AdminCategoryEditPage'),
+          'AdminCategoryEditPage',
+        ),
         loader: adminOnly(adminCategoryLoader),
       },
       {
         path: 'brands',
-        element: <AdminBrandsPage />,
+        lazy: lazyPage(() => import('@/pages/admin/AdminBrandsPage'), 'AdminBrandsPage'),
         loader: adminOnly(async ({ request }: LoaderFunctionArgs): Promise<AdminBrandsData> => ({
           brands: await fetchAdminBrands(request.signal),
         })),
       },
-      { path: 'brands/new', element: <AdminBrandEditPage />, loader: adminOnly(adminBrandLoader) },
-      { path: 'brands/:id', element: <AdminBrandEditPage />, loader: adminOnly(adminBrandLoader) },
+      {
+        path: 'brands/new',
+        lazy: lazyPage(() => import('@/pages/admin/AdminBrandEditPage'), 'AdminBrandEditPage'),
+        loader: adminOnly(adminBrandLoader),
+      },
+      {
+        path: 'brands/:id',
+        lazy: lazyPage(() => import('@/pages/admin/AdminBrandEditPage'), 'AdminBrandEditPage'),
+        loader: adminOnly(adminBrandLoader),
+      },
       {
         path: 'attributes',
-        element: <AdminAttributesPage />,
+        lazy: lazyPage(() => import('@/pages/admin/AdminAttributesPage'), 'AdminAttributesPage'),
         loader: adminOnly(
           async ({ request }: LoaderFunctionArgs): Promise<AdminAttributesData> => ({
             attributes: await fetchAdminAttributes(request.signal),
@@ -440,37 +463,43 @@ const adminRoutes = [
       },
       {
         path: 'attributes/new',
-        element: <AdminAttributeEditPage />,
+        lazy: lazyPage(
+          () => import('@/pages/admin/AdminAttributeEditPage'),
+          'AdminAttributeEditPage',
+        ),
         loader: adminOnly(adminAttributeLoader),
       },
       {
         path: 'attributes/:id',
-        element: <AdminAttributeEditPage />,
+        lazy: lazyPage(
+          () => import('@/pages/admin/AdminAttributeEditPage'),
+          'AdminAttributeEditPage',
+        ),
         loader: adminOnly(adminAttributeLoader),
       },
       {
         path: 'inventory',
-        element: <AdminInventoryPage />,
+        lazy: lazyPage(() => import('@/pages/admin/AdminInventoryPage'), 'AdminInventoryPage'),
         loader: adminOnly(adminInventoryLoader),
         shouldRevalidate: inventoryShouldRevalidate,
       },
       {
         path: 'delivery',
-        element: <AdminDeliveryPage />,
+        lazy: lazyPage(() => import('@/pages/admin/AdminDeliveryPage'), 'AdminDeliveryPage'),
         loader: adminOnly(async ({ request }: LoaderFunctionArgs): Promise<AdminDeliveryData> => ({
           wilayas: await fetchAdminDeliveryRates(request.signal),
         })),
       },
       {
         path: 'settings',
-        element: <AdminSettingsPage />,
+        lazy: lazyPage(() => import('@/pages/admin/AdminSettingsPage'), 'AdminSettingsPage'),
         loader: adminOnly(async ({ request }: LoaderFunctionArgs): Promise<AdminSettingsData> => ({
           settings: await fetchAdminSettings(request.signal),
         })),
       },
       {
         path: 'pages',
-        element: <AdminPagesPage />,
+        lazy: lazyPage(() => import('@/pages/admin/AdminPagesPage'), 'AdminPagesPage'),
         loader: adminOnly(async ({ request }: LoaderFunctionArgs): Promise<AdminPagesData> => {
           const [pages, faq] = await Promise.all([
             fetchAdminPages(request.signal),
@@ -479,10 +508,25 @@ const adminRoutes = [
           return { pages, faq };
         }),
       },
-      { path: 'users', element: <AdminUsersPage />, loader: adminOnly(adminUsersLoader) },
-      { path: 'users/new', element: <AdminUserEditPage />, loader: adminOnly(adminUserLoader) },
-      { path: 'users/:id', element: <AdminUserEditPage />, loader: adminOnly(adminUserLoader) },
-      { path: 'account', element: <AdminAccountPage /> },
+      {
+        path: 'users',
+        lazy: lazyPage(() => import('@/pages/admin/AdminUsersPage'), 'AdminUsersPage'),
+        loader: adminOnly(adminUsersLoader),
+      },
+      {
+        path: 'users/new',
+        lazy: lazyPage(() => import('@/pages/admin/AdminUserEditPage'), 'AdminUserEditPage'),
+        loader: adminOnly(adminUserLoader),
+      },
+      {
+        path: 'users/:id',
+        lazy: lazyPage(() => import('@/pages/admin/AdminUserEditPage'), 'AdminUserEditPage'),
+        loader: adminOnly(adminUserLoader),
+      },
+      {
+        path: 'account',
+        lazy: lazyPage(() => import('@/pages/admin/AdminAccountPage'), 'AdminAccountPage'),
+      },
     ],
   },
 ];
@@ -500,22 +544,41 @@ export const router = createBrowserRouter([
         element: <SiteLayout />,
         loader: layoutLoader,
         children: [
-          { index: true, element: <HomePage />, loader: homeLoader },
-          { path: 'shop', element: <CatalogPage />, loader: catalogLoader },
-          { path: 'shop/:categorySlug', element: <CatalogPage />, loader: catalogLoader },
-          { path: 'product/:slug', element: <ProductPage />, loader: productLoader },
-          { path: 'cart', element: <CartPage /> },
+          {
+            index: true,
+            lazy: lazyPage(() => import('@/pages/HomePage'), 'HomePage'),
+            loader: homeLoader,
+          },
+          {
+            path: 'shop',
+            lazy: lazyPage(() => import('@/pages/CatalogPage'), 'CatalogPage'),
+            loader: catalogLoader,
+          },
+          {
+            path: 'shop/:categorySlug',
+            lazy: lazyPage(() => import('@/pages/CatalogPage'), 'CatalogPage'),
+            loader: catalogLoader,
+          },
+          {
+            path: 'product/:slug',
+            lazy: lazyPage(() => import('@/pages/ProductPage'), 'ProductPage'),
+            loader: productLoader,
+          },
+          { path: 'cart', lazy: lazyPage(() => import('@/pages/CartPage'), 'CartPage') },
           {
             path: 'checkout',
-            element: <CheckoutPage />,
+            lazy: lazyPage(() => import('@/pages/CheckoutPage'), 'CheckoutPage'),
             loader: async ({ request }: LoaderFunctionArgs): Promise<CheckoutData> => ({
               rates: await fetchDeliveryRates(request.signal),
             }),
           },
-          { path: 'order/:orderNumber', element: <OrderConfirmationPage /> },
+          {
+            path: 'order/:orderNumber',
+            lazy: lazyPage(() => import('@/pages/OrderConfirmationPage'), 'OrderConfirmationPage'),
+          },
           {
             path: 'pages/:key',
-            element: <InfoPage />,
+            lazy: lazyPage(() => import('@/pages/InfoPage'), 'InfoPage'),
             // Keys are upper case in the API; /pages/faq works as well as /pages/FAQ.
             loader: async ({
               params,

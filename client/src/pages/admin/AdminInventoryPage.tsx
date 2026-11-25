@@ -12,6 +12,7 @@ import { Notice } from '@/components/admin/Notice';
 import { Pagination } from '@/features/catalog/Pagination';
 import { AdjustPanel } from '@/features/admin/inventory/AdjustPanel';
 import { LOW_STOCK, MOVEMENT_DOT, MOVEMENT_TYPES } from '@/features/admin/inventory/movements';
+import { cdnImage } from '@/lib/image';
 
 export interface AdminInventoryData {
   movements: StockMovement[];
@@ -139,7 +140,7 @@ export function AdminInventoryPage() {
                         <div className="size-12 shrink-0 overflow-hidden bg-ivory">
                           {product.image && (
                             <img
-                              src={product.image.url}
+                              src={cdnImage(product.image.url, 160)}
                               alt=""
                               className="size-full object-cover"
                               loading="lazy"

@@ -15,6 +15,7 @@ import {
   setImageVariant,
   type DraftImage,
 } from './imageDraft';
+import { cdnImage } from '@/lib/image';
 
 /** Mirrors the server limits (D-012); the server validates again, including file content. */
 export const MAX_IMAGES = 12;
@@ -147,7 +148,7 @@ export function ProductImagesField({
                 <li key={tile.key} className="flex flex-col border border-dashed border-line">
                   <span className="relative block aspect-4/5 w-full overflow-hidden bg-ivory">
                     <img
-                      src={tile.url}
+                      src={cdnImage(tile.url, 320)}
                       alt=""
                       draggable={false}
                       loading="lazy"
@@ -211,7 +212,7 @@ export function ProductImagesField({
                   className="relative block aspect-4/5 w-full overflow-hidden bg-ivory disabled:cursor-[inherit]"
                 >
                   <img
-                    src={tile.url}
+                    src={cdnImage(tile.url, 320)}
                     alt=""
                     draggable={false}
                     loading="lazy"

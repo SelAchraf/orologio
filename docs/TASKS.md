@@ -106,7 +106,7 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [ ] Verify Arabic and French content/direction.
 - [ ] Run accessibility review.
 - [x] Run security review. `DONE` 2026-11-25 — server and client reviewed; fixed `javascript:` social links (settings now http(s) only, footer filters stored values), session token written to logs by the login response's `Set-Cookie` (redacted), expired sessions never deleted (hourly sweep). `pnpm audit --prod` clean. Deployment notes carried to the deployment instructions task (see PROGRESS).
-- [ ] Optimize images and performance.
+- [x] Optimize images and performance. `DONE` 2026-11-25 — D-047: uploaded images resized and served as AVIF/WebP by Cloudinary with `srcset` (a card image 145 KB → 8 KB); every page loaded on demand (first-visit JavaScript 315 → about 225 KB gzipped). Not measured on real devices or with Lighthouse on the production host.
 - [x] Add SEO metadata, sitemap, and robots.txt. `DONE` 2026-11-25 — D-046: canonical, `hreflang`, robots and Open Graph per page; `noindex` on private screens and filtered listings; schema.org Product on product pages; `/robots.txt` and `/sitemap.xml` from the API. Production web server must forward both paths to the API.
 - [ ] Configure production environment and HTTPS.
 - [ ] Configure database backups and restore test.

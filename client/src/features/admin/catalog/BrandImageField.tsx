@@ -4,6 +4,7 @@ import { useT } from '@/lib/i18n';
 import type { ActionMessage } from '@/features/admin/useAction';
 import { MAX_BYTES, TYPES } from './form';
 import type { ImageChange } from './imageDraft';
+import { cdnImage } from '@/lib/image';
 
 const iconButton =
   'flex size-10 items-center justify-center border border-line bg-white text-forest transition-colors hover:border-forest disabled:cursor-not-allowed disabled:opacity-40';
@@ -104,7 +105,7 @@ export function BrandImageField({
         />
         {shown ? (
           <img
-            src={shown}
+            src={cdnImage(shown, 640)}
             alt=""
             width={80}
             height={80}

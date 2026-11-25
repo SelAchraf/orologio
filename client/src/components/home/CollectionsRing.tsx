@@ -18,6 +18,7 @@ import { Container } from '@/components/ui/Container';
 import { SiteImage } from '@/components/ui/SiteImage';
 import { SectionHeading } from '@/components/ui/States';
 import { PERSPECTIVE, place, ringRadius, TAU, wrap } from './ring-geometry';
+import { responsiveImage } from '@/lib/image';
 
 /**
  * Home "Collections": category cards on a slowly turning 3D ring (D-028).
@@ -101,7 +102,7 @@ function CollectionCard({
       />
       {category.imageUrl ? (
         <img
-          src={category.imageUrl}
+          {...responsiveImage(category.imageUrl, '(min-width: 1024px) 304px, 256px', 640, 320)}
           alt=""
           loading="lazy"
           decoding="async"

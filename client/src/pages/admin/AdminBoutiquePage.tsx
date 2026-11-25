@@ -18,6 +18,7 @@ import { PhoneInput } from '@/components/ui/PhoneInput';
 import { Notice } from '@/components/admin/Notice';
 import { QuantityStepper } from '@/components/cart/QuantityStepper';
 import { AttachCodePanel, type AttachOption } from '@/features/admin/catalog/AttachCodePanel';
+import { cdnImage } from '@/lib/image';
 
 export interface AdminBoutiqueData {
   /** Public store settings: sellers cannot read the admin settings (D-040). */
@@ -541,7 +542,9 @@ export function AdminBoutiquePage() {
 function Thumb({ url }: { url: string | null }) {
   return (
     <span className="block size-11 shrink-0 overflow-hidden bg-ivory">
-      {url && <img src={url} alt="" className="size-full object-cover" loading="lazy" />}
+      {url && (
+        <img src={cdnImage(url, 160)} alt="" className="size-full object-cover" loading="lazy" />
+      )}
     </span>
   );
 }

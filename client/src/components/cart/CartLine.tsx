@@ -5,6 +5,7 @@ import { formatPrice } from '@/lib/format';
 import { paths } from '@/lib/paths';
 import type { CartItem } from '@/features/cart/cart';
 import { QuantityStepper } from './QuantityStepper';
+import { cdnImage } from '@/lib/image';
 
 export function CartLine({
   item,
@@ -27,7 +28,7 @@ export function CartLine({
         <div className="aspect-4/5 overflow-hidden bg-white">
           {item.imageUrl ? (
             <img
-              src={item.imageUrl}
+              src={cdnImage(item.imageUrl, 240)}
               alt=""
               className="size-full object-cover transition-transform duration-500 ease-out-soft group-hover:scale-[1.03] motion-reduce:transform-none"
               loading="lazy"

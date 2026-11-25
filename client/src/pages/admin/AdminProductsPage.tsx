@@ -12,6 +12,7 @@ import { Notice } from '@/components/admin/Notice';
 import { Pagination } from '@/features/catalog/Pagination';
 import { useAction } from '@/features/admin/useAction';
 import { FlashNotice } from '@/features/admin/AdminFormPage';
+import { cdnImage } from '@/lib/image';
 
 export interface AdminProductsData {
   products: AdminProduct[];
@@ -142,7 +143,7 @@ export function AdminProductsPage() {
                         <div className="size-12 shrink-0 overflow-hidden bg-ivory">
                           {image && (
                             <img
-                              src={image.url}
+                              src={cdnImage(image.url, 160)}
                               alt=""
                               className="size-full object-cover"
                               loading="lazy"

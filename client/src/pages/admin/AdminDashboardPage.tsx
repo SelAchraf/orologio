@@ -30,6 +30,7 @@ import { MetricCard } from '@/components/admin/MetricCard';
 import { StatusBadge } from '@/components/admin/StatusBadge';
 import { percentChange, waitingTime, type Channel } from '@/features/admin/dashboard/dashboard';
 import { SalesChart } from '@/features/admin/dashboard/SalesChart';
+import { cdnImage } from '@/lib/image';
 
 const CHANNELS: OrderSource[] = ['WEBSITE', 'BOUTIQUE'];
 /** The dashboard refreshes itself this often while the tab is visible. */
@@ -444,7 +445,7 @@ export function AdminDashboardPage() {
                     <span className="size-10 shrink-0 overflow-hidden bg-ivory">
                       {p.imageUrl && (
                         <img
-                          src={p.imageUrl}
+                          src={cdnImage(p.imageUrl, 160)}
                           alt=""
                           className="size-full object-cover"
                           loading="lazy"
