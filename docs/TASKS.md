@@ -111,7 +111,7 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [ ] Configure production environment and HTTPS.
 - [ ] Configure database backups and restore test.
 - [ ] Verify policies, contact details, and delivery claims. Includes replacing every `[À compléter : …]` / `[يُستكمل: …]` marker in the drafted pages and FAQ (D-037), then publishing them.
-- [ ] Perform end-to-end order tests.
+- [x] Perform end-to-end order tests. `DONE` 2026-11-25 on the local dev stack — 32 browser checks, twice, all passing: FR (phone) and AR (desktop) checkout with home and stop-desk fees, validation, admin confirm → delivered and confirm → cancel with stock checks, seller boutique sale and access limits, sold-out cart. Repeat on the production host before launch (real delivery fees, HTTPS, cookies).
 - [ ] Prepare deployment and rollback instructions.
 
 ## Current focus
