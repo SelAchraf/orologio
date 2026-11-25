@@ -118,6 +118,7 @@ Policy wording and actual delivery promises must be supplied or approved by the 
 - Recent orders.
 - Product/stock indicators.
 - Sales summaries only when supported by recorded data.
+- Daily work screen (D-045): quick actions, an "À traiter" queue (to confirm, prepare, ship, collect; sold-out variants), a 30-day sales chart per channel with the change against the previous 30 days and the average basket, the website delivery rate, best sellers and most active wilayas; a pending-orders badge on the Commandes menu for every role.
 
 ### 5.3 Catalog management
 
