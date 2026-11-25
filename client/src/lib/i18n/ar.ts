@@ -137,7 +137,7 @@ export const ar: Dictionary = {
     delivery: 'التوصيل',
     fullName: 'الاسم الكامل',
     phone: 'رقم الهاتف',
-    phoneHint: 'رقم جزائري، مثال: 05 50 12 34 56',
+    phoneHint: 'رقم جزائري، أرقام فقط، مثال: 0550123456',
     wilaya: 'الولاية',
     selectWilaya: 'اختر الولاية',
     commune: 'البلدية',

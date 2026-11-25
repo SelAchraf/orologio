@@ -251,15 +251,13 @@ export function AdminUserEditPage() {
         <AccountInput
           id="phone"
           name="phone"
-          type="tel"
-          inputMode="tel"
+          phone
           dir="ltr"
           label={t('adminUsers', 'phone')}
           hint={phoneOptional ? t('adminUsers', 'phonePendingAdminHint') : undefined}
           error={errors.phone}
           defaultValue={user && !user.phoneMissing ? user.phone : ''}
           required={!phoneOptional}
-          maxLength={32}
           autoComplete="off"
         />
         <AccountInput

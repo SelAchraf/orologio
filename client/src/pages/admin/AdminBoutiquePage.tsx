@@ -14,6 +14,7 @@ import type { StoreSettings } from '@/types/catalog';
 import type { BoutiqueSale, BoutiqueVariant } from '@/types/admin';
 import { Button } from '@/components/ui/Button';
 import { Input, Label } from '@/components/ui/Field';
+import { PhoneInput } from '@/components/ui/PhoneInput';
 import { Notice } from '@/components/admin/Notice';
 import { QuantityStepper } from '@/components/cart/QuantityStepper';
 import { AttachCodePanel, type AttachOption } from '@/features/admin/catalog/AttachCodePanel';
@@ -483,10 +484,8 @@ export function AdminBoutiquePage() {
               </div>
               <div>
                 <Label htmlFor="customerPhone">{t('adminBoutique', 'customerPhone')}</Label>
-                <Input
+                <PhoneInput
                   id="customerPhone"
-                  type="tel"
-                  dir="ltr"
                   value={customerPhone}
                   autoComplete="off"
                   onChange={(e) => setCustomerPhone(e.target.value)}

@@ -137,7 +137,7 @@ export const fr = {
     delivery: 'Livraison',
     fullName: 'Nom complet',
     phone: 'Téléphone',
-    phoneHint: 'Numéro algérien, ex. 05 50 12 34 56',
+    phoneHint: 'Numéro algérien, chiffres uniquement, ex. 0550123456',
     wilaya: 'Wilaya',
     selectWilaya: 'Choisir une wilaya',
     commune: 'Commune',

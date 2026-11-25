@@ -101,14 +101,12 @@ export function ProfileForm({
         <AccountInput
           id={id('phone')}
           name="phone"
-          type="tel"
-          inputMode="tel"
+          phone
           dir="ltr"
           label={t('adminUsers', 'phone')}
           error={errors.phone}
           defaultValue={user.phoneMissing ? '' : user.phone}
           required
-          maxLength={32}
           autoComplete="tel"
         />
       )}

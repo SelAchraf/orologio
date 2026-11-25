@@ -19,6 +19,7 @@ import { Container } from '@/components/ui/Container';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/States';
 import { Input, Label, Select, Textarea } from '@/components/ui/Field';
+import { PhoneInput } from '@/components/ui/PhoneInput';
 import { storeLastOrder } from '@/features/checkout/last-order';
 
 export interface CheckoutData {
@@ -225,13 +226,10 @@ export function CheckoutPage() {
             </div>
             <div>
               <Label htmlFor="phone">{t('checkout', 'phone')}</Label>
-              <Input
+              <PhoneInput
                 id="phone"
                 name="phone"
-                type="tel"
-                inputMode="tel"
                 autoComplete="tel"
-                dir="ltr"
                 required
                 aria-invalid={Boolean(errors.phone)}
                 aria-describedby={describedBy('phone', 'phone-hint')}
