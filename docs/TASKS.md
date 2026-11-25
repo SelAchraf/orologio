@@ -105,7 +105,7 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [ ] Run responsive QA on real target devices/browsers.
 - [ ] Verify Arabic and French content/direction.
 - [ ] Run accessibility review.
-- [ ] Run security review.
+- [x] Run security review. `DONE` 2026-11-25 — server and client reviewed; fixed `javascript:` social links (settings now http(s) only, footer filters stored values), session token written to logs by the login response's `Set-Cookie` (redacted), expired sessions never deleted (hourly sweep). `pnpm audit --prod` clean. Deployment notes carried to the deployment instructions task (see PROGRESS).
 - [ ] Optimize images and performance.
 - [ ] Add SEO metadata, sitemap, and robots.txt.
 - [ ] Configure production environment and HTTPS.

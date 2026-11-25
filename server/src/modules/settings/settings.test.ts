@@ -72,4 +72,13 @@ describe('admin settings', () => {
     const cleared = await admin.put('/api/v1/admin/settings').send({ addressMapsUrl: '' });
     expect(cleared.body.settings.addressMapsUrl).toBeNull();
   });
+
+  it('accepts only http(s) social links (each becomes a storefront href)', async () => {
+    for (const field of ['instagramUrl', 'facebookUrl', 'tiktokUrl']) {
+      for (const bad of ['javascript:alert(1)', 'data:text/html,x', 'ftp://example.com/x']) {
+        const res = await admin.put('/api/v1/admin/settings').send({ [field]: bad });
+        expect(res.status).toBe(400);
+      }
+    }
+  });
 });

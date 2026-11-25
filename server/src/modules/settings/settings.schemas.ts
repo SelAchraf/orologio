@@ -8,16 +8,15 @@ const optionalText = (max: number) =>
     .transform((v) => (v === '' ? null : v))
     .nullable();
 
-const optionalUrl = z
-  .union([z.literal(''), z.url().max(300)])
-  .transform((v) => (v === '' ? null : v))
-  .nullable();
-
-/** Only http(s) links: the value becomes a clickable href on the storefront. */
-const optionalHttpUrl = z
-  .union([z.literal(''), z.url({ protocol: /^https?$/, error: 'Use an http(s) link' }).max(500)])
-  .transform((v) => (v === '' ? null : v))
-  .nullable();
+/**
+ * Only http(s) links: each value becomes a clickable href on the storefront, so `javascript:` and
+ * other schemes (which `z.url()` alone accepts) are refused.
+ */
+const httpUrl = (max: number) =>
+  z
+    .union([z.literal(''), z.url({ protocol: /^https?$/, error: 'Use an http(s) link' }).max(max)])
+    .transform((v) => (v === '' ? null : v))
+    .nullable();
 
 /** Public store values only — never secrets (D-021). */
 export const updateSettingsSchema = {
@@ -43,10 +42,10 @@ export const updateSettingsSchema = {
         .nullable(),
       addressAr: optionalText(300),
       addressFr: optionalText(300),
-      addressMapsUrl: optionalHttpUrl,
-      instagramUrl: optionalUrl,
-      facebookUrl: optionalUrl,
-      tiktokUrl: optionalUrl,
+      addressMapsUrl: httpUrl(500),
+      instagramUrl: httpUrl(300),
+      facebookUrl: httpUrl(300),
+      tiktokUrl: httpUrl(300),
     })
     .partial()
     .strict()

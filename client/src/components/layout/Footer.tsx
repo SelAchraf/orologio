@@ -10,6 +10,11 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 
 const POLICY_KEYS = ['about', 'shipping', 'returns', 'faq', 'privacy', 'terms'] as const;
 
+/** Settings links are http(s) only; the server refuses other schemes, this also drops older stored values. */
+function isHttpUrl(url: string | null | undefined): url is string {
+  return Boolean(url && /^https?:\/\//i.test(url));
+}
+
 export function Footer({
   settings,
   publishedPages,
@@ -24,7 +29,7 @@ export function Footer({
   const address = settings ? pick(settings, 'address', locale) : null;
   // The owner's own Maps link when set, otherwise a Maps search for the address in this language.
   const mapsUrl =
-    settings?.addressMapsUrl ||
+    (isHttpUrl(settings?.addressMapsUrl) ? settings?.addressMapsUrl : null) ||
     (address
       ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
       : null);
@@ -32,7 +37,7 @@ export function Footer({
     { label: 'Instagram', href: settings?.instagramUrl, Icon: InstagramIcon },
     { label: 'Facebook', href: settings?.facebookUrl, Icon: FacebookIcon },
     { label: 'TikTok', href: settings?.tiktokUrl, Icon: TikTokIcon },
-  ].filter((s): s is typeof s & { href: string } => Boolean(s.href));
+  ].filter((s): s is typeof s & { href: string } => isHttpUrl(s.href));
 
   const policies = POLICY_KEYS.filter((key) =>
     publishedPages.includes(key.toUpperCase() as PageKey),
