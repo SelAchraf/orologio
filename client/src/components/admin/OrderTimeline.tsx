@@ -158,12 +158,12 @@ export function OrderTimeline({ history, movements, items, currentStatus, canOpe
           >
             {!last && (
               <span
-                className="absolute start-[5px] top-4 -bottom-1 w-px bg-line"
+                className="absolute inset-s-1.25 top-4 -bottom-1 w-px bg-line"
                 aria-hidden="true"
               />
             )}
             <span
-              className={`relative mt-1.5 size-[11px] shrink-0 rounded-full ring-4 ring-white ${dot} ${
+              className={`relative mt-1.5 size-2.75 shrink-0 rounded-full ring-4 ring-white ${dot} ${
                 current ? 'outline-2 outline-offset-2 outline-forest/30' : ''
               }`}
               aria-hidden="true"
