@@ -1,5 +1,5 @@
 import { useCallback, useState, type FormEvent } from 'react';
-import { Link, useLoaderData, useRevalidator } from 'react-router';
+import { Link, useLoaderData, useRevalidator, useRouteLoaderData } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import { pick, useLocale, useT } from '@/lib/i18n';
 import { formatPrice } from '@/lib/format';
@@ -15,6 +15,8 @@ import { StatusBadge } from '@/components/admin/StatusBadge';
 import { Notice } from '@/components/admin/Notice';
 import { OrderTimeline } from '@/components/admin/OrderTimeline';
 import { useFadingSuccess } from '@/features/admin/useFadingSuccess';
+import { isAdminRole } from '@/features/admin/access';
+import type { AdminLayoutData } from '@/features/admin/AdminLayout';
 
 export interface AdminOrderData {
   order: AdminOrder;
@@ -25,6 +27,7 @@ export function AdminOrderDetailPage() {
   const { locale } = useLocale();
   const t = useT();
   const revalidator = useRevalidator();
+  const { user } = useRouteLoaderData('admin') as AdminLayoutData;
   usePageMeta(t('adminOrder', 'title', { number: order.orderNumber }));
 
   const [target, setTarget] = useState<OrderStatus | ''>(order.allowedTransitions[0] ?? '');
@@ -236,6 +239,7 @@ export function AdminOrderDetailPage() {
               movements={order.stockMovements}
               items={order.items}
               currentStatus={order.status}
+              canOpenStock={isAdminRole(user.role)}
             />
           </section>
         </div>

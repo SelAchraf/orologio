@@ -1,6 +1,8 @@
-import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router';
+import { ArrowRight, Boxes, PackageMinus, PackagePlus } from 'lucide-react';
 import { pick, useLocale, useT } from '@/lib/i18n';
 import { formatDateTime } from '@/lib/dates';
+import { adminPaths } from '@/lib/paths';
 import type {
   AdminOrderItem,
   OrderStatus,
@@ -40,43 +42,89 @@ function buildEvents(history: StatusHistoryEntry[], movements: StockMovementRow[
   return events.sort((a, b) => a.at.localeCompare(b.at));
 }
 
-function MovementLine({
-  m,
-  item,
-  label,
+/**
+ * The stock movements of one timeline step: a header with the direction and the total units, then
+ * one row per item with its signed quantity. Admins get a link to the item's stock (sellers cannot
+ * open the stock screen).
+ */
+function MovementCard({
+  movements,
+  itemByVariant,
+  title,
+  canOpenStock,
 }: {
-  m: StockMovementRow;
-  item: AdminOrderItem | undefined;
-  label?: boolean;
+  movements: StockMovementRow[];
+  itemByVariant: Map<string | null, AdminOrderItem>;
+  /** Replaces the "stock out / back in" heading (movements not tied to a status step). */
+  title?: string;
+  canOpenStock: boolean;
 }) {
   const { locale } = useLocale();
   const t = useT();
-  const out = m.quantity < 0;
+  const net = movements.reduce((sum, m) => sum + m.quantity, 0);
+  const units = movements.reduce((sum, m) => sum + Math.abs(m.quantity), 0);
+  const out = net < 0;
+  const Icon = out ? PackageMinus : PackagePlus;
+
   return (
-    <li className="flex items-baseline gap-2">
-      <span
-        dir="ltr"
-        className={`inline-block min-w-9 shrink-0 rounded-sm px-1.5 text-center font-medium tabular-nums ${
-          out ? 'bg-danger/10 text-danger' : 'bg-success/10 text-success'
-        }`}
-      >
-        {out ? `−${-m.quantity}` : `+${m.quantity}`}
-      </span>
-      <span className="min-w-0">
-        {label && <span className="text-muted">{t('adminOrder', `movement_${m.type}`)} · </span>}
-        {item ? (
-          <>
-            {pick(item, 'productName', locale)}
-            <span className="text-muted"> — {pick(item, 'variantName', locale)} · </span>
-            <span dir="ltr" className="text-muted">
-              {item.sku}
-            </span>
-          </>
-        ) : (
-          !label && t('adminOrder', `movement_${m.type}`)
-        )}
-      </span>
-    </li>
+    <div
+      role="group"
+      aria-label={t('adminOrder', 'stockMovements')}
+      className="mt-3 border border-line"
+    >
+      <div className="flex items-center gap-2 border-b border-line bg-ivory px-3 py-2 text-xs">
+        <Icon
+          className={`size-4 shrink-0 ${out ? 'text-danger' : 'text-success'}`}
+          aria-hidden="true"
+        />
+        <span className="font-medium text-charcoal">
+          {title ?? t('adminOrder', out ? 'stockOut' : 'stockIn')}
+        </span>
+        <span className="ms-auto text-muted">{t('adminOrder', 'units', { count: units })}</span>
+      </div>
+      <ul className="divide-y divide-line">
+        {movements.map((m) => {
+          const item = itemByVariant.get(m.variantId);
+          const neg = m.quantity < 0;
+          return (
+            <li key={m.id} className="flex items-center gap-3 px-3 py-2">
+              <div className="min-w-0 flex-1">
+                {item ? (
+                  <>
+                    <p className="truncate text-sm text-charcoal">
+                      {pick(item, 'productName', locale)}
+                    </p>
+                    <p className="truncate text-xs text-muted">
+                      {pick(item, 'variantName', locale)} · <span dir="ltr">{item.sku}</span>
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-sm text-muted">{t('adminOrder', 'unknownItem')}</p>
+                )}
+              </div>
+              <span
+                dir="ltr"
+                className={`min-w-10 shrink-0 rounded-sm px-1.5 py-0.5 text-center text-sm font-medium tabular-nums ${
+                  neg ? 'bg-danger/10 text-danger' : 'bg-success/10 text-success'
+                }`}
+              >
+                {neg ? `−${-m.quantity}` : `+${m.quantity}`}
+              </span>
+              {canOpenStock && item?.productId && (
+                <Link
+                  to={`${adminPaths.inventory(locale)}?productId=${encodeURIComponent(item.productId)}`}
+                  title={t('adminOrder', 'openStock')}
+                  aria-label={`${t('adminOrder', 'openStock')} — ${item.sku}`}
+                  className="-me-1 inline-flex size-8 shrink-0 items-center justify-center text-muted hover:text-forest"
+                >
+                  <Boxes className="size-4" aria-hidden="true" />
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -85,10 +133,12 @@ interface Props {
   movements: StockMovementRow[];
   items: AdminOrderItem[];
   currentStatus: OrderStatus;
+  /** Admins may open the stock screen; sellers may not (D-040). */
+  canOpenStock: boolean;
 }
 
 /** Status changes as a vertical timeline, each with the stock movements it caused. */
-export function OrderTimeline({ history, movements, items, currentStatus }: Props) {
+export function OrderTimeline({ history, movements, items, currentStatus, canOpenStock }: Props) {
   const { locale } = useLocale();
   const t = useT();
   const events = buildEvents(history, movements);
@@ -170,30 +220,26 @@ export function OrderTimeline({ history, movements, items, currentStatus }: Prop
                     </blockquote>
                   )}
                   {ev.movements.length > 0 && (
-                    <div className="mt-2">
-                      <p className="text-xs text-muted">{t('adminOrder', 'stockMovements')}</p>
-                      <ul className="mt-1 space-y-1 text-sm">
-                        {ev.movements.map((m) => (
-                          <MovementLine key={m.id} m={m} item={itemByVariant.get(m.variantId)} />
-                        ))}
-                      </ul>
-                    </div>
+                    <MovementCard
+                      movements={ev.movements}
+                      itemByVariant={itemByVariant}
+                      canOpenStock={canOpenStock}
+                    />
                   )}
                 </>
               ) : (
                 <>
-                  <ul className="text-sm">
-                    <MovementLine
-                      m={ev.movement}
-                      item={itemByVariant.get(ev.movement.variantId)}
-                      label
-                    />
-                  </ul>
-                  <p className="mt-1 text-xs text-muted">
+                  <p className="text-xs text-muted">
                     <time dateTime={ev.movement.createdAt}>
                       {formatDateTime(ev.movement.createdAt, locale)}
                     </time>
                   </p>
+                  <MovementCard
+                    movements={[ev.movement]}
+                    itemByVariant={itemByVariant}
+                    title={t('adminOrder', `movement_${ev.movement.type}`)}
+                    canOpenStock={canOpenStock}
+                  />
                 </>
               )}
             </div>
