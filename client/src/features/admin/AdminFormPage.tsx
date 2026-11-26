@@ -1,9 +1,11 @@
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import { useT } from '@/lib/i18n';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Notice } from '@/components/admin/Notice';
 import type { ActionMessage } from './useAction';
+import { useFadingSuccess } from './useFadingSuccess';
 
 /** Back link and title of a create/edit page, laid out like the product edit page. */
 export function AdminFormHeader({
@@ -93,11 +95,34 @@ export function AdminFormActions({
 
 /** Navigation state a form page leaves for the list it returns to. */
 export interface FlashState {
-  flash?: { kind: 'success' | 'error'; text: string };
+  /** `keep`: a success message that must be read stays instead of clearing after 2 s. */
+  flash?: { kind: 'success' | 'error'; text: string; keep?: boolean };
 }
 
-/** Shows the message a create/edit page passed back when it redirected to this list. */
+/**
+ * Shows the message a create/edit page passed back when it redirected here. A success message
+ * clears after 2 s unless marked `keep`; errors stay. The message is dropped from the browser
+ * history entry once shown, so reloading the page does not show it again.
+ */
 export function FlashNotice() {
-  const flash = (useLocation().state as FlashState | null)?.flash;
+  const location = useLocation();
+  const incoming = (location.state as FlashState | null)?.flash ?? null;
+  const [flash, setFlash] = useState(incoming);
+  const [shownFor, setShownFor] = useState(location.key);
+  if (shownFor !== location.key) {
+    setShownFor(location.key);
+    setFlash(incoming);
+  }
+
+  const hasIncoming = incoming !== null;
+  useEffect(() => {
+    if (!hasIncoming) return;
+    // React Router keeps navigation state under `usr`; clearing it in place (rather than
+    // navigating) avoids running the page's loaders again.
+    window.history.replaceState({ ...window.history.state, usr: null }, '');
+  }, [hasIncoming, location.key]);
+
+  const clear = useCallback(() => setFlash(null), []);
+  useFadingSuccess(flash?.keep ? null : flash, clear);
   return flash ? <Notice kind={flash.kind}>{flash.text}</Notice> : null;
 }

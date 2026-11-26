@@ -114,6 +114,7 @@ Do not mark a task DONE until its acceptance criteria have been verified.
 - [x] Perform end-to-end order tests. `DONE` 2026-11-25 on the local dev stack — 32 browser checks, twice, all passing: FR (phone) and AR (desktop) checkout with home and stop-desk fees, validation, admin confirm → delivered and confirm → cancel with stock checks, seller boutique sale and access limits, sold-out cart. Repeat on the production host before launch (real delivery fees, HTTPS, cookies).
 - [x] Prepare deployment and rollback instructions. `DONE` 2026-11-25 — D-048, `docs/DEPLOYMENT.md`, `deploy/scripts/release.sh` and `rollback.sh`, rehearsed locally (two releases, a rollback, a failing release reverted automatically).
 - [x] Remove dead code. `DONE` 2026-11-25 — unused `Reveal.tsx`, dead client/server helpers and types, and 6 unused i18n keys (FR and AR) removed; nothing else changed. Left on purpose: `pg`/`@types/pg`, the unreferenced `client/public/brands`, `categories` and `logo.jpg` files, the `about-header` images, and the D-015 customer fields in the schema (see PROGRESS).
+- [x] Improve the admin order history display. `DONE` 2026-11-26 — the order page's Historique is a vertical timeline: each step shows the status change, who and when, its note, and the stock movements it caused with product and SKU. Display only; no API change (see PROGRESS).
 
 ## Current focus
 

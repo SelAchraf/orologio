@@ -611,3 +611,17 @@ Phase 7: responsive/RTL/accessibility QA on real devices, security review, SEO, 
 - Found nothing to remove: no TODO/FIXME or stub functions, no commented-out code, no debug `console.log` (the remaining ones are CLI script output and the pre-logger env error), no package script pointing at a missing file.
 - Kept on purpose (owner choice or intended): `pg` and `@types/pg` (not imported; `@prisma/adapter-pg` brings its own); unreferenced `client/public/brands/*`, `client/public/categories/*` and `client/public/logo.jpg` (still copied into `dist`); `client/public/images/about-header-*` (kept in case the About photo returns); Prisma `Order.customerId` / `User.ordersAsCustomer` (D-015) and `User.barcodesCreated` (required back-relation); about 60 exports used only inside their own file (dropping `export` would be churn).
 - Verified after each commit: `pnpm --filter server db:generate`, `pnpm check` (client 166 tests, server 201 tests against the local PostgreSQL), `pnpm build`.
+
+### 2026-11-26 — Admin order history timeline
+
+- The Historique section of the admin order page (`AdminOrderDetailPage`) is now `components/admin/OrderTimeline.tsx`: a vertical timeline, oldest first, one dot per step in the status colour (`components/admin/statusDot.ts`, shared with `StatusBadge`). Each step shows "previous status → new status" (or "Commande créée" for the first), the date and who did it, the note as a quote, and a "Statut actuel" tag on the step that set the current status. Stock movements now appear inside the step that caused them (confirmation → the CONFIRMED step, cancellation → CANCELLED, boutique sale → creation), with a signed quantity, the product, variant and SKU taken from the order lines; any other movement gets its own step. Screen readers get "De {from} à {to}" in place of the arrow.
+- New i18n keys `adminOrder.created`, `adminOrder.currentStatus`, `adminOrder.transition` (FR and AR). No API or data change.
+- Verified: client typecheck, lint, Prettier check and client tests (166). Not checked in a browser.
+
+### 2026-11-26 — Admin success messages clear after 2 seconds
+
+- `useAction` now clears its success message after 2 s (`useFadingSuccess`, `SAVED_NOTICE_MS`); errors stay until the next action. This covers variants, Livraison, stock adjustments (and a scanned code attached to a SKU), user saves and the list screens. `useAction({ keepSuccess: true })` opts out: used for the password reset message on the user page. The separate `useFadingSuccess` calls in `PasswordChangeForm` and `UsernameChangeForm` were removed (now redundant).
+- `FlashNotice` (the message a save leaves on the screen it redirects to: Produits, Catégories, Marques, Attributs, Utilisateurs, a newly created product) clears a success message after 2 s and drops the message from the browser history entry, so reloading the page no longer shows "Enregistré" again. `FlashState.flash.keep` keeps a message: used for "Compte créé…".
+- The order page's status and internal-note messages use `useFadingSuccess` instead of their own timers.
+- Kept on screen on purpose: errors, "Compte créé…", "Mot de passe réinitialisé…", the pending category image / brand logo notices, and info notices.
+- Verified: client typecheck, lint, Prettier check and client tests (166). Not checked in a browser.

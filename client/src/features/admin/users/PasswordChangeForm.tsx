@@ -1,4 +1,4 @@
-import { useCallback, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useT } from '@/lib/i18n';
 import { changeOwnPassword } from '@/services/admin';
 import type { AdminUser } from '@/types/admin';
@@ -7,7 +7,6 @@ import { Label } from '@/components/ui/Field';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
-import { useFadingSuccess } from '@/features/admin/useFadingSuccess';
 import { SavedInline } from '@/features/admin/SavedInline';
 import { PASSWORD_MIN } from './userErrors';
 
@@ -34,10 +33,6 @@ export function PasswordChangeForm({
 }) {
   const t = useT();
   const { msg, setMsg, busy, run } = useAction();
-  useFadingSuccess(
-    msg,
-    useCallback(() => setMsg(null), [setMsg]),
-  );
   const [mismatch, setMismatch] = useState(false);
   const id = (name: string) => `${idPrefix}-${name}`;
 

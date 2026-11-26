@@ -50,7 +50,7 @@ export function AdminUserEditPage() {
   const revalidator = useRevalidator();
   const codes = useUserErrorCodes();
   const { msg, busy, run } = useAction();
-  const reset = useAction();
+  const reset = useAction({ keepSuccess: true });
   const removal = useAction();
   const formRef = useRef<HTMLFormElement>(null);
   const { dirty, reset: resetDirty } = useFormDirty(formRef);
@@ -110,7 +110,7 @@ export function AdminUserEditPage() {
       if (ok) {
         navigate(list, {
           state: {
-            flash: { kind: 'success', text: t('adminUsers', 'created') },
+            flash: { kind: 'success', text: t('adminUsers', 'created'), keep: true },
           } satisfies FlashState,
         });
       }

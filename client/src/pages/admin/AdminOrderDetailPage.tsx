@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useState, type FormEvent } from 'react';
 import { Link, useLoaderData, useRevalidator } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import { pick, useLocale, useT } from '@/lib/i18n';
@@ -13,6 +13,8 @@ import { Button } from '@/components/ui/Button';
 import { Input, Label, Select } from '@/components/ui/Field';
 import { StatusBadge } from '@/components/admin/StatusBadge';
 import { Notice } from '@/components/admin/Notice';
+import { OrderTimeline } from '@/components/admin/OrderTimeline';
+import { useFadingSuccess } from '@/features/admin/useFadingSuccess';
 
 export interface AdminOrderData {
   order: AdminOrder;
@@ -31,6 +33,15 @@ export function AdminOrderDetailPage() {
   );
   const [noteMsg, setNoteMsg] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+
+  useFadingSuccess(
+    statusMsg,
+    useCallback(() => setStatusMsg(null), []),
+  );
+  useFadingSuccess(
+    noteMsg,
+    useCallback(() => setNoteMsg(null), []),
+  );
 
   async function submitStatus(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -110,12 +121,7 @@ export function AdminOrderDetailPage() {
               </p>
               {order.customerPhone && (
                 <p dir="ltr" className="text-start">
-                  <a
-                    href={`tel:${order.customerPhone}`}
-                    className="underline-offset-4 hover:underline"
-                  >
-                    {order.customerPhone}
-                  </a>
+                  {order.customerPhone}
                 </p>
               )}
               {order.customerNote && (
@@ -225,40 +231,12 @@ export function AdminOrderDetailPage() {
 
           <section className="border border-line bg-white p-5">
             <h2 className="text-sm font-semibold text-forest">{t('adminOrder', 'history')}</h2>
-            <ol className="mt-3 space-y-3 text-sm">
-              {order.statusHistory.map((h) => (
-                <li key={h.id} className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="text-xs text-muted">{formatDateTime(h.createdAt, locale)}</span>
-                  <StatusBadge status={h.toStatus} />
-                  <span className="text-muted">
-                    {h.changedBy
-                      ? t('adminOrder', 'by', { name: h.changedBy.fullName })
-                      : t('adminOrder', 'system')}
-                  </span>
-                  {h.note && <span className="w-full text-charcoal">{h.note}</span>}
-                </li>
-              ))}
-            </ol>
-            {order.stockMovements.length > 0 && (
-              <>
-                <h3 className="mt-6 text-sm font-semibold text-forest">
-                  {t('adminOrder', 'stockMovements')}
-                </h3>
-                <ul className="mt-2 space-y-1 text-sm">
-                  {order.stockMovements.map((m) => (
-                    <li key={m.id} className="flex gap-3">
-                      <span className="text-xs text-muted">
-                        {formatDateTime(m.createdAt, locale)}
-                      </span>
-                      <span>{t('adminOrder', `movement_${m.type}`)}</span>
-                      <span className="tabular-nums" dir="ltr">
-                        {m.quantity > 0 ? `+${m.quantity}` : m.quantity}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
+            <OrderTimeline
+              history={order.statusHistory}
+              movements={order.stockMovements}
+              items={order.items}
+              currentStatus={order.status}
+            />
           </section>
         </div>
 

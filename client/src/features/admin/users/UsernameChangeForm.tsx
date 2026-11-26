@@ -1,4 +1,4 @@
-import { useCallback, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useT } from '@/lib/i18n';
 import { changeOwnUsername } from '@/services/admin';
 import { ApiError } from '@/services/api';
@@ -8,7 +8,6 @@ import { Label } from '@/components/ui/Field';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
-import { useFadingSuccess } from '@/features/admin/useFadingSuccess';
 import { SavedInline } from '@/features/admin/SavedInline';
 import { AccountInput } from './AccountInput';
 import { validateAccountFields } from './accountFields';
@@ -25,11 +24,7 @@ export function UsernameChangeForm({
   onChanged: (user: AdminUser) => void;
 }) {
   const t = useT();
-  const { msg, setMsg, busy, run } = useAction();
-  useFadingSuccess(
-    msg,
-    useCallback(() => setMsg(null), [setMsg]),
-  );
+  const { msg, busy, run } = useAction();
   const [error, setError] = useState<string>();
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
