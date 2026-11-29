@@ -24,6 +24,7 @@ The browser must never connect directly to PostgreSQL. All business operations g
 - Axios or a consistent fetch wrapper.
 - Zod for client-side form schemas where useful.
 - Lucide React.
+- Client-side documents (D-049): the confirmation page's "Bon de commande" PDF is made in the browser from the order saved at checkout. `features/checkout/order-document.ts` builds the data, `order-pdf.ts` draws A4 pages with the Canvas 2D API (so the browser shapes Arabic), and `pdf.ts` writes a minimal PDF with one JPEG per page. No PDF library; the drawing code is a dynamically imported chunk, and no server endpoint is involved.
 - Page content formatting (D-037): in-house parser and renderer (`features/info/content.ts`, `RichContent.tsx`), no Markdown dependency. Component tests use jsdom 27.4.0, `@testing-library/react`, `@testing-library/dom` and `@testing-library/user-event` (dev only).
 
 ### Server

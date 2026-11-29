@@ -31,7 +31,7 @@ OROLOGIO sells authentic watches from known brands. Authenticity is the main pro
 
 ## Capabilities and Constraints
 
-- Storefront: home, catalog with search, filtering and sorting, product detail with variants, cart, guest COD checkout, order confirmation, informational and policy pages.
+- Storefront: home, catalog with search, filtering and sorting, product detail with variants, cart, guest COD checkout, order confirmation with a downloadable "Bon de commande" PDF (D-049), informational and policy pages.
 - Admin: sign-in, dashboard (revenue per channel, daily cash check), orders (filter by channel), boutique sale with printable receipt, products, variants, images, categories, brands, inventory, delivery fees, store settings, pages.
 - Two languages, Arabic (RTL) and French (LTR).
 - Prices, delivery fees, totals, and stock are decided by the server, never by the browser alone.

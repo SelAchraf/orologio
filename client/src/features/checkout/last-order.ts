@@ -27,3 +27,20 @@ export function loadLastOrder(orderNumber: string): StoredOrder | null {
     return null;
   }
 }
+
+const DOCUMENT_KEY = 'orologio:last-order-document';
+
+/**
+ * The bon de commande downloads by itself once per order (D-049): the order number is kept
+ * next to the saved order, so a reload or coming back to the page does not download it again.
+ */
+export function shouldAutoDownloadDocument(orderNumber: string): boolean {
+  try {
+    if (sessionStorage.getItem(DOCUMENT_KEY) === orderNumber) return false;
+    sessionStorage.setItem(DOCUMENT_KEY, orderNumber);
+    return true;
+  } catch {
+    // Without storage there is no way to remember it: leave it to the button.
+    return false;
+  }
+}

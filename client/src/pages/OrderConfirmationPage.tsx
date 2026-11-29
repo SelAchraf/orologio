@@ -5,6 +5,7 @@ import { formatPrice } from '@/lib/format';
 import { paths } from '@/lib/paths';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { loadLastOrder } from '@/features/checkout/last-order';
+import { OrderDocumentDownload } from '@/features/checkout/OrderDocumentDownload';
 import { Container } from '@/components/ui/Container';
 import { ButtonLink } from '@/components/ui/Button';
 
@@ -33,6 +34,7 @@ export function OrderConfirmationPage() {
             <p className="mt-2 text-sm text-muted">
               {t('order', 'nextSteps', { phone: stored.order.customerPhone })}
             </p>
+            <OrderDocumentDownload stored={stored} />
           </>
         ) : (
           <>

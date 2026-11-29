@@ -5,7 +5,7 @@
 - Project stage: Requirements confirmed; setup in progress.
 - Implementation status: Backend APIs complete for catalog, orders, delivery, settings, pages, and dashboard; public storefront with cart and COD checkout (WhatsApp as a contact link only); admin UI for sign-in, dashboard (work queue, sales trend, revenue per channel, daily cash check, best sellers, delivery rate; D-045), orders, boutique sale with printable receipt (D-034), catalog (products, variants, images, categories, brands, inventory), delivery fees, store settings, pages, and staff accounts with super admin, administrator and seller roles (D-040, D-042).
 - Current phase: Phases 0–6 implemented; Phase 7 — Quality and launch is next.
-- Last updated: 2026-11-25.
+- Last updated: 2026-11-29.
 
 ## Confirmed
 
@@ -626,3 +626,12 @@ Phase 7: responsive/RTL/accessibility QA on real devices, security review, SEO, 
 - The order page's status and internal-note messages use `useFadingSuccess` instead of their own timers.
 - Kept on screen on purpose: errors, "Compte créé…", "Mot de passe réinitialisé…", the pending category image / brand logo notices, and info notices.
 - Verified: client typecheck, lint, Prettier check and client tests (166). Not checked in a browser.
+
+### 2026-11-29 — Bon de commande PDF on the order confirmation page (D-049)
+
+- `/:locale/order/:orderNumber` downloads `bon-de-commande-<orderNumber>.pdf` by itself the first time it shows a saved order. A "Télécharger le bon de commande" / "تحميل وصل الطلب" button (secondary, full width on phones) under the next-steps text downloads it again. A failure shows a quiet line under the button. The "not found" branch has no download and no button.
+- Files: `features/checkout/order-document.ts` (data from the saved order and public settings: store, order number, date, customer, lines with SKU, totals via `formatPrice`, cash on delivery, pending status, next step, WhatsApp as a contact line); `order-pdf.ts` (lazy chunk: draws A4 canvases at 200 dpi in the site fonts and DESIGN.md colours, RTL for Arabic with Latin runs placed left to right, more pages with a repeated table header and "Page n / N"); `pdf.ts` (PDF 1.4 writer, one JPEG per page); `OrderDocumentDownload.tsx` (button, automatic download, error line); `last-order.ts` (`shouldAutoDownloadDocument`, the once-per-order flag in `sessionStorage`). New i18n section `orderDocument` (FR and AR).
+- Bundle: the main chunk went from 571.46 to 573.94 kB (185.22 to 185.70 kB gzipped); all of that is the new FR/AR strings, and no drawing code is in it. The drawing code is `order-pdf-*.js`, 8.65 kB (3.86 kB gzipped), fetched only when a document is made.
+- Tests: 14 new client unit tests. `order-document.test.ts`: totals equal to the saved order, FR/AR localization, Latin runs isolated in Arabic, no barcode, WhatsApp only as a contact, the file name, and the once-per-order flag. `pdf.test.ts`: page count, A4 media box, cross-reference offsets, UTF-16 title.
+- Browser check (headless Chrome through Playwright, local dev stack and database): an FR order at 390 px (one product, home delivery) and an AR order at 1440 px (two products, stop desk), placed through the real checkout. Each time: exactly one automatic download, none after a reload, none after leaving and coming back with the browser's Back button, and one more from the button, with the same file name. The PDFs, rendered to PNG, show Arabic joined and right to left, Latin numbers left to right, and totals equal to the confirmation page (38 500 DA; 94.250 د.ج). A 22-line Arabic order with a long address and an over-long SKU continued over 3 pages. The production build under the CSP of `deploy/nginx` downloaded both ways with no CSP violation; with the PDF chunk blocked, the page showed the error line and kept working.
+- Not checked: real iOS Safari, Android Chrome and Firefox (automatic downloads and canvas text differ by browser; the button is the fallback). After a failed chunk download the browser remembers the failure, so the button may only work again after a reload.

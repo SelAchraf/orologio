@@ -71,7 +71,7 @@ Collect the minimum information needed to fulfill an order:
 - Detailed delivery address.
 - Optional order note.
 
-Show a final summary with products, quantities, subtotal, delivery fee, and total. The only payment method is COD. The server must calculate the authoritative total and create the order. Show a confirmation page with an order reference after successful creation.
+Show a final summary with products, quantities, subtotal, delivery fee, and total. The only payment method is COD. The server must calculate the authoritative total and create the order. Show a confirmation page with an order reference after successful creation. The confirmation page downloads a "Bon de commande" PDF of the order once (order details, cash on delivery, pending confirmation, the store's contact number) and offers a "Télécharger le bon de commande" button to download it again. The PDF is made in the browser from the order saved at checkout, with no order lookup endpoint (D-049).
 
 ### 4.6 Sales channels (D-034)
 
