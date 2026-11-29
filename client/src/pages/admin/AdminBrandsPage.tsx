@@ -84,8 +84,8 @@ export function AdminBrandsPage() {
                       </span>
                       <span>
                         <span className="font-medium">{b.name}</span>
-                        <span className="block text-xs text-muted" dir="ltr">
-                          {b.slug}
+                        <span className="block text-xs text-muted">
+                          <bdi dir="ltr">{b.slug}</bdi>
                         </span>
                       </span>
                     </div>

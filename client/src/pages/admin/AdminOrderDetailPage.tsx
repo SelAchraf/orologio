@@ -123,8 +123,8 @@ export function AdminOrderDetailPage() {
                 )}
               </p>
               {order.customerPhone && (
-                <p dir="ltr" className="text-start">
-                  {order.customerPhone}
+                <p>
+                  <bdi dir="ltr">{order.customerPhone}</bdi>
                 </p>
               )}
               {order.customerNote && (
@@ -178,8 +178,8 @@ export function AdminOrderDetailPage() {
                         {pick(it, 'variantName', locale)}
                       </span>
                     </td>
-                    <td className="px-4 py-3" dir="ltr">
-                      {it.sku}
+                    <td className="px-4 py-3">
+                      <bdi dir="ltr">{it.sku}</bdi>
                     </td>
                     <td className="px-4 py-3 text-end tabular-nums">
                       {formatPrice(it.unitPrice, locale)}

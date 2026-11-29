@@ -575,8 +575,8 @@ function SaleDone({
       <div className="flex flex-wrap items-end justify-between gap-4 print:hidden">
         <div role="status">
           <h1 className="font-display text-display-3 text-forest">{t('adminBoutique', 'done')}</h1>
-          <p className="mt-1 text-sm text-muted" dir="ltr">
-            {sale.orderNumber}
+          <p className="mt-1 text-sm text-muted">
+            <bdi dir="ltr">{sale.orderNumber}</bdi>
           </p>
         </div>
         <div className="flex flex-wrap gap-3">

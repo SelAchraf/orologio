@@ -136,8 +136,8 @@ export function AdminOrdersPage() {
                       <span className="text-muted">{t('adminOrder', 'anonymous')}</span>
                     )}
                     {o.customerPhone && (
-                      <span className="block text-xs text-muted" dir="ltr">
-                        {o.customerPhone}
+                      <span className="block text-xs text-muted">
+                        <bdi dir="ltr">{o.customerPhone}</bdi>
                       </span>
                     )}
                   </td>

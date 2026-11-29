@@ -87,8 +87,8 @@ function VariantRow({
       <tr className={editing ? 'bg-ivory' : 'hover:bg-ivory'}>
         <td className="px-4 py-3">
           <span className="font-medium">{pick(variant, 'name', locale)}</span>
-          <span className="block text-xs whitespace-nowrap text-muted" dir="ltr">
-            {variant.sku}
+          <span className="block text-xs whitespace-nowrap text-muted">
+            <bdi dir="ltr">{variant.sku}</bdi>
           </span>
           {variant.barcodes.length > 0 && (
             <span

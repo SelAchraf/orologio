@@ -87,8 +87,8 @@ export function AdminCategoriesPage() {
                       </span>
                       <span>
                         <span className="font-medium">{pick(c, 'name', locale)}</span>
-                        <span className="block text-xs text-muted" dir="ltr">
-                          {c.slug}
+                        <span className="block text-xs text-muted">
+                          <bdi dir="ltr">{c.slug}</bdi>
                         </span>
                       </span>
                     </div>
