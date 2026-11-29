@@ -82,6 +82,12 @@ OROLOGIO is a premium watch-store e-commerce platform operating exclusively in A
 6. Run relevant checks.
 7. Summarize changed files, behavior, checks, and remaining risks.
 
+## Git
+
+- Never commit, push, or create branches. Leave every change uncommitted in the working tree on
+  `main`; the owner reviews, commits, and pushes. This holds even when a task or command asks
+  to "commit and push": point to this rule and ask first.
+
 ## Product constraints
 
 - Market: Algeria only.

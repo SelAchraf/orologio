@@ -1,8 +1,8 @@
 ---
 title: OROLOGIO Technical Reference
 subtitle: How the watch store is built, run, debugged and extended
-commit: d0a22df
-date: 2026-11-26
+commit: b5e27ed
+date: 2026-11-29
 ---
 
 <!--
@@ -31,20 +31,20 @@ Sources: `AGENTS.md`, `docs/PROJECT.md` §1–2, `docs/DECISIONS.md` D-001, D-00
 | `SELLER`                | Boutique sales and website orders only (list, details, status, internal note). Lands on "Vente boutique".              | `server/src/routes.ts`, `client/src/features/admin/access.ts` |
 | `CUSTOMER` (role value) | Reserved in the enum for later customer accounts (D-015). Nothing uses it.                                             | `server/prisma/schema.prisma` (`UserRole`)                    |
 
-**Current status (2026-11-26).** Phases 0–6 of `docs/TASKS.md` are done. Phase 7 ("Quality and
+**Current status (2026-11-29).** Phases 0–6 of `docs/TASKS.md` are done. Phase 7 ("Quality and
 launch") is partly done. These items are still open: QA on real devices, owner review of the
 translated text, the production server itself (domain, certificate), the nightly backup cron and
 the first restore test on that server, and replacing the `[À compléter : …]` markers in the drafted
 pages. The site has **never been deployed** (`docs/TASKS.md`, Phase 6 note dated 2026-11-26).
 
 > ⚠ Discrepancy — `docs/PROGRESS.md` "Current status" still says "Requirements confirmed; setup in
-> progress", "Phase 7 … is next" and "Last updated: 2026-11-25", and the "Current focus" paragraph at
+> progress" and "Phase 7 … is next", and the "Current focus" paragraph at
 > the end of `docs/TASKS.md` still talks about WhatsApp ordering (D-024) and says Phase 7 is next.
 > Both are out of date. The Phase 7 checklist in `docs/TASKS.md` and the PROGRESS work log
-> (latest entry 2026-11-26) are current.
+> (latest entry 2026-11-29) are current.
 
-**About this document.** Every fact here comes from the repository at commit `d0a22df`
-(2026-11-26). Each section names its sources. When the docs and the code disagree, a
+**About this document.** Every fact here comes from the repository at commit `b5e27ed`
+(2026-11-29). Each section names its sources. When the docs and the code disagree, a
 "⚠ Discrepancy" callout says which one is current. The code wins unless the callout says otherwise.
 The `.env.example` files could not be read: `.claude/settings.json` blocks every `.env.*` path
 (section 8 explains this). The environment variables listed here come from
@@ -261,10 +261,21 @@ There are no global rate-limit, session or CSRF middlewares. They are attached p
   `document.documentElement.lang` and `dir` (`rtl` for `ar`). Components use logical CSS properties
   (D-022). `useT()` returns `t(section, key, params)` with `{name}` interpolation, and
   `pick(obj, 'name', locale)` reads `nameFr`/`nameAr` from API objects
-  (`client/src/lib/i18n/index.ts`, `locale.ts`).
+  (`client/src/lib/i18n/index.ts`, `locale.ts`). A Latin value inside Arabic (phone, SKU, slug,
+  order number) is wrapped in `<bdi dir="ltr">…</bdi>`; `dir="ltr"` never goes on the block
+  around it, or the block lines up on the left in Arabic. In plain strings the same job is done by
+  LRI … PDI (`\u2066` … `\u2069`), as in the seeds and the bon de commande.
+- **Client-side documents (D-049).** The confirmation page's "Bon de commande" PDF is made in the
+  browser from the saved order and the public settings: `features/checkout/order-document.ts`
+  builds the strings, `order-pdf.ts` draws A4 pages with the Canvas 2D API (the browser shapes
+  Arabic; Latin runs are placed left to right), and `pdf.ts` writes a PDF 1.4 file with one JPEG
+  per page. No PDF library; `order-pdf.ts` is loaded with a dynamic `import()` only when a
+  document is made.
 - **Browser storage**: the cart in `localStorage` (`client/src/features/cart/cart.ts`); the
-  checkout `clientRequestId` and the last order (for the confirmation page) in `sessionStorage`
-  (`client/src/pages/CheckoutPage.tsx`, `client/src/features/checkout/last-order.ts`); the admin
+  checkout `clientRequestId`, the last order (for the confirmation page) and
+  `orologio:last-order-document` (the order whose bon de commande already downloaded by itself,
+  D-049) in `sessionStorage` (`client/src/pages/CheckoutPage.tsx`,
+  `client/src/features/checkout/last-order.ts`); the admin
   sidebar state in `localStorage` (`client/src/features/admin/AdminLayout.tsx`).
 
 ![Client data flow: route loaders call services, axios calls the API; a 401 redirects to the admin login](diagrams/client-data-flow.svg)
@@ -466,7 +477,8 @@ Access legend: **Public**; **Staff** = `SUPER_ADMIN`, `ADMIN`, `SELLER`; **Admin
 | POST   | `/orders`       | Public, 10 / hour / IP    | `createOrderSchema`: `clientRequestId` (uuid), `items`, `customer` `{ fullName 2–120, phone (Algerian), commune 2–120, address 5–500, note? ≤500 }`, `delivery` (strict)  | 201 `{ order }`; 200 with the first order for a repeated `clientRequestId` | 409 `ITEMS_UNAVAILABLE` (`details: [{ variantId }]`); 409 `INSUFFICIENT_STOCK` (`details: [{ variantId, availableQuantity }]`); 400 delivery not available; 429 |
 
 There is no public order lookup endpoint. The confirmation page reads the order from
-`sessionStorage` (D-023).
+`sessionStorage` (D-023), and builds the "Bon de commande" PDF from that same saved order in the
+browser (D-049): it downloads by itself once per order, and a button downloads it again.
 
 ## Admin authentication (`/admin/auth`)
 
@@ -1037,10 +1049,10 @@ journalctl -u orologio-api --since "1 hour ago" -o cat | grep -E '"statusCode":5
 
 # Testing
 
-| Workspace | Runner                                                           | Files                                                                                                                                           | Count (latest recorded)                                       | Database                                |
-| --------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------- |
-| server    | Vitest 4.1.12 + supertest                                        | 33 files: `src/**/*.test.ts` next to the code (`modules/*/*.test.ts`, `lib/*.test.ts`, `middleware/*.test.ts`, `app.test.ts`, `routes.test.ts`) | 201 tests (PROGRESS, 2026-11-25); not rerun for this document | **Real PostgreSQL** from `DATABASE_URL` |
-| client    | Vitest 4.1.12 (node; jsdom per component test) + Testing Library | 28 files: `src/**/*.test.ts(x)`                                                                                                                 | **166 passed** (run for this document, 2026-11-26)            | none                                    |
+| Workspace | Runner                                                           | Files                                                                                                                                           | Count (latest recorded)                            | Database                                |
+| --------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------- |
+| server    | Vitest 4.1.12 + supertest                                        | 33 files: `src/**/*.test.ts` next to the code (`modules/*/*.test.ts`, `lib/*.test.ts`, `middleware/*.test.ts`, `app.test.ts`, `routes.test.ts`) | **201 passed** (run for this document, 2026-11-29) | **Real PostgreSQL** from `DATABASE_URL` |
+| client    | Vitest 4.1.12 (node; jsdom per component test) + Testing Library | 30 files: `src/**/*.test.ts(x)`                                                                                                                 | **180 passed** (run for this document, 2026-11-29) | none                                    |
 
 - Run everything: `pnpm test`. One workspace: `pnpm --filter server test`. One file:
   `pnpm --filter server exec vitest run src/lib/phone.test.ts`. One test: add `-t "name"`.
@@ -1236,9 +1248,7 @@ Full text: [`docs/DECISIONS.md`](../DECISIONS.md). Status as recorded there.
 | D-046 | Per-page SEO metadata, `robots.txt` and `sitemap.xml` from the API.                              | Accepted                                       |
 | D-047 | Cloudinary transformations with `srcset`; route code loaded on demand.                           | Accepted                                       |
 | D-048 | Single Ubuntu VPS: Nginx, systemd API, PostgreSQL 16, release/rollback/backup scripts.           | Accepted                                       |
-
-> ⚠ Discrepancy — `CLAUDE.md` says the decisions run "D-001 … D-043". `docs/DECISIONS.md` has
-> D-001 to **D-048**. The decisions file is current.
+| D-049 | Bon de commande PDF on the confirmation page, drawn in the browser from the saved order.         | Accepted                                       |
 
 # Glossary and appendix
 
@@ -1249,6 +1259,7 @@ Full text: [`docs/DECISIONS.md`](../DECISIONS.md). Status as recorded there.
 | **Wilaya**                    | Algerian province. 69 since the 2026 division (D-033), codes 1–69 (`server/src/lib/wilayas.ts`). Delivery fees are per wilaya.            |
 | **Commune**                   | Municipality inside a wilaya. Free text at checkout.                                                                                      |
 | **COD**                       | Cash on delivery: the courier collects the order total. The only website payment.                                                         |
+| **Bon de commande**           | The PDF of a website order (FR "Bon de commande", AR "وصل الطلب") downloaded from the confirmation page (D-049). Not an invoice.          |
 | **Stop desk** (`STOP_DESK`)   | Courier pickup point. Cheaper or unavailable depending on the wilaya (`stopDeskFee` null = not offered).                                  |
 | **Boutique sale**             | An in-person sale at the shop counter, recorded by staff on "Vente boutique" (`/admin/boutique`). Source `BOUTIQUE`, created `DELIVERED`. |
 | **Vente boutique**            | French name of the admin sale screen; the seller's landing page.                                                                          |
@@ -1318,6 +1329,11 @@ cd docs/technical/tools && npm install --no-package-lock && node build-pdf.mjs
 | `client/src/features/admin/useAction.ts`                                                                  | Admin mutation messages                                                      |
 | `client/src/features/cart/cart.ts`                                                                        | Cart storage and logic                                                       |
 | `client/src/features/checkout/schema.ts`                                                                  | Checkout validation                                                          |
+| `client/src/features/checkout/last-order.ts`                                                              | Saved last order and the once-per-order download flag                        |
+| `client/src/features/checkout/order-document.ts`                                                          | Bon de commande data from the saved order (D-049)                            |
+| `client/src/features/checkout/order-pdf.ts`                                                               | Draws the bon de commande on canvases (lazy chunk)                           |
+| `client/src/features/checkout/pdf.ts`                                                                     | Minimal PDF writer, one JPEG per page                                        |
+| `client/src/features/checkout/OrderDocumentDownload.tsx`                                                  | Download button, automatic download, error line                              |
 | `client/src/pages/ErrorPage.tsx`                                                                          | Route error boundary                                                         |
 | `client/src/lib/seo.ts`, `client/src/lib/image.ts`                                                        | SEO rules, Cloudinary URL transforms                                         |
 | `deploy/nginx/*.conf`, `deploy/systemd/*.service`, `deploy/scripts/*.sh`                                  | Production configuration and operations scripts                              |

@@ -10,7 +10,7 @@ Before starting a task, read the relevant files:
 - `docs/PROJECT.md` — product requirements.
 - `docs/ARCHITECTURE.md` — technical boundaries and data/API design.
 - `docs/DESIGN.md` — visual and interaction rules.
-- `docs/DECISIONS.md` — accepted decisions (D-001 … D-043).
+- `docs/DECISIONS.md` — accepted decisions (D-001 … D-049).
 - `docs/TASKS.md` and `docs/PROGRESS.md` — current implementation status.
 - `PRODUCT.md` (repo root) — short product record for design work; must not contradict `docs/`.
 - `IMAGE_PLAN.md` (repo root) — rules and plan for non-product storefront images.
@@ -108,3 +108,9 @@ Report:
 5. Documentation/task status updates (`docs/TASKS.md`, `docs/PROGRESS.md`).
 
 Do not claim tests, builds, or integrations succeeded unless you actually ran and verified them.
+
+## Git
+
+- Never commit, push, or create branches. Leave every change uncommitted in the working tree on
+  `main`; the owner reviews, commits, and pushes. This holds even when a task or command asks
+  to "commit and push": point to this rule and ask first.
