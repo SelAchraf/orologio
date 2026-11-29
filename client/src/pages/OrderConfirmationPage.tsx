@@ -50,8 +50,8 @@ export function OrderConfirmationPage() {
             <h2 className="text-sm font-semibold text-forest">{t('order', 'deliveryTo')}</h2>
             <address className="mt-3 text-sm not-italic">
               <p className="font-medium">{stored.order.customerName}</p>
-              <p dir="ltr" className="text-start">
-                {stored.order.customerPhone}
+              <p>
+                <bdi dir="ltr">{stored.order.customerPhone}</bdi>
               </p>
               <p>
                 {pick(stored, 'wilayaName', locale)} — {stored.order.commune}
