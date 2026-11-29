@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://https://orologio-p4hz.onrender.com/api/:path*" },
+    { "source": "/robots.txt", "destination": "https://https://orologio-p4hz.onrender.com/robots.txt" },
+    { "source": "/sitemap.xml", "destination": "https://https://orologio-p4hz.onrender.com/sitemap.xml" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}
