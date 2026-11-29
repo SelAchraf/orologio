@@ -29,3 +29,9 @@ server/src/generated/
 
 # Private outreach material (never committed)
 outreach/
+
+# Local agent skills (personal tooling; reinstall with `npx skills add prisma/skills`)
+server/.agents/
+server/.claude/
+server/.windsurf/
+server/skills-lock.json
