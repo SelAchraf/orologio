@@ -26,3 +26,6 @@ Thumbs.db
 
 # Prisma generated client
 server/src/generated/
+
+# Private outreach material (never committed)
+outreach/

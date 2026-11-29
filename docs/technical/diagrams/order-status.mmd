@@ -1,0 +1,26 @@
+%% Order status lifecycle. Source: ALLOWED_TRANSITIONS and BOUTIQUE_TRANSITIONS in
+%% server/src/modules/orders/admin-orders.service.ts (D-018, D-034).
+stateDiagram-v2
+  direction LR
+  state "Website order (source = WEBSITE, payment COD)" as W {
+    [*] --> PENDING: POST /orders (no stock change)
+    PENDING --> CONFIRMED: stock decremented (ORDER_CONFIRMED)
+    CONFIRMED --> PROCESSING
+    PROCESSING --> SHIPPED
+    SHIPPED --> DELIVERED
+    PENDING --> CANCELLED: reason required, no stock change
+    CONFIRMED --> CANCELLED: reason required, stock restored once
+    PROCESSING --> CANCELLED: stock restored once
+    SHIPPED --> CANCELLED: stock restored once
+    DELIVERED --> [*]
+    CANCELLED --> [*]
+  }
+  state "Boutique sale (source = BOUTIQUE, CASH or CARD)" as B {
+    [*] --> B_DELIVERED: POST /admin/boutique-sales (BOUTIQUE_SALE movement)
+    B_DELIVERED --> B_CANCELLED: refund/return, reason required, stock restored once
+    B_CANCELLED --> [*]
+  }
+  note right of B
+    B_DELIVERED and B_CANCELLED are the same
+    DELIVERED and CANCELLED values of OrderStatus
+  end note

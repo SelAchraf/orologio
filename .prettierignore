@@ -5,3 +5,4 @@ pnpm-lock.yaml
 server/src/generated/
 # Local design-tool output (untracked; listed in .git/info/exclude)
 client/.impeccable/
+outreach/

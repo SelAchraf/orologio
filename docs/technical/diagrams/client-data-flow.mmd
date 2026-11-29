@@ -1,0 +1,25 @@
+%% Client data flow. Sources: client/src/app/router.tsx, client/src/services/api.ts,
+%% client/src/features/admin/access.ts, client/src/pages/ErrorPage.tsx.
+sequenceDiagram
+  autonumber
+  participant R as Router
+  participant L as Loaders
+  participant S as services/*
+  participant X as axios
+  participant A as API
+  R->>L: navigate /fr/admin/orders: adminLoader + adminOrdersLoader
+  L->>S: adminMe(), fetchAdminOrders(q)
+  S->>X: GET /admin/auth/me, /admin/orders
+  X->>A: same origin, cookie sent
+  alt 2xx
+    A-->>X: JSON
+    X-->>L: data
+    L-->>R: useLoaderData() in the page
+  else 401 on /auth/me
+    A-->>X: error UNAUTHORIZED
+    X-->>L: throw ApiError(401)
+    L-->>R: redirect /fr/admin/login
+  else 404, 500, network
+    X-->>L: throw ApiError(status, code)
+    L-->>R: errorElement = ErrorPage
+  end

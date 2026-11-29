@@ -1,0 +1,50 @@
+%% Orders, stock and staff part of the data model. Source: server/prisma/schema.prisma.
+%% Product and ProductVariant are the same tables as in data-model-catalog.mmd.
+erDiagram
+  direction TB
+  User ||--o{ Session : "Cascade"
+  User |o--o{ Order : "createdBy"
+  User |o--o{ OrderStatusHistory : "changedBy"
+  User |o--o{ StockMovement : "createdBy"
+  Order ||--|{ OrderItem : "snapshots"
+  Order ||--|{ OrderStatusHistory : "audit"
+  Order |o--o{ StockMovement : "orderId"
+  ProductVariant ||--o{ StockMovement : "ledger"
+  ProductVariant |o--o{ OrderItem : "SetNull"
+
+  User {
+    string username UK
+    string phone UK
+    UserRole role
+    boolean isActive
+    boolean mustChangePassword
+  }
+  Session {
+    string tokenHash UK "SHA-256"
+    datetime expiresAt
+  }
+  Order {
+    string orderNumber UK "ORO-XXXXXXXX"
+    string clientRequestId UK
+    OrderSource source
+    OrderStatus status
+    PaymentMethod paymentMethod
+    decimal total "subtotal - discount + fee"
+  }
+  OrderItem {
+    string sku "snapshot"
+    decimal unitPrice "snapshot"
+    int quantity
+  }
+  OrderStatusHistory {
+    OrderStatus fromStatus "null on creation"
+    OrderStatus toStatus
+  }
+  StockMovement {
+    StockMovementType type
+    int quantity "signed"
+  }
+  ProductVariant {
+    string sku UK
+    int stockQuantity
+  }

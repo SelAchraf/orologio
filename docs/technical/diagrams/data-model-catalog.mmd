@@ -1,0 +1,53 @@
+%% Catalogue part of the data model. Source: server/prisma/schema.prisma (key fields only).
+erDiagram
+  direction TB
+  Brand |o--o{ Product : "brandId (SetNull)"
+  Product ||--o{ ProductCategory : ""
+  Category ||--o{ ProductCategory : ""
+  Product ||--o{ ProductAttributeValue : ""
+  AttributeValue ||--o{ ProductAttributeValue : ""
+  Attribute ||--o{ AttributeValue : "values"
+  Product ||--|{ ProductVariant : "at least 1"
+  Product ||--o{ ProductImage : "max 12"
+  ProductVariant |o--o{ ProductImage : "variantId, null = shared"
+  ProductVariant ||--o{ VariantBarcode : "0..20"
+
+  Brand {
+    string slug UK
+    string name UK
+    string imageUrl "logo, nullable"
+  }
+  Category {
+    string slug UK
+    string nameFr
+    int sortOrder
+    boolean isActive
+  }
+  Product {
+    string slug UK
+    string nameFr
+    boolean isPublished
+    boolean isFeatured "max 8"
+    Gender gender "legacy"
+  }
+  Attribute {
+    string slug UK "storefront query key"
+    boolean allowMultiple
+  }
+  AttributeValue {
+    string slug "unique per attribute"
+    string label
+  }
+  ProductImage {
+    string publicId UK "Cloudinary"
+    int sortOrder
+  }
+  ProductVariant {
+    string sku UK
+    decimal price "Decimal(12,2)"
+    int stockQuantity
+    boolean isActive
+  }
+  VariantBarcode {
+    string code UK "normalized"
+  }

@@ -1,0 +1,28 @@
+%% Server request pipeline. Sources: server/src/app.ts, server/src/routes.ts,
+%% server/src/middleware/*.ts, server/src/modules/*/*.router.ts.
+flowchart TD
+  A["Incoming request"] --> B["helmet()"]
+  B --> C["cors({ origin: CLIENT_ORIGIN, credentials: true })"]
+  C --> D["express.json({ limit: '100kb' })"]
+  D --> E["cookieParser()"]
+  E --> F["pinoHttp (redacts cookie, authorization, set-cookie)"]
+  F --> G{"Path starts with /api/v1?"}
+  G -- yes --> H["apiRouter (routes.ts)"]
+  G -- no --> S["seoRouter: /robots.txt, /sitemap.xml"]
+  H --> P{"/admin/... ?"}
+  P -- "no (public)" --> PR["Public router<br/>(+ rate limiter on POST /orders, /orders/quote)"]
+  P -- "/admin/auth" --> AU["authRouter: each endpoint guards itself<br/>(loginRateLimit, requireAuth, ...)"]
+  P -- "other /admin" --> RA["requireAuth<br/>cookie → session → 401<br/>non-GET Origin check → 403"]
+  RA --> RP["requirePasswordChanged → 403 PASSWORD_CHANGE_REQUIRED"]
+  RP --> RR{"requireRole"}
+  RR -- "/orders, /boutique-sales:<br/>SUPER_ADMIN, ADMIN, SELLER" --> MR["Module router"]
+  RR -- "everything else:<br/>SUPER_ADMIN, ADMIN" --> MR
+  PR --> V["validate({ body, query, params }) → res.locals.input"]
+  AU --> V
+  MR --> V
+  V --> HD["Handler → service (Prisma, transactions)"]
+  HD --> OK["res.json(...) / 201 / 204"]
+  HD -- "throw / next(err)" --> EH["errorHandler → { error: { code, message, details? } }"]
+  V -- "ZodError" --> EH
+  S --> OK
+  G -. "no route matched" .-> NF["notFoundHandler → 404 NOT_FOUND"] --> EH

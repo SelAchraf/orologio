@@ -1,0 +1,31 @@
+%% OROLOGIO system architecture. Sources: docs/DEPLOYMENT.md §1, client/vite.config.ts,
+%% server/src/app.ts, server/src/lib/prisma.ts, server/src/lib/cloudinary.ts.
+flowchart TB
+  subgraph Browser["Browser (customer or staff)"]
+    SPA["React 19 SPA<br/>React Router data router<br/>routes under /:locale"]
+  end
+
+  subgraph Edge["Dev: Vite :5173 proxy | Prod: Nginx :443"]
+    STATIC["Static client build<br/>client/dist"]
+    PROXY["Reverse proxy<br/>/api/*, /robots.txt, /sitemap.xml"]
+  end
+
+  subgraph API["Express 5 API (Node 20) :4000"]
+    APP["createApp()<br/>helmet, cors, json, cookies, pino-http"]
+    ROUTES["/api/v1 routers<br/>public + /admin"]
+    SEO["seoRouter<br/>/robots.txt /sitemap.xml"]
+    SVC["Module services<br/>modules/&lt;name&gt;/*.service.ts"]
+  end
+
+  PRISMA["Prisma Client 7<br/>@prisma/adapter-pg"]
+  PG[("PostgreSQL<br/>16 in production")]
+  CLD["Cloudinary<br/>image storage + CDN"]
+
+  SPA -- "GET pages, JS, CSS" --> STATIC
+  SPA -- "axios /api/v1/... (JSON, cookie)" --> PROXY
+  PROXY --> APP
+  APP --> ROUTES --> SVC
+  APP --> SEO --> SVC
+  SVC --> PRISMA --> PG
+  SVC -- "upload_stream / destroy<br/>(server-side only)" --> CLD
+  SPA -- "img src res.cloudinary.com<br/>f_auto,q_auto,w_N" --> CLD
