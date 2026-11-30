@@ -4,7 +4,13 @@ import { fileTypeFromBuffer } from 'file-type';
 import { AppError } from '../lib/errors.js';
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+/** Image types the admin upload accepts (D-012, D-026); the category seed reuses the same rules. */
+export const ALLOWED_MIME: ReadonlySet<string> = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/avif',
+]);
 
 const storage = multer.memoryStorage();
 

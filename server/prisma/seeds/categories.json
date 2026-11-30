@@ -6,7 +6,8 @@
     "descriptionFr": "Des montres fines et élégantes au design épuré, idéales pour les occasions formelles, le bureau et les soirées.",
     "descriptionAr": "ساعات رفيعة وأنيقة بتصميم بسيط، مثالية للمناسبات الرسمية والعمل والسهرات.",
     "sortOrder": 1,
-    "isActive": true
+    "isActive": true,
+    "image": "montres-habillées.jpg"
   },
   {
     "slug": "montres-casual",
@@ -15,7 +16,8 @@
     "descriptionFr": "Des montres polyvalentes et confortables, faciles à porter au quotidien avec toutes vos tenues.",
     "descriptionAr": "ساعات عملية ومريحة، سهلة الارتداء يومياً وتتناسب مع جميع إطلالاتك.",
     "sortOrder": 2,
-    "isActive": true
+    "isActive": true,
+    "image": "montres-casual.jpg"
   },
   {
     "slug": "montres-sport",
@@ -24,7 +26,8 @@
     "descriptionFr": "Des montres robustes et résistantes à l'eau, conçues pour accompagner un style de vie actif.",
     "descriptionAr": "ساعات متينة ومقاومة للماء، مصممة لمرافقة أسلوب حياتك النشيط.",
     "sortOrder": 3,
-    "isActive": true
+    "isActive": true,
+    "image": "montres-sport.webp"
   },
   {
     "slug": "montres-de-plongee",
@@ -33,7 +36,8 @@
     "descriptionFr": "Des montres conçues pour l'eau, avec une haute étanchéité, une lunette tournante et une excellente lisibilité.",
     "descriptionAr": "ساعات مصممة للماء، بمقاومة عالية للماء وإطار دوّار ووضوح ممتاز في القراءة.",
     "sortOrder": 4,
-    "isActive": true
+    "isActive": true,
+    "image": "montres-de-plongée.jpg"
   },
   {
     "slug": "montres-chronographe",
@@ -42,7 +46,8 @@
     "descriptionFr": "Des montres dotées d'une fonction chronomètre et de compteurs, alliant précision et style sportif.",
     "descriptionAr": "ساعات مزودة بخاصية الكرونومتر وعدادات فرعية، تجمع بين الدقة والطابع الرياضي.",
     "sortOrder": 5,
-    "isActive": true
+    "isActive": true,
+    "image": "montres-chronographe.webp"
   },
   {
     "slug": "montres-aviateur",
@@ -51,7 +56,8 @@
     "descriptionFr": "Inspirées de l'aviation, ces montres offrent un grand cadran et une lisibilité parfaite en toutes circonstances.",
     "descriptionAr": "ساعات مستوحاة من عالم الطيران، بمينا كبير ووضوح مثالي في جميع الظروف.",
     "sortOrder": 6,
-    "isActive": true
+    "isActive": true,
+    "image": "montres-aviateur.jpeg"
   },
   {
     "slug": "montres-militaires",
@@ -60,7 +66,8 @@
     "descriptionFr": "Des montres robustes au style militaire, simples, fiables et faciles à lire.",
     "descriptionAr": "ساعات متينة بطابع عسكري، بسيطة وموثوقة وسهلة القراءة.",
     "sortOrder": 7,
-    "isActive": true
+    "isActive": true,
+    "image": "montres-militaires.webp"
   },
   {
     "slug": "montres-de-luxe",
@@ -69,7 +76,8 @@
     "descriptionFr": "Des montres d'exception aux matériaux nobles et aux finitions soignées, signées par des marques prestigieuses.",
     "descriptionAr": "ساعات استثنائية بمواد فاخرة وتشطيبات دقيقة، من أرقى العلامات التجارية.",
     "sortOrder": 8,
-    "isActive": true
+    "isActive": true,
+    "image": "montres-de-luxe.jpg"
   },
   {
     "slug": "montres-connectees",
@@ -78,7 +86,8 @@
     "descriptionFr": "Des montres intelligentes pour suivre votre activité, votre santé et recevoir vos notifications au poignet.",
     "descriptionAr": "ساعات ذكية لمتابعة نشاطك وصحتك واستقبال إشعاراتك مباشرة على معصمك.",
     "sortOrder": 9,
-    "isActive": true
+    "isActive": true,
+    "image": "montres-connectées.jpg"
   },
   {
     "slug": "montres-squelette",
@@ -87,7 +96,8 @@
     "descriptionFr": "Des montres au cadran ajouré qui dévoilent la beauté de leur mécanisme intérieur.",
     "descriptionAr": "ساعات بمينا مفتوح يكشف جمال آليتها الداخلية.",
     "sortOrder": 10,
-    "isActive": true
+    "isActive": true,
+    "image": "montres-squelette.webp"
   },
   {
     "slug": "montres-gmt",
@@ -96,7 +106,8 @@
     "descriptionFr": "Des montres qui affichent plusieurs fuseaux horaires, idéales pour les voyageurs.",
     "descriptionAr": "ساعات تعرض عدة مناطق زمنية، مثالية لعشاق السفر.",
     "sortOrder": 11,
-    "isActive": false
+    "isActive": false,
+    "image": "montres-gmt.jpg"
   },
   {
     "slug": "montres-vintage",
@@ -105,6 +116,7 @@
     "descriptionFr": "Des montres au charme rétro, inspirées des grands classiques de l'horlogerie.",
     "descriptionAr": "ساعات بسحر عتيق، مستوحاة من كلاسيكيات صناعة الساعات.",
     "sortOrder": 12,
-    "isActive": false
+    "isActive": false,
+    "image": "montres-vintage.jpg"
   }
 ]

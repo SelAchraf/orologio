@@ -44,7 +44,9 @@ pnpm docs:catalog        # regenerate docs/catalog/*.md from the database
 pnpm --filter server db:generate          # prisma generate (client output: server/src/generated/prisma)
 pnpm --filter server db:migrate           # prisma migrate dev
 pnpm --filter server db:seed              # the super admin (owner, D-042) from ADMIN_USERNAME / ADMIN_PHONE / ADMIN_PASSWORD / ADMIN_NAME (ADMIN_EMAIL optional); idempotent by username, never changes an existing user's role
-pnpm --filter server db:seed:categories   # upsert categories from prisma/seeds/categories.json
+pnpm --filter server db:seed:categories   # upsert categories from prisma/seeds/categories.json, plus each one's picture from
+                                          # client/public/categories/ uploaded to Cloudinary (fixed id seed-<slug>, never twice; an owner's
+                                          # admin image is kept unless `-- --force-images`; without Cloudinary, text only + warning)
 pnpm --filter server db:seed:delivery     # upsert indicative delivery fees from prisma/seeds/delivery-rates.json; `-- --missing-only` adds only wilayas with no rate, never overwriting edited fees
 pnpm --filter server db:seed:pages        # create missing draft pages and FAQ questions (prisma/seeds/pages.json); never overwrites
 pnpm --filter server db:seed:demo-products  # demo watch catalog from client/public/watches + prisma/seeds/demo-products.json (Cloudinary required); `-- --reset` deletes demo-* products
