@@ -1,0 +1,104 @@
+[
+  {
+    "slug": "a-lange-sohne",
+    "name": "A. Lange & Söhne",
+    "image": "a-lange-sohne.webp",
+    "isActive": true
+  },
+  {
+    "slug": "audemars-piguet",
+    "name": "Audemars Piguet",
+    "image": "audemars-piguet.png",
+    "isActive": true
+  },
+  {
+    "slug": "blancpain",
+    "name": "Blancpain",
+    "image": "blancpain.png",
+    "isActive": true
+  },
+  {
+    "slug": "breguet",
+    "name": "Breguet",
+    "image": "breguet.png",
+    "isActive": true
+  },
+  {
+    "slug": "breitling",
+    "name": "Breitling",
+    "image": "breitling.png",
+    "isActive": true
+  },
+  {
+    "slug": "cartier",
+    "name": "Cartier",
+    "image": "cartier.webp",
+    "isActive": true
+  },
+  {
+    "slug": "festina",
+    "name": "Festina",
+    "image": "festina.png",
+    "isActive": true
+  },
+  {
+    "slug": "grand-seiko",
+    "name": "Grand Seiko",
+    "image": "grand-seiko.webp",
+    "isActive": true
+  },
+  {
+    "slug": "iwc-schaffhausen",
+    "name": "IWC Schaffhausen",
+    "image": "iwc-schaffhausen.webp",
+    "isActive": true
+  },
+  {
+    "slug": "jaeger-le-coultre",
+    "name": "Jaeger-LeCoultre",
+    "image": "jaeger-le-coultre.png",
+    "isActive": true
+  },
+  {
+    "slug": "omega",
+    "name": "Omega",
+    "image": "omega.png",
+    "isActive": true
+  },
+  {
+    "slug": "patek-philippe",
+    "name": "Patek Philippe",
+    "image": "patek-philippe.jpg",
+    "isActive": true
+  },
+  {
+    "slug": "rolex",
+    "name": "Rolex",
+    "image": "rolex.png",
+    "isActive": true
+  },
+  {
+    "slug": "tissot",
+    "name": "Tissot",
+    "image": "tissot.webp",
+    "isActive": true
+  },
+  {
+    "slug": "tudor",
+    "name": "Tudor",
+    "image": "tudor.png",
+    "isActive": true
+  },
+  {
+    "slug": "vacheron-constantin",
+    "name": "Vacheron Constantin",
+    "image": "vacheron-constantin.webp",
+    "isActive": true
+  },
+  {
+    "slug": "zenith",
+    "name": "Zenith",
+    "image": "zenith.webp",
+    "isActive": true
+  }
+]

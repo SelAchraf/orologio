@@ -17,6 +17,7 @@
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
     "db:seed:categories": "tsx prisma/seed-categories.ts",
+    "db:seed:brands": "tsx prisma/seed-brands.ts",
     "db:seed:delivery": "tsx prisma/seed-delivery-rates.ts",
     "db:seed:pages": "tsx prisma/seed-pages.ts",
     "db:seed:demo-products": "tsx prisma/seed-demo-products.ts",

@@ -19,22 +19,23 @@
  * - If writing a category fails after its image was uploaded in this run, that asset is deleted again
  *   and the script stops.
  *
+ * Image handling is shared with the brand seed (prisma/lib/seed-images.ts).
+ *
  * Run: pnpm --filter server db:seed:categories [-- --force-images]
  */
 import { readFile } from 'node:fs/promises';
-import { readdirSync } from 'node:fs';
-import { fileTypeFromBuffer } from 'file-type';
 import { z } from 'zod';
 import { prisma } from '../src/lib/prisma.js';
-import * as cloudinary from '../src/lib/cloudinary.js';
 import { SLUG_PATTERN } from '../src/lib/slug.js';
-import { ALLOWED_MIME, MAX_IMAGE_BYTES } from '../src/middleware/upload.js';
+import {
+  fail,
+  imageFileSchema,
+  readSeedImages,
+  seedImages,
+  type SeedImageConfig,
+} from './lib/seed-images.js';
 
-const IMAGES_DIR = new URL('../../client/public/categories/', import.meta.url);
 const SEED_FILE = new URL('./seeds/categories.json', import.meta.url);
-/** Same Cloudinary folder as the admin category image (categories.service CATEGORY_FOLDER). */
-const CATEGORY_FOLDER = 'categories';
-const IMAGE_FILE = /^[^/\\]+\.(png|jpe?g|webp|avif)$/i;
 
 const seedSchema = z
   .array(
@@ -47,50 +48,28 @@ const seedSchema = z
       sortOrder: z.number().int().min(0).max(10_000),
       isActive: z.boolean(),
       /** File name in client/public/categories/; no seed image when absent. */
-      image: z.string().regex(IMAGE_FILE, 'image must be a file name').optional(),
+      image: imageFileSchema.optional(),
     }),
   )
   .refine((rows) => new Set(rows.map((r) => r.slug)).size === rows.length, 'Duplicate slugs');
 
 type SeedCategory = z.output<typeof seedSchema>[number];
 
-function fail(message: string): never {
-  throw new Error(message);
-}
-
-/** Cloudinary name of a category's seed image; stable per slug. */
-function assetName(slug: string) {
-  return `seed-${slug}`;
-}
-
-// ---------------------------------------------------------------------------
-// Image files: all read and checked before anything is written
-// ---------------------------------------------------------------------------
-
-async function readImages(categories: SeedCategory[]): Promise<Map<string, Buffer>> {
-  const wanted = categories.filter((c) => c.image);
-  if (wanted.length === 0) return new Map();
-  let onDisk: string[];
-  try {
-    onDisk = readdirSync(IMAGES_DIR);
-  } catch {
-    fail('Folder not found: client/public/categories');
-  }
-  const entries = await Promise.all(
-    wanted.map(async ({ slug, image }) => {
-      const path = `client/public/categories/${image}`;
-      if (!onDisk.includes(image!)) fail(`Missing file for "${slug}": ${path}`);
-      const buffer = await readFile(new URL(image!, IMAGES_DIR));
-      if (buffer.length > MAX_IMAGE_BYTES) fail(`${path} is larger than 5 MB`);
-      const type = await fileTypeFromBuffer(buffer);
-      if (!type || !ALLOWED_MIME.has(type.mime)) {
-        fail(`${path} is not a JPEG, PNG, WebP or AVIF image`);
-      }
-      return [slug, buffer] as const;
+const IMAGES: SeedImageConfig = {
+  dir: 'categories',
+  /** Same Cloudinary folder as the admin category image (categories.service CATEGORY_FOLDER). */
+  folder: 'categories',
+  word: 'image',
+  noun: ['category', 'categories'],
+  find: (slug) =>
+    prisma.category.findUniqueOrThrow({
+      where: { slug },
+      select: { id: true, imageUrl: true, imagePublicId: true },
     }),
-  );
-  return new Map(entries);
-}
+  save: async (id, previous, image) =>
+    (await prisma.category.updateMany({ where: { id, imagePublicId: previous }, data: image }))
+      .count,
+};
 
 // ---------------------------------------------------------------------------
 // Text
@@ -111,77 +90,6 @@ async function upsertText(categories: SeedCategory[]) {
   console.log(
     `Categories: ${created} created, ${categories.length - created} updated ` +
       `(${categories.filter((c) => c.isActive).length} active, ${categories.filter((c) => !c.isActive).length} inactive).`,
-  );
-}
-
-// ---------------------------------------------------------------------------
-// One category image
-// ---------------------------------------------------------------------------
-
-type ImageOutcome = 'uploaded' | 'present' | 'kept';
-
-async function seedImage(slug: string, buffer: Buffer, force: boolean): Promise<ImageOutcome> {
-  const publicId = cloudinary.publicIdFor(CATEGORY_FOLDER, assetName(slug));
-  const category = await prisma.category.findUniqueOrThrow({
-    where: { slug },
-    select: { id: true, imageUrl: true, imagePublicId: true },
-  });
-  const previous = category.imagePublicId;
-  if (previous === publicId && category.imageUrl) return 'present';
-  if (previous && previous !== publicId && !force) {
-    console.log(`  ${slug}: kept existing image (${previous})`);
-    return 'kept';
-  }
-
-  // overwrite: false — an asset left by an interrupted run is reused, not uploaded again.
-  const uploaded = await cloudinary.uploadImage(buffer, CATEGORY_FOLDER, assetName(slug));
-  try {
-    if (uploaded.publicId !== publicId) {
-      fail(`Cloudinary returned public id ${uploaded.publicId}, expected ${publicId}`);
-    }
-    // Only if the category still points where it did when read; otherwise someone changed it meanwhile.
-    const written = await prisma.category.updateMany({
-      where: { id: category.id, imagePublicId: previous },
-      data: { imageUrl: uploaded.url, imagePublicId: publicId },
-    });
-    if (written.count !== 1) fail(`${slug}: the category image changed during the seed`);
-  } catch (error) {
-    await cloudinary.deleteImage(uploaded.publicId).catch((e: unknown) => {
-      console.error(`  ! could not delete ${uploaded.publicId} after the failure:`, e);
-    });
-    throw error;
-  }
-
-  if (previous && previous !== publicId) {
-    // Same as the admin: the category is already updated, so a failed delete is only reported.
-    await cloudinary.deleteImage(previous).then(
-      () => console.log(`  ${slug}: replaced the owner's image (${previous} deleted)`),
-      (e: unknown) => console.warn(`  ! ${slug}: replaced, but could not delete ${previous}:`, e),
-    );
-  }
-  return 'uploaded';
-}
-
-async function seedImages(categories: SeedCategory[], images: Map<string, Buffer>, force: boolean) {
-  const count = { uploaded: 0, present: 0, kept: 0, skipped: 0 };
-  const withImage = categories.filter((c) => images.has(c.slug));
-  if (withImage.length && !cloudinary.isConfigured()) {
-    console.warn(
-      `! Cloudinary is not configured (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, ` +
-        `CLOUDINARY_API_SECRET): ${withImage.length} category image(s) skipped. ` +
-        `Local /categories/... URLs are never stored (D-012).`,
-    );
-    count.skipped = withImage.length;
-  } else {
-    for (const { slug } of withImage) count[await seedImage(slug, images.get(slug)!, force)]++;
-  }
-  const noImage = categories.length - withImage.length;
-  console.log(
-    `Images: ${count.uploaded} uploaded, ${count.present} already present, ` +
-      `${count.kept} kept (owner's), ${count.skipped} skipped` +
-      (noImage
-        ? `; ${noImage} categor${noImage === 1 ? 'y has' : 'ies have'} no seed image.`
-        : '.'),
   );
 }
 
@@ -218,10 +126,10 @@ async function main() {
   const force = args.includes('--force-images');
 
   const categories = seedSchema.parse(JSON.parse(await readFile(SEED_FILE, 'utf8')));
-  const images = await readImages(categories);
+  const images = await readSeedImages(IMAGES, categories);
 
   await upsertText(categories);
-  await seedImages(categories, images, force);
+  await seedImages(IMAGES, categories, images, force);
   await listOthers(categories);
 }
 
