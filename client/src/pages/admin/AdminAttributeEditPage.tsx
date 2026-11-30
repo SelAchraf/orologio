@@ -13,7 +13,7 @@ import {
 } from '@/services/admin';
 import type { AdminAttribute } from '@/types/admin';
 import { Button } from '@/components/ui/Button';
-import { Checkbox, Input, Label } from '@/components/ui/Field';
+import { Checkbox, Input, Label, RequiredLegend } from '@/components/ui/Field';
 import { useAction } from '@/features/admin/useAction';
 import { useFormDirty } from '@/features/admin/useFormDirty';
 import { SLUG_HTML_PATTERN, text } from '@/features/admin/catalog/form';
@@ -200,8 +200,11 @@ function AttributeForm({
         <h2 className="font-display text-2xl text-forest sm:col-span-2">
           {t('adminCatalog', 'details')}
         </h2>
+        <RequiredLegend className="sm:col-span-2" />
         <div>
-          <Label htmlFor="name">{t('adminCatalog', 'nameFr')}</Label>
+          <Label htmlFor="name" required>
+            {t('adminCatalog', 'nameFr')}
+          </Label>
           <Input
             id="name"
             name="name"
@@ -211,7 +214,9 @@ function AttributeForm({
           />
         </div>
         <div>
-          <Label htmlFor="nameAr">{t('adminCatalog', 'nameAr')}</Label>
+          <Label htmlFor="nameAr" required>
+            {t('adminCatalog', 'nameAr')}
+          </Label>
           <Input
             id="nameAr"
             name="nameAr"
@@ -222,7 +227,9 @@ function AttributeForm({
           />
         </div>
         <div>
-          <Label htmlFor="slug">{t('adminCatalog', 'slug')}</Label>
+          <Label htmlFor="slug" required={Boolean(attribute)}>
+            {t('adminCatalog', 'slug')}
+          </Label>
           <Input
             id="slug"
             name="slug"
@@ -238,7 +245,9 @@ function AttributeForm({
           </p>
         </div>
         <div>
-          <Label htmlFor="sortOrder">{t('adminCatalog', 'sortOrder')}</Label>
+          <Label htmlFor="sortOrder" required>
+            {t('adminCatalog', 'sortOrder')}
+          </Label>
           <Input
             id="sortOrder"
             name="sortOrder"
@@ -289,7 +298,7 @@ function AttributeForm({
                     {n}.
                   </span>
                   <div className="sm:col-span-3">
-                    <Label htmlFor={`value-${r.key}-label`}>
+                    <Label htmlFor={`value-${r.key}-label`} required>
                       {t('adminCatalog', 'valueLabelFr')}
                     </Label>
                     <Input
@@ -301,7 +310,7 @@ function AttributeForm({
                     />
                   </div>
                   <div className="sm:col-span-3">
-                    <Label htmlFor={`value-${r.key}-labelAr`}>
+                    <Label htmlFor={`value-${r.key}-labelAr`} required>
                       {t('adminCatalog', 'valueLabelAr')}
                     </Label>
                     <Input
@@ -314,7 +323,9 @@ function AttributeForm({
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <Label htmlFor={`value-${r.key}-slug`}>{t('adminCatalog', 'slug')}</Label>
+                    <Label htmlFor={`value-${r.key}-slug`} required={Boolean(r.id)}>
+                      {t('adminCatalog', 'slug')}
+                    </Label>
                     <Input
                       id={`value-${r.key}-slug`}
                       dir="ltr"

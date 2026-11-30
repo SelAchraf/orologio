@@ -13,7 +13,7 @@ import {
 import { ApiError } from '@/services/api';
 import type { AdminFaqItem, AdminPage, PageKey } from '@/types/admin';
 import { Button } from '@/components/ui/Button';
-import { Checkbox, Input, Label } from '@/components/ui/Field';
+import { Checkbox, Input, Label, RequiredLegend } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 import { useFormDirty } from '@/features/admin/useFormDirty';
 import { useFadingSuccess } from '@/features/admin/useFadingSuccess';
@@ -185,6 +185,7 @@ function PageEditor({
       onSubmit={onSubmit}
       className="grid grid-cols-1 gap-4 border border-line bg-white p-6 sm:grid-cols-2"
     >
+      <RequiredLegend className="sm:col-span-2" />
       <div>
         <Label htmlFor="titleFr" required>
           {t('adminPages', 'titleFr')}

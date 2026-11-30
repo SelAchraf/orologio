@@ -4,7 +4,7 @@ import { changeOwnUsername } from '@/services/admin';
 import { ApiError } from '@/services/api';
 import type { AdminUser } from '@/types/admin';
 import { Button } from '@/components/ui/Button';
-import { Label } from '@/components/ui/Field';
+import { Label, RequiredLegend } from '@/components/ui/Field';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
@@ -71,6 +71,7 @@ export function UsernameChangeForm({
 
   return (
     <form onSubmit={onSubmit} className="grid max-w-md gap-4">
+      <RequiredLegend />
       <AccountInput
         id="account-username"
         name="username"

@@ -11,7 +11,7 @@ import {
 } from '@/services/admin';
 import { ApiError } from '@/services/api';
 import type { AdminCategory } from '@/types/admin';
-import { Checkbox, Input, Label } from '@/components/ui/Field';
+import { Checkbox, Input, Label, RequiredLegend } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 import { useAction, type ActionMessage } from '@/features/admin/useAction';
 import { useFormDirty } from '@/features/admin/useFormDirty';
@@ -146,8 +146,11 @@ export function AdminCategoryEditPage() {
           <h2 className="font-display text-2xl text-forest sm:col-span-2">
             {t('adminCatalog', 'details')}
           </h2>
+          <RequiredLegend className="sm:col-span-2" />
           <div>
-            <Label htmlFor="nameFr">{t('adminCatalog', 'nameFr')}</Label>
+            <Label htmlFor="nameFr" required>
+              {t('adminCatalog', 'nameFr')}
+            </Label>
             <Input
               id="nameFr"
               name="nameFr"
@@ -157,7 +160,9 @@ export function AdminCategoryEditPage() {
             />
           </div>
           <div>
-            <Label htmlFor="nameAr">{t('adminCatalog', 'nameAr')}</Label>
+            <Label htmlFor="nameAr" required>
+              {t('adminCatalog', 'nameAr')}
+            </Label>
             <Input
               id="nameAr"
               name="nameAr"
@@ -168,7 +173,9 @@ export function AdminCategoryEditPage() {
             />
           </div>
           <div>
-            <Label htmlFor="slug">{t('adminCatalog', 'slug')}</Label>
+            <Label htmlFor="slug" required={Boolean(category)}>
+              {t('adminCatalog', 'slug')}
+            </Label>
             <Input
               id="slug"
               name="slug"
@@ -184,7 +191,9 @@ export function AdminCategoryEditPage() {
             </p>
           </div>
           <div>
-            <Label htmlFor="sortOrder">{t('adminCatalog', 'sortOrder')}</Label>
+            <Label htmlFor="sortOrder" required>
+              {t('adminCatalog', 'sortOrder')}
+            </Label>
             <Input
               id="sortOrder"
               name="sortOrder"

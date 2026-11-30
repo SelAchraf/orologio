@@ -3,7 +3,7 @@ import { useT } from '@/lib/i18n';
 import { changeOwnPassword } from '@/services/admin';
 import type { AdminUser } from '@/types/admin';
 import { Button } from '@/components/ui/Button';
-import { Label } from '@/components/ui/Field';
+import { Label, RequiredLegend } from '@/components/ui/Field';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
@@ -73,6 +73,7 @@ export function PasswordChangeForm({
 
   return (
     <form onSubmit={onSubmit} className="grid max-w-md gap-4">
+      <RequiredLegend />
       <div>
         <Label htmlFor={id('current')} required>
           {currentLabel}

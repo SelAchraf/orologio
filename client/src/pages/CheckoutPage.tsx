@@ -18,7 +18,14 @@ import type { DeliveryRate, DeliveryType, Quote } from '@/types/order';
 import { Container } from '@/components/ui/Container';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/States';
-import { Input, Label, Select, Textarea } from '@/components/ui/Field';
+import {
+  Input,
+  Label,
+  RequiredLegend,
+  RequiredMark,
+  Select,
+  Textarea,
+} from '@/components/ui/Field';
 import { PhoneInput } from '@/components/ui/PhoneInput';
 import { storeLastOrder } from '@/features/checkout/last-order';
 
@@ -212,12 +219,15 @@ export function CheckoutPage() {
         className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16"
       >
         <div className="space-y-10 lg:col-span-7">
+          <RequiredLegend />
           <fieldset className="min-w-0 space-y-5">
             <legend className="mb-5 w-full border-b border-line pb-3 font-display text-display-4 text-forest">
               {t('checkout', 'contact')}
             </legend>
             <div>
-              <Label htmlFor="fullName">{t('checkout', 'fullName')}</Label>
+              <Label htmlFor="fullName" required>
+                {t('checkout', 'fullName')}
+              </Label>
               <Input
                 id="fullName"
                 name="fullName"
@@ -229,7 +239,9 @@ export function CheckoutPage() {
               {fieldError('fullName')}
             </div>
             <div>
-              <Label htmlFor="phone">{t('checkout', 'phone')}</Label>
+              <Label htmlFor="phone" required>
+                {t('checkout', 'phone')}
+              </Label>
               <PhoneInput
                 id="phone"
                 name="phone"
@@ -250,7 +262,9 @@ export function CheckoutPage() {
               {t('checkout', 'delivery')}
             </legend>
             <div>
-              <Label htmlFor="wilayaCode">{t('checkout', 'wilaya')}</Label>
+              <Label htmlFor="wilayaCode" required>
+                {t('checkout', 'wilaya')}
+              </Label>
               <Select
                 id="wilayaCode"
                 name="wilayaCode"
@@ -273,6 +287,7 @@ export function CheckoutPage() {
             <fieldset className="min-w-0">
               <legend className="mb-2 text-sm font-medium text-charcoal">
                 {t('checkout', 'deliveryType')}
+                <RequiredMark />
               </legend>
               <div className="grid gap-2 sm:grid-cols-2">
                 {(['HOME', 'STOP_DESK'] as const).map((type) => {
@@ -290,6 +305,7 @@ export function CheckoutPage() {
                           type="radio"
                           name="deliveryType"
                           value={type}
+                          required
                           checked={deliveryType === type}
                           disabled={disabled}
                           onChange={() => setDeliveryType(type)}
@@ -307,7 +323,9 @@ export function CheckoutPage() {
             </fieldset>
 
             <div>
-              <Label htmlFor="commune">{t('checkout', 'commune')}</Label>
+              <Label htmlFor="commune" required>
+                {t('checkout', 'commune')}
+              </Label>
               <Input
                 id="commune"
                 name="commune"
@@ -319,7 +337,9 @@ export function CheckoutPage() {
               {fieldError('commune')}
             </div>
             <div>
-              <Label htmlFor="address">{t('checkout', 'address')}</Label>
+              <Label htmlFor="address" required>
+                {t('checkout', 'address')}
+              </Label>
               <Textarea
                 id="address"
                 name="address"

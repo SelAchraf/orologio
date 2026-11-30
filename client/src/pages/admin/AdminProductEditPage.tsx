@@ -21,7 +21,7 @@ import type {
   FeaturedSlots,
   ProductInput,
 } from '@/types/admin';
-import { Checkbox, Input, Label, Select } from '@/components/ui/Field';
+import { Checkbox, Input, Label, RequiredLegend, Select } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
 import { AdminFormActions, FlashNotice, type FlashState } from '@/features/admin/AdminFormPage';
@@ -655,12 +655,7 @@ export function AdminProductEditPage() {
       <div>
         <h1 className="font-display text-display-3 text-forest">{title}</h1>
         {product && <p className="mt-1 text-muted">{pick(product, 'name', locale)}</p>}
-        <p className="mt-2 text-xs text-muted">
-          <span className="text-danger" aria-hidden="true">
-            *
-          </span>{' '}
-          {t('adminCatalog', 'requiredLegend')}
-        </p>
+        <RequiredLegend className="mt-2" />
       </div>
       <FlashNotice />
 

@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
 import { ShoppingBag } from 'lucide-react';
-import { useLocale, useT } from '@/lib/i18n';
+import { pick, useLocale, useT } from '@/lib/i18n';
 import { paths } from '@/lib/paths';
 import type { Product, Variant } from '@/types/catalog';
 import { useCart } from '@/features/cart/useCart';
 import { MAX_QUANTITY } from '@/features/cart/cart';
 import { Button } from '@/components/ui/Button';
+import { useToast } from '@/components/ui/toast-context';
 import { QuantityStepper } from '@/components/cart/QuantityStepper';
 
 /** Quantity and add-to-cart (PROJECT §4.3). Mount with key={variant.id} so state resets per variant. */
@@ -14,9 +14,9 @@ export function ProductActions({ product, variant }: { product: Product; variant
   const { locale } = useLocale();
   const t = useT();
   const { dispatch } = useCart();
+  const toast = useToast();
 
   const [quantity, setQuantity] = useState(1);
-  const [added, setAdded] = useState(false);
   const outOfStock = variant.stockQuantity <= 0;
   const max = Math.max(1, Math.min(MAX_QUANTITY, variant.stockQuantity));
 
@@ -47,27 +47,21 @@ export function ProductActions({ product, variant }: { product: Product; variant
           disabled={outOfStock}
           onClick={() => {
             dispatch({ type: 'add', product, variant, quantity });
-            setAdded(true);
+            // The toast's live region announces it; no second status line here (D-050).
+            toast.show({
+              title: t('product', 'addedToCart'),
+              description: t('product', 'addedToCartItem', {
+                name: pick(product, 'name', locale),
+                quantity,
+              }),
+              action: { label: t('product', 'viewCart'), to: paths.cart(locale) },
+            });
           }}
         >
           <ShoppingBag className="size-4" aria-hidden="true" />
           {outOfStock ? t('product', 'outOfStock') : t('product', 'addToCart')}
         </Button>
       </div>
-
-      <p className="min-h-5 text-sm" role="status" aria-live="polite">
-        {added && (
-          <>
-            <span className="text-success">{t('product', 'addedToCart')}.</span>{' '}
-            <Link
-              to={paths.cart(locale)}
-              className="font-medium text-forest underline decoration-champagne decoration-2 underline-offset-4 hover:decoration-forest"
-            >
-              {t('product', 'viewCart')}
-            </Link>
-          </>
-        )}
-      </p>
     </div>
   );
 }

@@ -9,7 +9,7 @@ import { updateAdminSettings } from '@/services/admin';
 import { ApiError } from '@/services/api';
 import type { AdminSettings } from '@/types/admin';
 import { Button } from '@/components/ui/Button';
-import { Input, Label } from '@/components/ui/Field';
+import { Input, Label, RequiredLegend } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 
 export interface AdminSettingsData {
@@ -27,9 +27,11 @@ const FIELDS: {
   /** Spans both columns of the form. */
   wide?: boolean;
   placeholder?: string;
+  /** The server refuses an empty value (settings.schemas.ts). */
+  required?: boolean;
 }[] = [
-  { name: 'storeNameFr' },
-  { name: 'storeNameAr', dir: 'rtl' },
+  { name: 'storeNameFr', required: true },
+  { name: 'storeNameAr', dir: 'rtl', required: true },
   { name: 'whatsappNumber', type: 'tel', dir: 'ltr', hint: 'whatsappHint' },
   { name: 'contactEmail', type: 'email', dir: 'ltr' },
   { name: 'addressFr' },
@@ -98,14 +100,18 @@ export function AdminSettingsPage() {
         onSubmit={onSubmit}
         className="grid gap-4 border border-line bg-white p-6 sm:grid-cols-2"
       >
+        <RequiredLegend className="sm:col-span-2" />
         {FIELDS.map((f) => (
           <div key={f.name} className={f.wide ? 'sm:col-span-2' : undefined}>
-            <Label htmlFor={f.name}>{t('adminSettings', f.name)}</Label>
+            <Label htmlFor={f.name} required={f.required}>
+              {t('adminSettings', f.name)}
+            </Label>
             <Input
               id={f.name}
               name={f.name}
               type={f.type ?? 'text'}
               dir={f.dir}
+              required={f.required}
               defaultValue={settings[f.name] ?? ''}
               placeholder={f.placeholder}
               aria-describedby={f.hint ? `${f.name}-hint` : undefined}

@@ -107,6 +107,7 @@ export const fr = {
     quantity: 'Quantité',
     addToCart: 'Ajouter au panier',
     addedToCart: 'Ajouté au panier',
+    addedToCartItem: '{name} — quantité : {quantity}',
     viewCart: 'Voir le panier',
     maxQuantity: 'Quantité maximale : {max}',
   },
@@ -257,6 +258,8 @@ export const fr = {
     feesNoResults: 'Aucune wilaya ne correspond à « {query} ».',
     feesUnavailable: 'Le tableau des frais est momentanément indisponible.',
   },
+  form: { requiredLegend: 'Champ obligatoire' },
+  toast: { region: 'Notifications', close: 'Fermer la notification' },
   states: {
     error: 'Une erreur est survenue.',
     errorDetail: 'Impossible de charger cette page pour le moment. Veuillez réessayer.',
@@ -581,7 +584,6 @@ export const fr = {
       'Le produit est créé en brouillon. Publiez-le une fois ses images et son prix vérifiés.',
     createProductTitle: 'Créer un produit',
     editProductTitle: 'Modifier le produit',
-    requiredLegend: 'Champs obligatoires',
     basicInfo: 'Informations de base',
     basicInfoHint:
       'Le nom et la description apparaissent sur la fiche produit, en français et en arabe.',

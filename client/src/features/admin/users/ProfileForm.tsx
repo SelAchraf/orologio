@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode, type Ref } from 'react';
 import { useT } from '@/lib/i18n';
 import { ApiError } from '@/services/api';
 import type { AdminUser, ProfileInput } from '@/types/admin';
+import { RequiredLegend } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
 import { text } from '@/features/admin/catalog/form';
@@ -90,6 +91,7 @@ export function ProfileForm({
       onInput={onChange}
       className={`grid max-w-3xl gap-4 ${fields.length > 1 ? 'sm:grid-cols-2' : ''}`}
     >
+      {(has('fullName') || has('phone')) && <RequiredLegend className="sm:col-span-full" />}
       {showUsername && (
         <AccountInput
           id={id('username')}

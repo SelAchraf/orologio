@@ -6,7 +6,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { deleteDeliveryRate, upsertDeliveryRate } from '@/services/admin';
 import type { AdminWilaya } from '@/types/admin';
 import { Button } from '@/components/ui/Button';
-import { Checkbox, Input, Label, Select } from '@/components/ui/Field';
+import { Checkbox, Input, Label, RequiredLegend, Select } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
 
@@ -177,6 +177,7 @@ export function AdminDeliveryPage() {
           className="grid gap-3 border border-line bg-white p-4 sm:grid-cols-2 lg:grid-cols-6"
           aria-label={t('adminDelivery', 'add')}
         >
+          <RequiredLegend className="sm:col-span-2 lg:col-span-6" />
           <div className="lg:col-span-2">
             <Label htmlFor="new-wilaya" required>
               {t('adminDelivery', 'wilaya')}

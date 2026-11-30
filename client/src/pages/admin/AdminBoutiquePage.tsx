@@ -13,7 +13,7 @@ import { ApiError } from '@/services/api';
 import type { StoreSettings } from '@/types/catalog';
 import type { BoutiqueSale, BoutiqueVariant } from '@/types/admin';
 import { Button } from '@/components/ui/Button';
-import { Input, Label } from '@/components/ui/Field';
+import { Input, Label, RequiredLegend, RequiredMark } from '@/components/ui/Field';
 import { PhoneInput } from '@/components/ui/PhoneInput';
 import { Notice } from '@/components/admin/Notice';
 import { QuantityStepper } from '@/components/cart/QuantityStepper';
@@ -414,10 +414,12 @@ export function AdminBoutiquePage() {
         </section>
 
         <section className="space-y-4">
+          <RequiredLegend />
           <div className="border border-line bg-white p-5">
             <fieldset>
               <legend className="mb-3 text-sm font-semibold text-forest">
                 {t('adminBoutique', 'payment')}
+                <RequiredMark />
               </legend>
               <div className="grid grid-cols-2 gap-2">
                 {(['CASH', 'CARD'] as const).map((method) => (
@@ -433,6 +435,7 @@ export function AdminBoutiquePage() {
                       type="radio"
                       name="paymentMethod"
                       value={method}
+                      required
                       checked={payment === method}
                       onChange={() => setPayment(method)}
                       className="sr-only"

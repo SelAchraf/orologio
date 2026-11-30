@@ -10,7 +10,7 @@ import { changeOrderStatus, updateOrderNote } from '@/services/admin';
 import { ApiError } from '@/services/api';
 import type { AdminOrder, OrderStatus } from '@/types/admin';
 import { Button } from '@/components/ui/Button';
-import { Input, Label, Select } from '@/components/ui/Field';
+import { Input, Label, RequiredLegend, Select } from '@/components/ui/Field';
 import { StatusBadge } from '@/components/admin/StatusBadge';
 import { Notice } from '@/components/admin/Notice';
 import { OrderTimeline } from '@/components/admin/OrderTimeline';
@@ -251,11 +251,15 @@ export function AdminOrderDetailPage() {
               <p className="mt-3 text-sm text-muted">{t('adminOrder', 'noTransitions')}</p>
             ) : (
               <div className="mt-3 space-y-3">
+                <RequiredLegend />
                 <div>
-                  <Label htmlFor="status">{t('adminOrder', 'newStatus')}</Label>
+                  <Label htmlFor="status" required>
+                    {t('adminOrder', 'newStatus')}
+                  </Label>
                   <Select
                     id="status"
                     name="status"
+                    required
                     value={target}
                     onChange={(e) => setTarget(e.target.value as OrderStatus)}
                   >
@@ -267,7 +271,7 @@ export function AdminOrderDetailPage() {
                   </Select>
                 </div>
                 <div>
-                  <Label htmlFor="note">
+                  <Label htmlFor="note" required={cancelling}>
                     {cancelling
                       ? t('adminOrder', 'cancellationReason')
                       : t('adminOrder', 'statusNote')}

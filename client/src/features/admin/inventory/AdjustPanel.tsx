@@ -4,7 +4,7 @@ import { pick, useLocale, useT } from '@/lib/i18n';
 import { adjustStock, fetchInventory } from '@/services/admin';
 import type { StockRow } from '@/types/admin';
 import { Button } from '@/components/ui/Button';
-import { Input, Label } from '@/components/ui/Field';
+import { Input, Label, RequiredLegend, RequiredMark } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
 import { normalizeBarcode } from '@/lib/barcode';
@@ -132,11 +132,13 @@ export function AdjustPanel({ id }: { id: string }) {
       className="border border-line bg-white p-4"
     >
       <form onSubmit={submit} noValidate className="grid gap-3 sm:grid-cols-4">
+        <RequiredLegend className="sm:col-span-4" />
         <div className="sm:col-span-2">
           {variant ? (
             <>
               <span className="mb-1.5 block text-sm font-medium text-charcoal">
                 {t('adminCatalog', 'variantPicker')}
+                <RequiredMark />
               </span>
               <div className="flex min-h-12 items-center gap-3">
                 <div className="size-12 shrink-0 overflow-hidden bg-ivory">
@@ -176,11 +178,14 @@ export function AdjustPanel({ id }: { id: string }) {
         </div>
 
         <div>
-          <Label htmlFor="adjust-quantity">{t('adminCatalog', 'quantity')}</Label>
+          <Label htmlFor="adjust-quantity" required>
+            {t('adminCatalog', 'quantity')}
+          </Label>
           <Input
             ref={quantityRef}
             id="adjust-quantity"
             name="quantity"
+            required
             type="number"
             inputMode="numeric"
             step={1}
@@ -355,12 +360,15 @@ function VariantPicker({
 
   return (
     <div className="relative">
-      <Label htmlFor="adjust-variant">{t('adminCatalog', 'variantPicker')}</Label>
+      <Label htmlFor="adjust-variant" required>
+        {t('adminCatalog', 'variantPicker')}
+      </Label>
       <Input
         ref={inputRef}
         id="adjust-variant"
         type="text"
         role="combobox"
+        aria-required="true"
         autoComplete="off"
         aria-autocomplete="list"
         aria-expanded={expanded}

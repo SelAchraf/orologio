@@ -6,7 +6,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { createBrand, removeBrandImage, updateBrand, uploadBrandImage } from '@/services/admin';
 import { ApiError } from '@/services/api';
 import type { AdminBrand } from '@/types/admin';
-import { Checkbox, Input, Label } from '@/components/ui/Field';
+import { Checkbox, Input, Label, RequiredLegend } from '@/components/ui/Field';
 import { Notice } from '@/components/admin/Notice';
 import { useAction, type ActionMessage } from '@/features/admin/useAction';
 import { useFormDirty } from '@/features/admin/useFormDirty';
@@ -122,6 +122,7 @@ export function AdminBrandEditPage() {
           <h2 className="font-display text-2xl text-forest sm:col-span-2">
             {t('adminCatalog', 'details')}
           </h2>
+          <RequiredLegend className="sm:col-span-2" />
           <div className="sm:col-span-2">
             <BrandImageField
               savedUrl={brand?.imageUrl ?? null}
@@ -151,7 +152,9 @@ export function AdminBrandEditPage() {
             )}
           </div>
           <div>
-            <Label htmlFor="name">{t('adminCatalog', 'brandName')}</Label>
+            <Label htmlFor="name" required>
+              {t('adminCatalog', 'brandName')}
+            </Label>
             <Input
               id="name"
               name="name"
@@ -162,7 +165,9 @@ export function AdminBrandEditPage() {
             />
           </div>
           <div>
-            <Label htmlFor="slug">{t('adminCatalog', 'slug')}</Label>
+            <Label htmlFor="slug" required={Boolean(brand)}>
+              {t('adminCatalog', 'slug')}
+            </Label>
             <Input
               id="slug"
               name="slug"

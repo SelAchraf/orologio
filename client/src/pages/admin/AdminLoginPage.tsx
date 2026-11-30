@@ -6,7 +6,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { adminLogin } from '@/services/admin';
 import { ApiError } from '@/services/api';
 import { Button } from '@/components/ui/Button';
-import { Input, Label } from '@/components/ui/Field';
+import { Input, Label, RequiredLegend } from '@/components/ui/Field';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Notice } from '@/components/admin/Notice';
 import { afterSignInPath } from '@/features/admin/access';
@@ -47,10 +47,13 @@ export function AdminLoginPage() {
       <form onSubmit={onSubmit} className="w-full max-w-sm border border-line bg-white p-8">
         <Logo className="h-9" />
         <h1 className="mt-2 text-base font-semibold text-charcoal">{t('admin', 'login')}</h1>
-        <div className="mt-6 space-y-4">
+        <RequiredLegend className="mt-4" />
+        <div className="mt-4 space-y-4">
           <div>
             {/* Sign-in by username (D-041); the server lower-cases it. */}
-            <Label htmlFor="username">{t('admin', 'username')}</Label>
+            <Label htmlFor="username" required>
+              {t('admin', 'username')}
+            </Label>
             <Input
               id="username"
               name="username"
@@ -65,7 +68,9 @@ export function AdminLoginPage() {
             />
           </div>
           <div>
-            <Label htmlFor="password">{t('admin', 'password')}</Label>
+            <Label htmlFor="password" required>
+              {t('admin', 'password')}
+            </Label>
             <PasswordInput
               id="password"
               name="password"

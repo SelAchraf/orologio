@@ -8,7 +8,7 @@ import { createUser, deleteUser, resetUserPassword, updateUser } from '@/service
 import { ApiError } from '@/services/api';
 import type { AdminUserDetail, AssignableRole } from '@/types/admin';
 import { Button, ButtonLink } from '@/components/ui/Button';
-import { Checkbox, Label, Select } from '@/components/ui/Field';
+import { Checkbox, Label, RequiredLegend, Select } from '@/components/ui/Field';
 import { PasswordInput } from '@/components/ui/PasswordInput';
 import { Notice } from '@/components/admin/Notice';
 import { useAction } from '@/features/admin/useAction';
@@ -220,6 +220,7 @@ export function AdminUserEditPage() {
         <h2 className="font-display text-2xl text-forest sm:col-span-2">
           {t('adminUsers', 'details')}
         </h2>
+        <RequiredLegend className="sm:col-span-2" />
         {user && (
           <div className="sm:col-span-2">
             <AccountSummary user={user} />
@@ -280,6 +281,7 @@ export function AdminUserEditPage() {
             <Select
               id="role"
               name="role"
+              required
               defaultValue={user?.role ?? 'SELLER'}
               aria-describedby="role-hint"
             >
@@ -344,6 +346,7 @@ export function AdminUserEditPage() {
           <div>
             <h2 className="font-display text-2xl text-forest">{t('adminUsers', 'resetTitle')}</h2>
             <p className="mt-1 max-w-2xl text-sm text-muted">{t('adminUsers', 'resetHint')}</p>
+            <RequiredLegend className="mt-2" />
           </div>
           <form onSubmit={onReset} className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="sm:w-80">
