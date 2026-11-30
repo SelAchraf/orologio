@@ -51,7 +51,7 @@ pnpm --filter server db:seed:brands       # upsert brands from prisma/seeds/bran
                                           # (same image rules as db:seed:categories: fixed id seed-<slug>, admin logo kept unless
                                           # `-- --force-images`); stops if a listed name belongs to another slug; never deletes
 pnpm --filter server db:seed:delivery     # upsert indicative delivery fees from prisma/seeds/delivery-rates.json; `-- --missing-only` adds only wilayas with no rate, never overwriting edited fees
-pnpm --filter server db:seed:pages        # create missing draft pages and FAQ questions (prisma/seeds/pages.json); never overwrites
+pnpm --filter server db:seed:pages        # create missing pages (published, D-052) and FAQ questions (prisma/seeds/pages.json); never overwrites
 pnpm --filter server db:seed:demo-products  # demo watch catalog from client/public/watches + prisma/seeds/demo-products.json (Cloudinary required); `-- --reset` deletes demo-* products
 # Owner recovery only (D-042): run by the operator on the server, never part of normal setup.
 pnpm --filter server user:reset-super-admin-password -- <username>    # prints a temporary password once; forces a change; ends sessions

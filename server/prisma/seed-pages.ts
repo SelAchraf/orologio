@@ -1,8 +1,9 @@
 /**
- * Creates the draft information pages and FAQ questions from prisma/seeds/pages.json (D-037).
- * Only adds what does not exist yet (pages by key, questions by their fixed id); content already
- * edited in the admin is never overwritten. Pages are created unpublished: the owner completes
- * every "[À compléter : …]" / "[يُستكمل: …]" marker and publishes them in the admin.
+ * Creates the information pages and FAQ questions from prisma/seeds/pages.json (D-037, D-052).
+ * Only adds what does not exist yet (pages by key, questions by their fixed id); content and
+ * publish status already edited in the admin are never overwritten. New pages are created
+ * published; questions that still contain a "[À compléter : …]" / "[يُستكمل: …]" marker are
+ * created unpublished. The owner replaces the markers left in the pages from the admin.
  * Run: pnpm --filter server db:seed:pages
  */
 import { readFile } from 'node:fs/promises';

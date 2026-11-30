@@ -226,7 +226,7 @@ unset ADMIN_PASSWORD
 pnpm db:seed:categories         # also uploads the category pictures to Cloudinary (skipped with a warning if not set)
 pnpm db:seed:brands             # the brands and their logos, same Cloudinary rules as the categories
 pnpm db:seed:delivery           # indicative fees; the owner adjusts them in the admin
-pnpm db:seed:pages              # drafts with [À compléter : …] markers, unpublished
+pnpm db:seed:pages              # pages created PUBLISHED with [À compléter : …] markers (D-052): complete them before going public
 ```
 
 Do not run `db:seed:demo-products` in production.

@@ -44,9 +44,10 @@ export const pagesSeedSchema = z
 export type PagesSeed = z.output<typeof pagesSeedSchema>;
 
 /**
- * Creates the draft pages and FAQ questions that do not exist yet; never touches existing ones,
- * so content edited in the admin is kept. Pages are created unpublished. A question is created
- * published unless it still contains a placeholder (it only shows once the FAQ page is published).
+ * Creates the pages and FAQ questions that do not exist yet; never touches existing ones, so
+ * content and publish status edited in the admin are kept. New pages are created published
+ * (D-052). A question is created published unless it still contains a placeholder (it only shows
+ * while the FAQ page is published).
  */
 export async function seedPages(data: PagesSeed) {
   const result = { pagesCreated: 0, pagesKept: 0, faqCreated: 0, faqKept: 0 };
@@ -60,7 +61,7 @@ export async function seedPages(data: PagesSeed) {
       result.pagesKept += 1;
       continue;
     }
-    await prisma.page.create({ data: { ...page, isPublished: false } });
+    await prisma.page.create({ data: { ...page, isPublished: true } });
     result.pagesCreated += 1;
   }
 

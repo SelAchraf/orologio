@@ -178,7 +178,7 @@ describe('pages seed', () => {
     ],
   };
 
-  it('creates drafts once, unpublished where incomplete, and never overwrites edits', async () => {
+  it('creates pages published once, questions unpublished where incomplete, and never overwrites edits', async () => {
     created.push('faq-seed-test-a', 'faq-seed-test-b');
     await prisma.page.deleteMany({ where: { key: 'SHIPPING' } });
 
@@ -186,7 +186,7 @@ describe('pages seed', () => {
     expect(first).toEqual({ pagesCreated: 1, pagesKept: 0, faqCreated: 2, faqKept: 0 });
     expect(await prisma.page.findUnique({ where: { key: 'SHIPPING' } })).toMatchObject({
       titleFr: 'Livraison',
-      isPublished: false,
+      isPublished: true,
     });
     expect(
       (
@@ -197,14 +197,44 @@ describe('pages seed', () => {
       ).map((i) => i.isPublished),
     ).toEqual([true, false]);
 
-    await prisma.page.update({ where: { key: 'SHIPPING' }, data: { titleFr: 'Édité' } });
+    await prisma.page.update({
+      where: { key: 'SHIPPING' },
+      data: { titleFr: 'Édité', isPublished: false },
+    });
     await prisma.faqItem.update({ where: { id: 'faq-seed-test-a' }, data: { answerFr: 'Édité.' } });
 
     const second = await seedPages(data);
     expect(second).toEqual({ pagesCreated: 0, pagesKept: 1, faqCreated: 0, faqKept: 2 });
-    expect((await prisma.page.findUnique({ where: { key: 'SHIPPING' } }))?.titleFr).toBe('Édité');
+    expect(await prisma.page.findUnique({ where: { key: 'SHIPPING' } })).toMatchObject({
+      titleFr: 'Édité',
+      isPublished: false,
+    });
     expect((await prisma.faqItem.findUnique({ where: { id: 'faq-seed-test-a' } }))?.answerFr).toBe(
       'Édité.',
     );
+  });
+
+  it('keeps the publish status and content of a page that already exists', async () => {
+    created.push('faq-seed-test-a', 'faq-seed-test-b');
+    await prisma.page.deleteMany({ where: { key: 'SHIPPING' } });
+    await prisma.page.create({
+      data: {
+        key: 'SHIPPING',
+        titleFr: 'Existante',
+        titleAr: 'موجودة',
+        contentFr: 'Texte du propriétaire',
+        contentAr: 'نص المالك',
+        isPublished: false,
+      },
+    });
+
+    const result = await seedPages(data);
+    expect(result.pagesCreated).toBe(0);
+    expect(result.pagesKept).toBe(1);
+    expect(await prisma.page.findUnique({ where: { key: 'SHIPPING' } })).toMatchObject({
+      titleFr: 'Existante',
+      contentFr: 'Texte du propriétaire',
+      isPublished: false,
+    });
   });
 });

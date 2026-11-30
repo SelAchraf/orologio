@@ -1,7 +1,7 @@
 ---
 title: OROLOGIO Technical Reference
 subtitle: How the watch store is built, run, debugged and extended
-commit: e0a1c4f
+commit: ea462f6
 date: 2026-11-30
 ---
 
@@ -799,7 +799,7 @@ The 18 migrations, in order (`server/prisma/migrations/`): `init`, `add_sessions
 | `db:seed:categories` [`-- --force-images`] | `prisma/seed-categories.ts`     | Upserts categories from `seeds/categories.json` by slug; uploads each entry's `image` (a file in `client/public/categories/`, checked like an admin upload) to Cloudinary under `categories/seed-<slug>` and sets `imageUrl` / `imagePublicId`. A rerun uploads nothing; an image set in the admin is kept unless `--force-images` (old asset then deleted). Without Cloudinary: text only, images skipped with a warning. Lists categories not in the file with their product counts.                                   | Yes (upsert; never deletes).                                                             |
 | `db:seed:brands` [`-- --force-images`]     | `prisma/seed-brands.ts`         | Upserts brands from `seeds/brands.json` by slug (name, active flag); stops before writing if a listed name belongs to another slug. Each entry's `image` (a file in `client/public/brands/`) goes through the same pipeline as the category pictures (`prisma/lib/seed-images.ts`): checked like an admin upload, uploaded once to Cloudinary under `brands/seed-<slug>`, an admin logo kept unless `--force-images`, skipped with a warning without Cloudinary. Lists brands not in the file with their product counts. | Yes (upsert; never deletes).                                                             |
 | `db:seed:delivery` [`-- --missing-only`]   | `prisma/seed-delivery-rates.ts` | Upserts indicative per-wilaya fees from `seeds/delivery-rates.json` through the admin upsert. `--missing-only` creates only absent wilayas.                                                                                                                                                                                                                                                                                                                                                                              | Yes; without `--missing-only` it **overwrites** edited fees.                             |
-| `db:seed:pages`                            | `prisma/seed-pages.ts`          | Creates missing draft pages (unpublished, with `[À compléter : …]` markers) and FAQ questions from `seeds/pages.json`.                                                                                                                                                                                                                                                                                                                                                                                                   | Yes: never overwrites.                                                                   |
+| `db:seed:pages`                            | `prisma/seed-pages.ts`          | Creates missing pages, **published** (D-052; drafted text still holds `[À compléter : …]` markers), and FAQ questions (unpublished while they hold a marker) from `seeds/pages.json`.                                                                                                                                                                                                                                                                                                                                    | Yes: never overwrites content or publish status.                                         |
 | `db:seed:demo-products` [`-- --reset`]     | `prisma/seed-demo-products.ts`  | Demo catalogue from `seeds/demo-products.json` + `client/public/watches/…`, images uploaded to Cloudinary (required). `--reset` deletes `demo-*` products and their images (refused if any is in an order).                                                                                                                                                                                                                                                                                                              | Yes (by slug/SKU/fixed public id). **Never in production** (`docs/DEPLOYMENT.md` §3.10). |
 
 ## Day-to-day commands
@@ -1248,7 +1248,7 @@ Full text: [`docs/DECISIONS.md`](../DECISIONS.md). Status as recorded there.
 | D-034 | Two channels: WEBSITE (COD) and BOUTIQUE (cash/card recorded); WhatsApp contact only.            | Accepted                                       |
 | D-035 | Admin image changes are applied when Save is pressed.                                            | Accepted                                       |
 | D-036 | Storefront menu: Accueil · Boutique · Genre · À propos.                                          | Accepted                                       |
-| D-037 | FAQ questions, a formatting subset for page content, drafted information pages.                  | Accepted                                       |
+| D-037 | FAQ questions, a formatting subset for page content, drafted information pages.                  | Accepted (amended by D-052)                    |
 | D-038 | One curated home "Sélection" section and a "Nouveau" badge.                                      | Accepted                                       |
 | D-039 | At most 8 featured products; featured filter in the admin.                                       | Accepted                                       |
 | D-040 | Staff accounts: administrators and sellers, forced password change.                              | Accepted (amended by D-042)                    |
@@ -1263,6 +1263,7 @@ Full text: [`docs/DECISIONS.md`](../DECISIONS.md). Status as recorded there.
 | D-049 | Bon de commande PDF on the confirmation page, drawn in the browser from the saved order.         | Accepted                                       |
 | D-050 | Toast notifications, required-field asterisks and legends, browser-tab icon.                     | Accepted                                       |
 | D-051 | Commune chosen from the wilaya's list (server reference data); address optional, home only.      | Accepted (amended 2026-11-30)                  |
+| D-052 | The pages seed creates missing pages published; existing pages are never changed.                | Accepted                                       |
 
 # Glossary and appendix
 
@@ -1286,7 +1287,7 @@ Full text: [`docs/DECISIONS.md`](../DECISIONS.md). Status as recorded there.
 | **Quote**                     | The server's re-pricing of a cart (`POST /orders/quote`).                                                                                 |
 | **Featured** ("Mis en avant") | Shown in the home "Sélection"; at most 8.                                                                                                 |
 | **Super admin**               | The owner's account (`SUPER_ADMIN`); the only one that manages admins.                                                                    |
-| **`[À compléter : …]`**       | Marker in drafted page text that the owner must replace before publishing (D-037).                                                        |
+| **`[À compléter : …]`**       | Marker in drafted page text that the owner must replace (D-037); seeded pages are published (D-052).                                      |
 | **DZD / DA**                  | Algerian dinar.                                                                                                                           |
 
 ## Scripts cheat sheet
