@@ -237,6 +237,7 @@ export const fr = {
     about: 'À propos',
     faq: 'FAQ',
     rights: 'Tous droits réservés.',
+    developedBy: 'Développé par',
     whatsapp: 'WhatsApp',
     email: 'E-mail',
   },

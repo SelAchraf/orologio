@@ -149,7 +149,16 @@ export function Footer({
       <div className="border-t border-line">
         <Container className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-5">
           <p className="text-xs text-muted">
-            © {new Date().getFullYear()} {storeName}. {t('footer', 'rights')}
+            © {new Date().getFullYear()} {storeName}. {t('footer', 'rights')}{' '}
+            {t('footer', 'developedBy')}{' '}
+            <a
+              href="https://www.linkedin.com/in/mohamed-achraf-selougha-79886836a"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-draw text-charcoal"
+            >
+              SMA Tech
+            </a>
           </p>
           <LanguageSwitcher />
         </Container>

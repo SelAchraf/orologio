@@ -233,6 +233,7 @@ export const ar: Dictionary = {
     about: 'من نحن',
     faq: 'الأسئلة الشائعة',
     rights: 'جميع الحقوق محفوظة.',
+    developedBy: 'تطوير',
     whatsapp: 'واتساب',
     email: 'البريد الإلكتروني',
   },
