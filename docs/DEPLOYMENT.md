@@ -227,6 +227,7 @@ pnpm db:seed:categories         # also uploads the category pictures to Cloudina
 pnpm db:seed:brands             # the brands and their logos, same Cloudinary rules as the categories
 pnpm db:seed:delivery           # indicative fees; the owner adjusts them in the admin
 pnpm db:seed:pages              # pages created PUBLISHED with [À compléter : …] markers (D-052): complete them before going public
+pnpm db:seed:settings           # store contact details and links; fills only empty fields, never the owner's admin edits
 ```
 
 Do not run `db:seed:demo-products` in production.

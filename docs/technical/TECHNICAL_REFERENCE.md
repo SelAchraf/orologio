@@ -1,7 +1,7 @@
 ---
 title: OROLOGIO Technical Reference
 subtitle: How the watch store is built, run, debugged and extended
-commit: ea462f6
+commit: 9bcc6c4
 date: 2026-11-30
 ---
 
@@ -133,7 +133,7 @@ orologio/
 │   ├── prisma/
 │   │   ├── schema.prisma         the authoritative data model
 │   │   ├── migrations/           16 applied migrations (never edit them)
-│   │   ├── seeds/*.json          categories, brands, delivery-rates, pages, demo-products
+│   │   ├── seeds/*.json          categories, brands, delivery-rates, pages, settings, demo-products
 │   │   ├── lib/seed-images.ts    picture upload shared by the category and brand seeds
 │   │   └── seed*.ts, user-*.ts   seed scripts and owner-recovery CLIs
 │   ├── prisma.config.ts          schema/migrations paths, DATABASE_URL
@@ -161,7 +161,7 @@ calls), `<name>.schemas.ts` (zod schemas grouped as `{ body, query, params }`), 
 (supertest + Vitest). Modules: `attributes`, `auth`, `boutique`, `brands`, `categories`,
 `dashboard`, `delivery`, `faq`, `health`, `inventory`, `orders` (public `orders.*` plus
 `admin-orders.*`), `pages` (router and `pages.seed.ts`, no service), `products` (plus `images.*`,
-`barcodes.*`), `seo`, `settings`, `users` (plus `users.permissions.ts`, `users.guards.ts`,
+`barcodes.*`), `seo`, `settings` (plus `settings.seed.ts`), `users` (plus `users.permissions.ts`, `users.guards.ts`,
 `users.errors.ts`, `users.recovery.ts`).
 
 **Client conventions** (`CLAUDE.md`):
@@ -761,6 +761,7 @@ pnpm --filter server db:seed:categories
 pnpm --filter server db:seed:brands
 pnpm --filter server db:seed:delivery
 pnpm --filter server db:seed:pages
+pnpm --filter server db:seed:settings
 pnpm dev                                 # client :5173 + server :4000 in parallel
 ```
 
@@ -800,6 +801,7 @@ The 18 migrations, in order (`server/prisma/migrations/`): `init`, `add_sessions
 | `db:seed:brands` [`-- --force-images`]     | `prisma/seed-brands.ts`         | Upserts brands from `seeds/brands.json` by slug (name, active flag); stops before writing if a listed name belongs to another slug. Each entry's `image` (a file in `client/public/brands/`) goes through the same pipeline as the category pictures (`prisma/lib/seed-images.ts`): checked like an admin upload, uploaded once to Cloudinary under `brands/seed-<slug>`, an admin logo kept unless `--force-images`, skipped with a warning without Cloudinary. Lists brands not in the file with their product counts. | Yes (upsert; never deletes).                                                             |
 | `db:seed:delivery` [`-- --missing-only`]   | `prisma/seed-delivery-rates.ts` | Upserts indicative per-wilaya fees from `seeds/delivery-rates.json` through the admin upsert. `--missing-only` creates only absent wilayas.                                                                                                                                                                                                                                                                                                                                                                              | Yes; without `--missing-only` it **overwrites** edited fees.                             |
 | `db:seed:pages`                            | `prisma/seed-pages.ts`          | Creates missing pages, **published** (D-052; drafted text still holds `[À compléter : …]` markers), and FAQ questions (unpublished while they hold a marker) from `seeds/pages.json`.                                                                                                                                                                                                                                                                                                                                    | Yes: never overwrites content or publish status.                                         |
+| `db:seed:settings` [`-- --force`]          | `prisma/seed-settings.ts`       | Fills the store settings (row id 1, D-021) from `seeds/settings.json`, validated with the admin schema (`updateSettingsSchema`; a refused value stops it before writing). Creates the row if missing, fills only null/empty fields (store names only while still `OROLOGIO`); `--force` overwrites every field in the file.                                                                                                                                                                                              | Yes: never overwrites an owner edit unless `--force`.                                    |
 | `db:seed:demo-products` [`-- --reset`]     | `prisma/seed-demo-products.ts`  | Demo catalogue from `seeds/demo-products.json` + `client/public/watches/…`, images uploaded to Cloudinary (required). `--reset` deletes `demo-*` products and their images (refused if any is in an order).                                                                                                                                                                                                                                                                                                              | Yes (by slug/SKU/fixed public id). **Never in production** (`docs/DEPLOYMENT.md` §3.10). |
 
 ## Day-to-day commands
@@ -1301,6 +1303,7 @@ pnpm --filter server db:generate | db:migrate | db:deploy | db:status | db:studi
 pnpm --filter server db:seed | db:seed:categories | db:seed:brands [-- --force-images]
 pnpm --filter server db:seed:delivery [-- --missing-only]
 pnpm --filter server db:seed:pages | db:seed:demo-products [-- --reset]
+pnpm --filter server db:seed:settings [-- --force]
 pnpm --filter server user:reset-super-admin-password -- <username>
 pnpm --filter server user:transfer-super-admin -- <from> <to>
 pnpm --filter server start                    # node dist/server.js

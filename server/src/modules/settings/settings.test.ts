@@ -4,6 +4,7 @@ import { createApp } from '../../app.js';
 import { prisma } from '../../lib/prisma.js';
 import { adminSession } from '../../test/admin-session.js';
 import { deleteTestUsers } from '../../test/users.js';
+import { planSettingsSeed, seedSettings, settingsSeedSchema } from './settings.seed.js';
 
 const ADMIN = 'settings-admin@test.local';
 const app = createApp();
@@ -18,7 +19,13 @@ beforeAll(async () => {
 afterAll(async () => {
   if (original) {
     const { id: _id, updatedAt: _u, ...data } = original as { id: number; updatedAt: Date };
-    await prisma.storeSetting.update({ where: { id: 1 }, data });
+    await prisma.storeSetting.upsert({
+      where: { id: 1 },
+      create: { id: 1, ...data },
+      update: data,
+    });
+  } else {
+    await prisma.storeSetting.deleteMany({ where: { id: 1 } });
   }
   await deleteTestUsers(ADMIN);
 });
@@ -80,5 +87,88 @@ describe('admin settings', () => {
         expect(res.status).toBe(400);
       }
     }
+  });
+});
+
+describe('settings seed', () => {
+  const seed = settingsSeedSchema.parse({
+    storeNameFr: 'OROLOGIO',
+    whatsappNumber: '+213541998631',
+    contactEmail: 'contact@example.com',
+    instagramUrl: 'https://www.instagram.com/example',
+  });
+
+  it('refuses values the admin form refuses', () => {
+    for (const bad of [
+      { whatsappNumber: '0541998631' },
+      { instagramUrl: 'javascript:alert(1)' },
+      { contactEmail: 'not-an-email' },
+      { apiSecret: 'x' },
+    ]) {
+      expect(settingsSeedSchema.safeParse(bad).success).toBe(false);
+    }
+  });
+
+  it('plans: fills empty fields and default names, keeps owner values, --force overwrites', () => {
+    const current = {
+      storeNameFr: 'OROLOGIO',
+      storeNameAr: 'OROLOGIO',
+      whatsappNumber: '+213550000000',
+      contactEmail: '',
+      instagramUrl: null,
+    };
+    const named = settingsSeedSchema.parse({
+      storeNameFr: 'Orologio DZ',
+      storeNameAr: 'أورولوجيو',
+    });
+    expect(planSettingsSeed(current, { ...seed, ...named }, false)).toEqual({
+      changes: {
+        storeNameFr: 'Orologio DZ',
+        storeNameAr: 'أورولوجيو',
+        contactEmail: 'contact@example.com',
+        instagramUrl: 'https://www.instagram.com/example',
+      },
+      outcomes: [
+        ['storeNameFr', 'set'],
+        ['whatsappNumber', 'kept (already set)'],
+        ['contactEmail', 'set'],
+        ['instagramUrl', 'set'],
+        ['storeNameAr', 'set'],
+      ],
+    });
+    const forced = planSettingsSeed({ ...current, storeNameFr: 'Mon magasin' }, seed, true);
+    expect(forced.outcomes).toEqual([
+      ['storeNameFr', 'overwritten'],
+      ['whatsappNumber', 'overwritten'],
+      ['contactEmail', 'set'],
+      ['instagramUrl', 'set'],
+    ]);
+    expect(planSettingsSeed(null, seed, false).outcomes.every(([, o]) => o === 'set')).toBe(true);
+  });
+
+  it('creates the row, never overwrites an owner edit, and --force does', async () => {
+    await prisma.storeSetting.deleteMany({ where: { id: 1 } });
+    const first = await seedSettings(seed);
+    expect(first.created).toBe(true);
+    expect(await prisma.storeSetting.findUnique({ where: { id: 1 } })).toMatchObject({
+      whatsappNumber: '+213541998631',
+      contactEmail: 'contact@example.com',
+    });
+
+    const again = await seedSettings(seed);
+    expect(again.outcomes.every(([, o]) => o === 'unchanged (same value)')).toBe(true);
+
+    await admin.put('/api/v1/admin/settings').send({ whatsappNumber: '+213550000001' }).expect(200);
+    const kept = await seedSettings(seed);
+    expect(kept.outcomes).toContainEqual(['whatsappNumber', 'kept (already set)']);
+    expect((await prisma.storeSetting.findUnique({ where: { id: 1 } }))?.whatsappNumber).toBe(
+      '+213550000001',
+    );
+
+    const forced = await seedSettings(seed, { force: true });
+    expect(forced.outcomes).toContainEqual(['whatsappNumber', 'overwritten']);
+    expect((await prisma.storeSetting.findUnique({ where: { id: 1 } }))?.whatsappNumber).toBe(
+      '+213541998631',
+    );
   });
 });
