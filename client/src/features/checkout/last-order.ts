@@ -6,6 +6,9 @@ export interface StoredOrder {
   order: Order;
   wilayaNameAr: string;
   wilayaNameFr: string;
+  /** The commune as listed at checkout, in both languages (D-051); absent on orders saved before. */
+  communeNameAr?: string;
+  communeNameFr?: string;
 }
 
 /** The confirmation page reads the just-created order from this device only (no public lookup endpoint). */

@@ -8,6 +8,13 @@ export interface DeliveryRate {
   stopDeskFee: string | null;
 }
 
+/** A commune of the reference list (D-051); `code` is the ONS administrative code. */
+export interface Commune {
+  code: number;
+  nameFr: string;
+  nameAr: string;
+}
+
 export interface LineItemInput {
   variantId: string;
   quantity: number;
@@ -50,8 +57,9 @@ export interface CreateOrderInput {
   customer: {
     fullName: string;
     phone: string;
-    commune: string;
-    address: string;
+    communeCode: number;
+    /** Home delivery only; never sent for stop desk (D-051). */
+    address?: string;
     note?: string;
   };
   delivery: DeliveryInput;
@@ -76,8 +84,11 @@ export interface Order {
   customerPhone: string;
   wilayaCode: number;
   wilayaName: string;
+  /** French name of the commune (snapshot); the confirmation page shows the stored localized name. */
   commune: string;
-  address: string;
+  communeCode: number | null;
+  /** Null for a stop-desk order (D-051). */
+  address: string | null;
   customerNote: string | null;
   deliveryType: DeliveryType;
   subtotal: string;

@@ -89,6 +89,7 @@ const detailSelect = {
   wilayaCode: true,
   wilayaName: true,
   commune: true,
+  communeCode: true,
   address: true,
   customerNote: true,
   deliveryType: true,

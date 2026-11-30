@@ -3,6 +3,7 @@ import { Prisma } from '../../generated/prisma/client.js';
 import { prisma } from '../../lib/prisma.js';
 import { AppError } from '../../lib/errors.js';
 import { decimal } from '../../lib/money.js';
+import { findCommune } from '../../lib/communes.js';
 import { resolveFee } from '../delivery/delivery.service.js';
 import type { CreateOrderInput, LineItemInput, QuoteInput } from './orders.schemas.js';
 
@@ -41,6 +42,7 @@ const publicOrderSelect = {
   wilayaCode: true,
   wilayaName: true,
   commune: true,
+  communeCode: true,
   address: true,
   customerNote: true,
   deliveryType: true,
@@ -183,12 +185,18 @@ async function findByClientRequestId(clientRequestId: string) {
  * Website order core: validates sellability and stock, prices every line from the database,
  * resolves the delivery fee, and writes the order, its item snapshots, and the initial status
  * history row in the caller's transaction. Every customer and delivery field is required here
- * (and by the `orders_website_delivery_check` constraint); only boutique sales may omit them (D-034).
+ * (and by the `orders_website_delivery_check` constraint), except the address, which is optional
+ * for home delivery and absent for stop desk (D-051); only boutique sales may omit them (D-034).
  */
 async function createWebsiteOrderRecord(tx: Tx, input: CreateOrderInput) {
-  const { fullName, phone, commune, address } = input.customer;
-  if (!fullName || !phone || !commune || !address || !input.delivery?.wilayaCode) {
+  const { fullName, phone, communeCode, address } = input.customer;
+  const commune = input.delivery ? findCommune(input.delivery.wilayaCode, communeCode) : null;
+  if (!fullName || !phone || !commune || !input.delivery?.wilayaCode) {
     throw AppError.badRequest('Website orders require the customer and delivery details');
+  }
+  // The address is optional for home delivery; a stop-desk parcel is collected, so none is kept (D-051).
+  if (input.delivery.deliveryType !== 'HOME' && address !== null) {
+    throw AppError.badRequest('A stop-desk order has no address');
   }
   const sellable = await loadSellable(tx, input.items);
   const unavailable = input.items.filter((i) => !sellable.has(i.variantId)).map((i) => i.variantId);
@@ -232,8 +240,10 @@ async function createWebsiteOrderRecord(tx: Tx, input: CreateOrderInput) {
       customerPhone: input.customer.phone,
       wilayaCode: input.delivery.wilayaCode,
       wilayaName,
-      commune: input.customer.commune,
-      address: input.customer.address,
+      // The French name as the snapshot, like wilayaName; the code links it to the reference list.
+      commune: commune.nameFr,
+      communeCode: commune.code,
+      address,
       customerNote: input.customer.note || null,
       deliveryType: input.delivery.deliveryType,
       subtotal,

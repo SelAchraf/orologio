@@ -148,7 +148,11 @@ export function AdminOrderDetailPage() {
                 <p className="mt-2">
                   {String(order.wilayaCode).padStart(2, '0')} — {order.wilayaName}, {order.commune}
                 </p>
-                <p className="text-sm whitespace-pre-line text-muted">{order.address}</p>
+                {(order.address || order.deliveryType === 'STOP_DESK') && (
+                  <p className="text-sm whitespace-pre-line text-muted">
+                    {order.address ?? t('checkout', 'stopDeskPickup')}
+                  </p>
+                )}
                 <p className="mt-2 text-sm">{t('deliveryType', order.deliveryType)}</p>
                 <p className="text-sm text-muted">{t('paymentMethod', order.paymentMethod)}</p>
               </div>

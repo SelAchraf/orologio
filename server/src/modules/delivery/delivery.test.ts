@@ -86,3 +86,29 @@ describe('delivery rates', () => {
     expect((await admin.delete('/api/v1/admin/delivery-rates/58')).status).toBe(404);
   });
 });
+
+describe('commune reference list (D-051)', () => {
+  it('lists the communes of a wilaya with both names, cached for a day', async () => {
+    const res = await request(app).get('/api/v1/delivery-rates/61/communes');
+    expect(res.status).toBe(200);
+    expect(res.headers['cache-control']).toBe('public, max-age=86400');
+    // El Kantara, created in 2026 from Biskra (Law 26-06): five communes, ONS codes kept.
+    expect(res.body.communes).toHaveLength(5);
+    expect(res.body.communes).toContainEqual({
+      code: 717,
+      nameFr: 'El Kantara',
+      nameAr: 'القنطرة',
+    });
+  });
+
+  it('covers 1,541 communes over every wilaya and refuses an unknown wilaya', async () => {
+    let total = 0;
+    for (let code = 1; code <= WILAYA_COUNT; code++) {
+      const res = await request(app).get(`/api/v1/delivery-rates/${code}/communes`);
+      expect(res.body.communes.length, String(code)).toBeGreaterThan(0);
+      total += res.body.communes.length;
+    }
+    expect(total).toBe(1541);
+    expect((await request(app).get('/api/v1/delivery-rates/70/communes')).status).toBe(400);
+  });
+});

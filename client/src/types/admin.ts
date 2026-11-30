@@ -138,7 +138,10 @@ export interface AdminOrder {
   customerPhone: string | null;
   wilayaCode: number | null;
   wilayaName: string | null;
+  /** French name of the commune at order time; `communeCode` is null for orders before D-051. */
   commune: string | null;
+  communeCode: number | null;
+  /** Null for boutique sales and website stop-desk orders (D-051). */
   address: string | null;
   customerNote: string | null;
   deliveryType: OrderDeliveryType;

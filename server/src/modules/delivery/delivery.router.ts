@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { validate, getInput } from '../../middleware/validate.js';
 import { upsertRateSchema, wilayaParamsSchema } from './delivery.schemas.js';
 import * as delivery from './delivery.service.js';
+import { communesOf } from '../../lib/communes.js';
 
 export const publicDeliveryRouter = Router();
 
@@ -11,6 +12,21 @@ publicDeliveryRouter.get('/', async (_req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+/**
+ * The communes of one wilaya for the checkout list (D-051). Static reference data, so the browser
+ * and any proxy may keep it for a day. Names in both languages; the client sorts them per language.
+ */
+publicDeliveryRouter.get('/:wilayaCode/communes', validate(wilayaParamsSchema), (_req, res) => {
+  const { params } = getInput<typeof wilayaParamsSchema>(res);
+  res.set('Cache-Control', 'public, max-age=86400').json({
+    communes: communesOf(params.wilayaCode).map(({ code, nameFr, nameAr }) => ({
+      code,
+      nameFr,
+      nameAr,
+    })),
+  });
 });
 
 export const adminDeliveryRouter = Router();

@@ -30,7 +30,7 @@ function post(path: string) {
 const customer = {
   fullName: 'Amine Test',
   phone: '+213 551 23 45 67',
-  commune: 'Touggourt',
+  communeCode: 5501, // Touggourt, wilaya 55
   address: 'Cité 200 logements, bâtiment B, n° 12',
 };
 
@@ -171,6 +171,9 @@ describe('website order creation', () => {
       customerPhone: '0551234567',
       wilayaCode: WILAYA_BOTH,
       wilayaName: 'Touggourt',
+      commune: 'Touggourt',
+      communeCode: 5501,
+      address: customer.address,
       deliveryType: 'HOME',
       subtotal: '27001',
       deliveryFee: '800',
@@ -229,6 +232,7 @@ describe('website order creation', () => {
 
     const noRate = await post('/api/v1/orders').send({
       ...valid(),
+      customer: { ...customer, communeCode: 5401 }, // a commune of that wilaya
       delivery: { wilayaCode: WILAYA_INACTIVE, deliveryType: 'HOME' },
     });
     expect(noRate.status).toBe(400);
@@ -236,6 +240,7 @@ describe('website order creation', () => {
 
     const stopDesk = await post('/api/v1/orders').send({
       ...valid(),
+      customer: { ...customer, communeCode: 5601 },
       delivery: { wilayaCode: WILAYA_HOME_ONLY, deliveryType: 'STOP_DESK' },
     });
     expect(stopDesk.status).toBe(400);
@@ -243,14 +248,59 @@ describe('website order creation', () => {
 
     const address = await post('/api/v1/orders').send({
       ...valid(),
-      customer: { ...customer, address: 'x' },
+      customer: { ...customer, address: 'x'.repeat(501) },
     });
     expect(address.status).toBe(400);
   });
 
+  it('makes the address optional for home delivery and never keeps one for stop desk (D-051)', async () => {
+    const { address: _address, ...noAddress } = customer;
+    const home = await post('/api/v1/orders').send({ ...valid(), customer: noAddress });
+    expect(home.status).toBe(201);
+    expect(home.body.order).toMatchObject({ deliveryType: 'HOME', address: null });
+    const blank = await post('/api/v1/orders').send({
+      ...valid(),
+      customer: { ...customer, address: '   ' },
+    });
+    expect(blank.status).toBe(201);
+    expect(blank.body.order.address).toBeNull();
+
+    const stopDesk = { wilayaCode: WILAYA_BOTH, deliveryType: 'STOP_DESK' };
+    const created = await post('/api/v1/orders').send({
+      ...valid(),
+      customer: noAddress,
+      delivery: stopDesk,
+    });
+    expect(created.status).toBe(201);
+    expect(created.body.order).toMatchObject({ deliveryType: 'STOP_DESK', address: null });
+
+    // An address sent with a stop-desk order is dropped, not stored.
+    const withAddress = await post('/api/v1/orders').send({ ...valid(), delivery: stopDesk });
+    expect(withAddress.status).toBe(201);
+    expect(withAddress.body.order.address).toBeNull();
+  });
+
+  it('accepts only a commune of the selected wilaya (D-051)', async () => {
+    for (const communeCode of [101 /* Adrar, wilaya 1 */, 999999]) {
+      const res = await post('/api/v1/orders').send({
+        ...valid(),
+        customer: { ...customer, communeCode },
+      });
+      expect(res.status, String(communeCode)).toBe(400);
+      expect(res.body.error.details.map((d: { path: string }) => d.path)).toContain(
+        'customer.communeCode',
+      );
+    }
+    const asName = await post('/api/v1/orders').send({
+      ...valid(),
+      customer: { ...customer, communeCode: 'Touggourt' },
+    });
+    expect(asName.status).toBe(400);
+  });
+
   it('still requires every customer and delivery field for website orders (D-034)', async () => {
     // API boundary: each delivery field is mandatory, and the counter-only IN_STORE type is refused.
-    for (const field of ['fullName', 'phone', 'commune', 'address'] as const) {
+    for (const field of ['fullName', 'phone', 'communeCode'] as const) {
       const { [field]: _omitted, ...rest } = customer;
       const res = await post('/api/v1/orders').send({ ...valid(), customer: rest });
       expect(res.status, field).toBe(400);
@@ -263,14 +313,20 @@ describe('website order creation', () => {
     });
     expect(inStore.status).toBe(400);
 
-    // Service: even past the schema, an empty address is refused.
-    await expect(
-      createWebsiteOrder({
-        ...valid(),
-        customer: { ...customer, phone: '0551234567', address: '' },
-        delivery: { wilayaCode: WILAYA_BOTH, deliveryType: 'HOME' },
-      }),
-    ).rejects.toMatchObject({ statusCode: 400 });
+    // Service: even past the schema, an address on a stop-desk order and a commune of another
+    // wilaya are refused.
+    for (const bad of [
+      { address: 'Rue 1', deliveryType: 'STOP_DESK' as const },
+      { address: customer.address, deliveryType: 'HOME' as const, communeCode: 101 },
+    ]) {
+      await expect(
+        createWebsiteOrder({
+          ...valid(),
+          customer: { ...customer, phone: '0551234567', ...bad },
+          delivery: { wilayaCode: WILAYA_BOTH, deliveryType: bad.deliveryType },
+        }),
+      ).rejects.toMatchObject({ statusCode: 400 });
+    }
 
     // Database: the CHECK constraints reject a website order without its delivery snapshot, and
     // an IN_STORE type outside the boutique channel.
@@ -287,9 +343,17 @@ describe('website order creation', () => {
       deliveryFee: 0,
       total: 0,
     };
+    // D-051: the address is optional, for home delivery as for stop desk.
     await expect(
       prisma.order.create({ data: { ...base, orderNumber: 'ORO-CHKADDR1', address: null } }),
-    ).rejects.toThrow();
+    ).resolves.toMatchObject({ address: null });
+    await prisma.order.delete({ where: { orderNumber: 'ORO-CHKADDR1' } });
+    await expect(
+      prisma.order.create({
+        data: { ...base, orderNumber: 'ORO-CHKADDR4', address: null, deliveryType: 'STOP_DESK' },
+      }),
+    ).resolves.toMatchObject({ address: null });
+    await prisma.order.delete({ where: { orderNumber: 'ORO-CHKADDR4' } });
     await expect(
       prisma.order.create({ data: { ...base, orderNumber: 'ORO-CHKADDR2', wilayaCode: null } }),
     ).rejects.toThrow();

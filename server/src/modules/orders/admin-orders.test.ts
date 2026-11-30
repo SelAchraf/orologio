@@ -21,7 +21,7 @@ let plenty: string; // stock 5
 const customer = {
   fullName: CUSTOMER,
   phone: '0661000000',
-  commune: 'In Salah',
+  communeCode: 5301, // Ain Salah
   address: 'Quartier central, maison 4',
 };
 const delivery = { wilayaCode: WILAYA, deliveryType: 'HOME' as const };

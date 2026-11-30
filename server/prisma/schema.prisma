@@ -372,13 +372,15 @@ model Order {
 
   // Customer and delivery snapshots (guest checkout — D-015). Required for WEBSITE orders, optional
   // or absent for BOUTIQUE (IN_STORE) sales; a CHECK constraint enforces this in the database (D-034).
+  // A website stop-desk order has no address (D-051).
   customerId    String?
   customerName  String?
   customerPhone String?
   wilayaCode    Int?
   wilayaName    String?
-  commune       String?
-  address       String?
+  commune       String? /// French name of the commune at order time (D-051)
+  communeCode   Int? /// ONS code from src/lib/communes.ts; null for orders placed before D-051 (D-051)
+  address       String? /// optional, home delivery only for website orders (D-051)
   customerNote  String?
   deliveryType  DeliveryType
 

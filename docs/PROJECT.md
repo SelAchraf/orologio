@@ -67,8 +67,8 @@ Collect the minimum information needed to fulfill an order:
 - Customer full name.
 - Algerian phone number.
 - Wilaya.
-- Municipality/commune.
-- Detailed delivery address.
+- Municipality/commune, chosen from the list of the selected wilaya's communes (D-051).
+- Detailed delivery address: optional, asked for home delivery only; stop-desk orders have none (D-051).
 - Optional order note.
 
 Show a final summary with products, quantities, subtotal, delivery fee, and total. The only payment method is COD. The server must calculate the authoritative total and create the order. Show a confirmation page with an order reference after successful creation. The confirmation page downloads a "Bon de commande" PDF of the order once (order details, cash on delivery, pending confirmation, the store's contact number) and offers a "Télécharger le bon de commande" button to download it again. The PDF is made in the browser from the order saved at checkout, with no order lookup endpoint (D-049).

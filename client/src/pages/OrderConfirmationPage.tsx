@@ -54,9 +54,15 @@ export function OrderConfirmationPage() {
                 <bdi dir="ltr">{stored.order.customerPhone}</bdi>
               </p>
               <p>
-                {pick(stored, 'wilayaName', locale)} — {stored.order.commune}
+                {pick(stored, 'wilayaName', locale)} —{' '}
+                {pick(stored, 'communeName', locale) || stored.order.commune}
               </p>
-              <p className="whitespace-pre-line text-muted">{stored.order.address}</p>
+              {/* The address is optional for home delivery; a stop-desk parcel is collected (D-051). */}
+              {(stored.order.address || stored.order.deliveryType === 'STOP_DESK') && (
+                <p className="whitespace-pre-line text-muted">
+                  {stored.order.address ?? t('checkout', 'stopDeskPickup')}
+                </p>
+              )}
               <p className="mt-2 text-muted">
                 {t('checkout', stored.order.deliveryType === 'HOME' ? 'home' : 'stopDesk')}
               </p>

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { normalizeAlgerianPhone } from '../../lib/phone.js';
+import { findCommune } from '../../lib/communes.js';
 import { deliveryTypeSchema, wilayaCodeSchema } from '../delivery/delivery.schemas.js';
 
 export const MAX_LINES = 20;
@@ -50,6 +51,10 @@ export const quoteSchema = {
     .strict(),
 };
 
+/**
+ * Website checkout. The commune is a code from the reference list and must belong to the chosen
+ * wilaya; the address is optional for home delivery and never kept for stop desk (D-051, amended).
+ */
 export const createOrderSchema = {
   body: z
     .object({
@@ -60,14 +65,30 @@ export const createOrderSchema = {
         .object({
           fullName: z.string().trim().min(2).max(120),
           phone: phoneSchema,
-          commune: z.string().trim().min(2).max(120),
-          address: z.string().trim().min(5).max(500),
+          communeCode: z.number().int().positive(),
+          address: z.string().trim().max(500).nullish(),
           note: z.string().trim().max(500).optional(),
         })
         .strict(),
       delivery: delivery.strict(),
     })
-    .strict(),
+    .strict()
+    .superRefine((body, ctx) => {
+      if (!findCommune(body.delivery.wilayaCode, body.customer.communeCode)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['customer', 'communeCode'],
+          message: 'This commune is not in the selected wilaya',
+        });
+      }
+    })
+    .transform((body) => ({
+      ...body,
+      customer: {
+        ...body.customer,
+        address: (body.delivery.deliveryType === 'HOME' && body.customer.address) || null,
+      },
+    })),
 };
 
 export type LineItemInput = z.output<typeof lineItem>;

@@ -74,7 +74,7 @@ describe('admin dashboard', () => {
       customer: {
         fullName: CUSTOMER,
         phone: '0770000000',
-        commune: 'Béni Abbès',
+        communeCode: 5201, // Béni Abbès
         address: 'Rue 1, n° 2',
       },
       delivery: { wilayaCode: WILAYA, deliveryType: 'HOME' },
@@ -148,13 +148,13 @@ describe('admin dashboard', () => {
     await createWebsiteOrder({
       clientRequestId: randomUUID(),
       items: [{ variantId, quantity: 1 }],
-      customer: { fullName: CUSTOMER, phone: '0770000001', commune: 'Béchar', address: 'Rue 3' },
+      customer: { fullName: CUSTOMER, phone: '0770000001', communeCode: 5208, address: 'Rue 3' },
       delivery: { wilayaCode: WILAYA, deliveryType: 'HOME' },
     });
     await createWebsiteOrder({
       clientRequestId: randomUUID(),
       items: [{ variantId, quantity: 1 }],
-      customer: { fullName: CUSTOMER, phone: '0770000002', commune: 'Béchar', address: 'Rue 4' },
+      customer: { fullName: CUSTOMER, phone: '0770000002', communeCode: 5209, address: 'Rue 4' },
       delivery: { wilayaCode: WILAYA, deliveryType: 'HOME' },
     });
     // Stock drops to 0 after the orders were placed (orders do not reserve stock, D-018).

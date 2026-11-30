@@ -9,6 +9,8 @@ import { shouldAutoDownloadDocument, storeLastOrder, type StoredOrder } from './
 const stored: StoredOrder = {
   wilayaNameFr: 'Alger',
   wilayaNameAr: 'الجزائر',
+  communeNameFr: 'Hydra',
+  communeNameAr: 'حيدرة',
   order: {
     orderNumber: 'ORO-7K2M9QXA',
     status: 'PENDING',
@@ -18,7 +20,8 @@ const stored: StoredOrder = {
     wilayaCode: 16,
     wilayaName: 'Alger',
     commune: 'Hydra',
-    address: 'Rue des Pins',
+    communeCode: 1628,
+    address: null,
     customerNote: null,
     deliveryType: 'STOP_DESK',
     subtotal: '57000',
@@ -94,12 +97,30 @@ describe('buildOrderDocument', () => {
     expect(rows).toMatchObject({
       Wilaya: 'Alger',
       Commune: 'Hydra',
+      [fr.orderDocument.address]: fr.checkout.stopDeskPickup,
       Livraison: fr.checkout.stopDesk,
     });
     expect(doc.order.rows.map((r) => r.value)).toEqual([
       fr.orderDocument.paymentCod,
       fr.order.statusPending,
     ]);
+  });
+
+  it('shows the address of a home delivery, and the stored commune name when there is no other (D-051)', () => {
+    const home: StoredOrder = {
+      wilayaNameFr: 'Alger',
+      wilayaNameAr: 'الجزائر',
+      order: { ...stored.order, deliveryType: 'HOME', address: 'Rue des Pins' },
+    };
+    const rows = buildOrderDocument(home, settings, 'ar', ar).customer.rows;
+    expect(rows.find((r) => r.label === ar.orderDocument.address)?.value).toBe('Rue des Pins');
+    // A home delivery without an address has no address row.
+    const bare = { ...home, order: { ...home.order, address: null } };
+    expect(
+      buildOrderDocument(bare, settings, 'fr', fr).customer.rows.map((r) => r.label),
+    ).not.toContain(fr.orderDocument.address);
+    // Saved before D-051: no localized commune names, so the order's own snapshot is shown.
+    expect(rows.find((r) => r.label === ar.orderDocument.commune)?.value).toBe('Hydra');
   });
 
   it('localizes for Arabic, right to left, with Latin runs isolated', () => {
@@ -109,6 +130,8 @@ describe('buildOrderDocument', () => {
     expect(doc.store.name).toBe('أورولوجيو');
     expect(doc.table.lines[1]).toMatchObject({ product: 'سوار جلد', variant: 'أسود' });
     expect(doc.customer.rows.find((r) => r.value === 'الجزائر')).toBeTruthy();
+    expect(doc.customer.rows.find((r) => r.value === 'حيدرة')).toBeTruthy();
+    expect(doc.customer.rows.find((r) => r.value === ar.checkout.stopDeskPickup)).toBeTruthy();
     expect(doc.customer.rows.find((r) => r.value === '0555123456')?.ltr).toBe(true);
     expect(doc.nextStep.text).toContain('⁦0555123456⁩');
     expect(doc.contact).toContain('⁦+213555000111⁩');

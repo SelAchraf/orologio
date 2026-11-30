@@ -10,7 +10,7 @@ Before starting a task, read the relevant files:
 - `docs/PROJECT.md` — product requirements.
 - `docs/ARCHITECTURE.md` — technical boundaries and data/API design.
 - `docs/DESIGN.md` — visual and interaction rules.
-- `docs/DECISIONS.md` — accepted decisions (D-001 … D-050).
+- `docs/DECISIONS.md` — accepted decisions (D-001 … D-051).
 - `docs/TASKS.md` and `docs/PROGRESS.md` — current implementation status.
 - `PRODUCT.md` (repo root) — short product record for design work; must not contradict `docs/`.
 - `IMAGE_PLAN.md` (repo root) — rules and plan for non-product storefront images.
@@ -108,6 +108,25 @@ Report:
 5. Documentation/task status updates (`docs/TASKS.md`, `docs/PROGRESS.md`).
 
 Do not claim tests, builds, or integrations succeeded unless you actually ran and verified them.
+
+## Documentation PDFs
+
+- `docs/technical/OROLOGIO_Technical_Reference.pdf` is built from `docs/technical/TECHNICAL_REFERENCE.md`
+  (`cd docs/technical/tools && npm install --no-package-lock && node build-pdf.mjs`). Its front matter
+  `commit:` / `date:` record which commit the text describes.
+- At the end of a task, decide whether the change makes the technical reference wrong or incomplete:
+  routes/API, data model or migrations, enums, roles and permissions, auth/CSRF/rate limits, env
+  variables/config, stack or dependency versions, repository structure, deployment, or a new or changed
+  decision in `docs/DECISIONS.md`. If yes: update only the affected sections of the Markdown (keep its
+  style and its "Sources: … D-0xx" citations), update `docs/technical/diagrams/*.mmd` only if a flow
+  changed, set `commit:` to the current HEAD short hash and `date:` to today, rebuild the PDF and check
+  that the build succeeded. If no (refactors, tests, styling, i18n wording, images, catalog docs, small
+  fixes): don't touch it.
+- `outreach/devis-orologio.pdf` (the client quote): only when a change adds, removes or changes a feature
+  in the agreed scope (`docs/PROJECT.md` / `docs/TASKS.md`), flag it in the report and ask before editing.
+  Never change prices, amounts, payment terms, validity dates or legal wording.
+- In the "Finishing work" report, always state the decision for each PDF: "updated (sections …)" or
+  "not needed (reason)".
 
 ## Git
 

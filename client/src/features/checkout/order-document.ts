@@ -90,8 +90,12 @@ export function buildOrderDocument(
         { label: d.name, value: order.customerName },
         { label: d.phone, value: order.customerPhone, ltr: true },
         { label: d.wilaya, value: pick(stored, 'wilayaName', locale) || order.wilayaName },
-        { label: d.commune, value: order.commune },
-        { label: d.address, value: order.address },
+        { label: d.commune, value: pick(stored, 'communeName', locale) || order.commune },
+        // The address is optional for home delivery (no row without one); a stop-desk parcel is
+        // collected at the carrier's point (D-051).
+        ...(order.address || order.deliveryType === 'STOP_DESK'
+          ? [{ label: d.address, value: order.address ?? dict.checkout.stopDeskPickup }]
+          : []),
         {
           label: d.delivery,
           value: dict.checkout[order.deliveryType === 'HOME' ? 'home' : 'stopDesk'],

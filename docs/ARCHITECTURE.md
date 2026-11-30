@@ -101,7 +101,7 @@ The authoritative schema is `server/prisma/schema.prisma`; migrations live in `s
 - `ProductImage.variantId` (nullable, `onDelete: SetNull`, indexed) links an image to the variant it shows; `null` means shared by every variant, and deleting a variant leaves its images as shared images (D-029, migration `20261118131644_variant_images`). Images always stay on the product.
 - `VariantBarcode` (D-043, migration `20261123095719_variant_barcodes`): `variantId` (cascade delete), `code` (normalized by `lib/barcode.ts`, globally unique), `createdById` (nullable, set null), `createdAt`. A variant has 0..n barcodes; no barcode equals another variant's SKU and no SKU equals another variant's barcode (checked by the products service under a Postgres advisory lock, `lockCodes`). The migration copied every existing all-digit SKU of 8/12/13/14 digits with a valid GS1 check digit into this table (12 digits padded to 13); SKUs were not changed.
 - `StockMovement` is a signed ledger with `@@unique([orderId, variantId, type])`, which makes confirmation decrements and cancellation restores idempotent.
-- `Order` snapshots customer, delivery (`wilayaCode`, `wilayaName`, `commune`, `address`, `deliveryType`), and money (`subtotal`, `deliveryFee`, `total`). `OrderItem` snapshots product and variant names, SKU, and unit price.
+- `Order` snapshots customer, delivery (`wilayaCode`, `wilayaName`, `commune` (French name) and `communeCode` from the reference list in `lib/communes.ts`, `address`, optional and for home delivery only (D-051), `deliveryType`), and money (`subtotal`, `deliveryFee`, `total`). `OrderItem` snapshots product and variant names, SKU, and unit price.
 - `DeliveryRate` has one row per wilaya with `homeFee` and nullable `stopDeskFee`.
 - `Order.clientRequestId` (nullable, unique) makes website checkout and boutique sales idempotent (D-023, D-034).
 - Sales channels (D-034, migration `20261119150000_sales_channels_boutique`): `OrderSource` = `WEBSITE` | `BOUTIQUE`; `PaymentMethod` = `COD` (website) | `CASH` | `CARD` (boutique, recorded only); `DeliveryType` adds `IN_STORE`; `StockMovementType` adds `BOUTIQUE_SALE`; `Order.discount` (`Decimal(12,2)`, default 0; `total = subtotal − discount + deliveryFee`). The customer and delivery snapshots are nullable for boutique sales only. CHECK constraints, kept in that migration (Prisma does not model them): `orders_website_delivery_check` (a `WEBSITE` order has every customer and delivery field), `orders_in_store_check` (`IN_STORE` if and only if `BOUTIQUE`), `orders_discount_check` (`0 ≤ discount ≤ subtotal`).
@@ -187,7 +187,7 @@ Optional persistence strategy. Guest cart may initially be client-side; server-s
 - `source` (WEBSITE or BOUTIQUE since D-034; originally WEBSITE or WHATSAPP)
 - `status`
 - customer name and phone snapshots
-- wilaya, commune, and address snapshots
+- wilaya, commune (name and code, D-051), and address snapshots; no address for website stop-desk orders (D-051)
 - optional customer note
 - `subtotal`, `deliveryFee`, `total` as Decimal
 - payment method: COD for website orders; CASH or CARD recorded for boutique sales (D-034)
@@ -256,6 +256,7 @@ Potential public endpoints:
 - `GET /attributes` (attributes and values with product counts for the current filter, D-027)
 - `GET /categories`
 - `GET /delivery-rates`
+- `GET /delivery-rates/:wilayaCode/communes` (reference list, cached a day, D-051)
 - `POST /orders` (website COD checkout)
 - `GET /orders/lookup/:orderNumber` only if a secure lookup design is approved
 
