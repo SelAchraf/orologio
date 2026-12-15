@@ -1,0 +1,17 @@
+=========================================================================
+
+- Test scan functionality
+
+- Production Deployment
+
+========================================================================= Configure the devis =========================================================================
+
+- CLIENT informations: [Raison sociale / nom du gérant], [Adresse de la boutique], [Téléphone], [Email], and [RC / NIF, si disponibles]
+
+- [nom de domaine choisi].dz
+
+- [virement / CCP / espèces contre reçu]
+
+- [nom, qualité]
+
+=========================================================================
